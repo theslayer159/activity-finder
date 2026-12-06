@@ -5,6 +5,9 @@
   <!-- Makes the page fit phone screens properly -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF6EE" />
+  <!-- Send the full page address (…/activity-finder/) to Google, not just theslayer159.github.io:
+       the Google key only accepts requests from this app's address. -->
+  <meta name="referrer" content="no-referrer-when-downgrade" />
   <title>Sniff &amp; Go</title>
 
   <!-- Installable app (PWA): name, colours and home-screen icons -->
@@ -1614,10 +1617,11 @@
       </div>
 
       <div class="card empty" id="r-error" hidden>
-        <div class="scotchie" data-mood="confused"></div>
-        <h2>Uh-oh!</h2>
+        <div class="scotchie" id="r-error-cat" data-mood="confused"></div>
+        <h2 id="r-error-title">Uh-oh!</h2>
         <p id="r-error-text"></p>
         <div class="btn-stack">
+          <button class="btn yellow" id="r-stayin" hidden><span data-icon="sofa"></span> Stay in instead</button>
           <button class="btn coral" id="r-retry">Try again</button>
           <button class="btn white" id="r-samples">Use sample places for now</button>
         </div>
@@ -3702,6 +3706,15 @@
     // Google calls this if it refuses the key
     let googleAuthFailed = false;
     window.gm_authFailure = () => { googleAuthFailed = true; };
+    // Google writes the exact reason in the console ("Google Maps JavaScript API error: OverQuotaMapError"):
+    // keep the latest one so the error message can match it
+    let googleMapsError = "";
+    const consoleError = console.error.bind(console);
+    console.error = (...args) => {
+      const m = String(args[0] || "").match(/Google Maps JavaScript API (?:error|warning): (\w+)/);
+      if (m) googleMapsError = m[1];
+      consoleError(...args);
+    };
 
     // Load Google's Maps code the first time we need it (loader copied from Google's docs)
     let placesLibrary = null;
@@ -4010,19 +4023,32 @@
     }
 
     // Friendly words for things that go wrong
-    function friendlyError(err) {
-      const msg = String(err && (err.message || err));
-      if (!navigator.onLine || /could not load|Failed to fetch|NetworkError|network/i.test(msg)) {
-        return "Scotchie can't reach Google. Check your internet connection and try again.";
-      }
-      if (googleAuthFailed || /API key|API_KEY|ApiNotActivated|ApiTarget|RefererNotAllowed|PERMISSION_DENIED|403|not authorized|InvalidKey/i.test(msg)) {
-        return "Google didn't accept the key. Check the key in config.js, then reload the page.";
-      }
-      if (/RESOURCE_EXHAUSTED|quota|429|OVER_QUERY_LIMIT/i.test(msg)) {
-        return "We've hit Google's daily limit for the Demo Key. It resets tomorrow; sample places work meanwhile.";
-      }
-      return "Something went wrong while asking Google. Try again in a moment.";
+    // What went wrong, from Google's own error (checked in this order: the daily limit first,
+    // because Google's limit messages also mention the key):
+    //   quota    = today's searches are used up        billing = no payment card on the Google project
+    //   api      = Places API (New) isn't switched on   website = the key doesn't allow this website's address
+    //   key      = the key itself is wrong              offline = no internet      other = anything else
+    function errorKind(err) {
+      const msg = String(err && (err.message || err)) + " " + googleMapsError;
+      if (/RESOURCE_EXHAUSTED|quota|429|OVER_QUERY_LIMIT|OverQuota|per day|rate limit/i.test(msg)) return "quota";
+      if (/BILLING|Billing/.test(msg)) return "billing";
+      if (/SERVICE_DISABLED|ApiNotActivated|has not been used|is disabled|ApiProject/i.test(msg)) return "api";
+      if (/API_KEY_SERVICE_BLOCKED|ApiTargetBlocked/i.test(msg)) return "api";
+      if (/REFERRER|Referer|PERMISSION_DENIED|Permission denied|403|not authorized/i.test(msg)) return "website";
+      if (googleAuthFailed || /API_KEY_INVALID|InvalidKey|API key not valid|ExpiredKey|MissingKey/i.test(msg)) return "key";
+      if (!navigator.onLine || /could not load|Failed to fetch|NetworkError|network/i.test(msg)) return "offline";
+      return "other";
     }
+    const ERROR_TEXT = {
+      quota:   "Scotchie used up today's sniffs. Back tomorrow! Staying in works anytime.",
+      billing: "Google wants a payment card on file before it answers. Turn on billing for the project in Google Cloud.",
+      api:     "Google's Places service isn't switched on for this key. Turn on \"Places API (New)\" in Google Cloud.",
+      website: "Google doesn't allow this website address for the key. Add it to the key's website list in Google Cloud.",
+      key:     "Google doesn't recognise the key. Check the key in config.js, then reload the page.",
+      offline: "Scotchie can't reach Google. Check your internet connection and try again.",
+      other:   "Something went wrong while asking Google. Try again in a moment."
+    };
+    const friendlyError = err => ERROR_TEXT[errorKind(err)];
 
     // "Check Google connection" button (in Our tastes): shows which details the key returns
     document.getElementById("gc-btn").addEventListener("click", async () => {
@@ -4164,6 +4190,7 @@
     let resultsSort = "match";
     let resultsState = "ready";  // "loading", "error" or "ready"
     let resultsError = "";
+    let resultsErrorKind = "";   // errorKind(): "quota" shows sleepy Scotchie and "Stay in instead"
     let currentMatches = [];     // matches with their taste scores
     let currentList = [];        // the items shown, in order (used by "next idea")
     let resultsTicket = 0;       // makes sure an old, slow search can't overwrite a newer one
@@ -4182,6 +4209,20 @@
       "Measuring the walk to the metro…",
       "Ignoring the dog park. Mostly…",
       "Looking for a table for two…"
+    ];
+    const COZY_LINES = [
+      "Fluffing the pillows…",
+      "Warming up the mug…",
+      "Finding the softest blanket…",
+      "Dimming the lights just right…",
+      "Hunting for the remote…",
+      "Making room on the couch…",
+      "Popping some popcorn…",
+      "Checking the snack drawer…",
+      "Picking a comfy spot by the window…",
+      "Stretching. Very important…",
+      "Lighting a cozy candle…",
+      "Testing which cushion is the best…"
     ];
     const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     const shuffled = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
@@ -4266,7 +4307,7 @@
     // Shows the loading screen until the search (job) is done, and for at least 2.5 seconds
     function showSniff(job) {
       const round = ++sniffRound;
-      const lines = shuffled(SNIFF_LINES);
+      const lines = shuffled(resultsMode === "in" ? COZY_LINES : SNIFF_LINES);
       let i = 0;
       sniffLine.textContent = lines[0];
       sniffLine.classList.remove("swap");
@@ -4330,6 +4371,7 @@
         console.error(err);
         resultsState = "error";
         resultsError = friendlyError(err);
+        resultsErrorKind = errorKind(err);
         lastSearch = "";
       }
       if (currentScreen === "results") renderResults();
@@ -4343,6 +4385,11 @@
       document.getElementById("r-loading").hidden = !loading;
       document.getElementById("r-error").hidden = !failed;
       document.getElementById("r-error-text").textContent = resultsError;
+      const sleepy = failed && resultsErrorKind === "quota";
+      setMood(document.getElementById("r-error-cat"), sleepy ? "sleepy" : "confused");
+      document.getElementById("r-error-title").textContent = sleepy ? "Nap time!" : "Uh-oh!";
+      document.getElementById("r-retry").hidden = sleepy;
+      document.getElementById("r-stayin").hidden = !sleepy;
       document.getElementById("r-samples").hidden = useSamples;
       if (loading || failed) {
         document.getElementById("r-meta").textContent = loading ? "Searching…" : "";
@@ -4404,6 +4451,11 @@
     rList.addEventListener("click", e => handleListClick(e, findItem));
     rList.addEventListener("keydown", e => handleListKey(e, findItem));
     document.getElementById("r-pick").addEventListener("click", () => startSurprise(currentMatches));
+    document.getElementById("r-stayin").addEventListener("click", () => {
+      plan.where = "in";
+      savePlan();
+      go("stayin");
+    });
     document.getElementById("r-retry").addEventListener("click", () => { showSniff(loadResults()); renderResults(); });
     document.getElementById("r-samples").addEventListener("click", () => {
       useSamples = true;
@@ -5678,7 +5730,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "68ec1e03fe7a"; // set by publish.sh
+    const APP_VERSION = "ff1bf5d010cc"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

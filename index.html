@@ -7,6 +7,12 @@
   <meta name="theme-color" content="#FFF6EE" />
   <title>Activity Finder</title>
 
+  <!-- Installable app (PWA): name, colours and home-screen icons -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
   <!-- Fonts from Google Fonts: Fredoka (headings) and Nunito (body text) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3712,6 +3718,15 @@
     updateModeBadge();
     go(isSetupDone() ? "home" : "welcome", true);
     loadArt();   // the drawings appear as soon as they're ready
+
+    // The service worker (sw.js) is what makes the app installable on a phone.
+    // updateViaCache "none" = always check for a newer sw.js, so new publishes arrive right away.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .catch(err => console.warn("Service worker didn't start:", err));
+      });
+    }
   </script>
 </body>
 </html>

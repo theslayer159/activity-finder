@@ -198,22 +198,46 @@
     textarea { resize: vertical; min-height: 84px; }
     .field + .field { margin-top: 14px; }
 
-    /* ---------- Cat photo placeholder ---------- */
-    .cat-photo {
-      border: 3px dashed var(--coral);
-      border-radius: 50%;
-      background: var(--coral-soft);
-      color: var(--coral);
-      display: grid;
-      place-items: center;
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.8rem;
-      aspect-ratio: 1;
-      flex: none;
+    /* ---------- Scotchie, the mascot (cartoon drawings in images/scotchie) ---------- */
+    .scotchie {
+      display: block; width: 120px; aspect-ratio: 1; flex: none;
+      cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none;
+      transform-origin: 50% 85%;
     }
-    .cat-photo.big   { width: 150px; margin: 8px auto 16px; font-size: 1rem; }
-    .cat-photo.small { width: 72px; }
+    .scotchie > svg, .scotchie > img { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 88%; }
+    .scotchie.big    { width: 150px; margin: 4px auto 12px; }
+    .scotchie.small  { width: 72px; }
+    .scotchie.inline { display: inline-block; width: 52px; vertical-align: middle; margin: -10px 0 -6px 4px; }
+    .scotchie.mini   { display: inline-block; width: 34px; }
+    .scotchie.tiny   { display: inline-block; width: 22px; margin: -4px 0; }
+
+    /* Little animations: short, subtle, and off when the phone asks for less motion */
+    .scotchie.wiggle { animation: sc-wiggle 0.5s ease-in-out; }                                  /* tap */
+    .scotchie[data-mood="hello"] > *    { animation: sc-wave 1.4s ease-in-out 0.3s 2; }           /* waves */
+    .scotchie[data-mood="sniffing"] > * { animation: sc-sniff 1.1s ease-in-out infinite; }        /* bobs */
+    .scotchie[data-mood="excited"] > *  { animation: sc-bounce 0.5s ease-out 2; }                 /* bounces */
+    .scotchie[data-mood="sleepy"] > *   { animation: sc-breathe 3.5s ease-in-out infinite; }      /* breathes */
+    .scotchie[data-mood="flop"] > *     { animation: sc-wiggle 0.7s ease-in-out 0.2s 1; }         /* wiggles once */
+    /* Thinking: the bubble pops in, small dot first */
+    .scotchie[data-mood="thinking"] svg > circle,
+    .scotchie[data-mood="thinking"] svg > text {
+      transform-box: fill-box; transform-origin: center;
+      animation: sc-pop 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+    }
+    .scotchie[data-mood="thinking"] svg > circle:nth-of-type(3) { animation-delay: 0.15s; }
+    .scotchie[data-mood="thinking"] svg > circle:nth-of-type(2) { animation-delay: 0.3s; }
+    .scotchie[data-mood="thinking"] svg > circle:nth-of-type(1) { animation-delay: 0.45s; }
+    .scotchie[data-mood="thinking"] svg > text { animation-delay: 0.6s; }
+    @keyframes sc-wave    { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
+    @keyframes sc-sniff   { 0%, 100% { transform: translateX(-4px) rotate(-3deg); } 50% { transform: translateX(4px) rotate(3deg); } }
+    @keyframes sc-bounce  { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } 75% { transform: translateY(0) scaleY(0.95); } }
+    @keyframes sc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+    @keyframes sc-pop     { from { transform: scale(0); } to { transform: scale(1); } }
+    @keyframes sc-wiggle  { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } 85% { transform: rotate(2deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .scotchie, .scotchie * { animation: none !important; }
+    }
+    .nap-line { display: inline-flex; align-items: center; gap: 6px; }
 
     /* ============================================================
        A. WELCOME
@@ -508,7 +532,7 @@
        FAVOURITES
        ============================================================ */
     .empty { text-align: center; padding: 28px 18px; margin-top: 16px; }
-    .empty .cat-photo { width: 120px; margin: 0 auto 14px; }
+    .empty .scotchie { margin: 0 auto 10px; }
     .empty h2 { font-size: 1.4rem; margin-bottom: 6px; }
     .empty p { color: var(--muted); margin: 0 auto 18px; max-width: 320px; line-height: 1.4; }
     .empty .btn { max-width: 360px; margin: 0 auto; }
@@ -604,11 +628,6 @@
     .cat-strip .btn { width: auto; min-height: 46px; font-size: 1rem; padding: 8px 16px; flex: none; }
 
     .attrib { text-align: center; color: var(--muted); font-size: 0.75rem; font-weight: 700; margin: 14px 0 0; }
-    .sniff { animation: sniff 1.2s ease-in-out infinite; }
-    @keyframes sniff {
-      0%, 100% { transform: rotate(-6deg); }
-      50%      { transform: rotate(6deg) translateY(-4px); }
-    }
     .mode-badge {
       display: inline-block;
       margin-left: 6px;
@@ -769,7 +788,6 @@
     html.yellow-bg, html.yellow-bg body { background: var(--yellow); }
     html.yellow-bg .brand { color: var(--text); }
     .surprise { max-width: 480px; margin: 0 auto; text-align: center; }
-    .surprise .cat-photo.big { background: #fff; }
     .cat-line { font-family: var(--heading); font-weight: 700; font-size: 1.5rem; margin: 0 0 18px; line-height: 1.2; }
     .pick-card {
       background: #fff;
@@ -863,7 +881,7 @@
       .rate button { font-size: 0.78rem; }
       .rate button .ic { display: none; }
       .tile b { font-size: 1.02rem; }
-      .cat-photo.small { width: 60px; }
+      .scotchie.small { width: 60px; }
     }
 
     /* Medium widths: 3 category tiles per row */
@@ -896,7 +914,7 @@
   <main>
     <!-- ======================= A. WELCOME ======================= -->
     <section id="screen-welcome" class="screen welcome">
-      <div class="cat-photo big">Cat photo</div>
+      <div class="scotchie big" data-mood="hello"></div>
       <h1 class="title">Hi! I'm <span class="cat-name"></span>.</h1>
       <p class="sub">I'll help you two find fun things to do in Montreal. First, who's who?</p>
 
@@ -969,7 +987,7 @@
       <div class="home-grid">
         <div>
           <div class="card cat-card">
-            <div class="cat-photo small">Cat photo</div>
+            <div class="scotchie small" data-mood="happy"></div>
             <div class="bubble">Pick a vibe and a budget. I'll sniff out the rest!</div>
           </div>
 
@@ -1118,11 +1136,11 @@
 
     <!-- ======================= FAVOURITES ======================= -->
     <section id="screen-favs" class="screen">
-      <h1 class="title">Favourites</h1>
+      <h1 class="title">Favourites <span class="scotchie inline" data-mood="love"></span></h1>
       <p class="results-meta" id="f-meta" hidden></p>
       <div class="results-list" id="f-list"></div>
       <div class="card empty" id="f-empty">
-        <div class="cat-photo">Cat photo</div>
+        <div class="scotchie" data-mood="love"></div>
         <h2>No favourites yet</h2>
         <p>When you find a place you love, tap the heart and I'll keep it safe right here. Purr-omise!</p>
         <button class="btn coral" id="f-find"><span data-icon="search"></span> Let's find some</button>
@@ -1143,13 +1161,13 @@
       <div class="results-list" id="r-list"></div>
 
       <div class="card empty" id="r-loading" hidden>
-        <div class="cat-photo sniff">Cat photo</div>
+        <div class="scotchie" data-mood="sniffing"></div>
         <h2>Scotchie is sniffing around…</h2>
         <p id="r-loading-text">Looking for good spots near you.</p>
       </div>
 
       <div class="card empty" id="r-error" hidden>
-        <div class="cat-photo">Cat photo</div>
+        <div class="scotchie" data-mood="confused"></div>
         <h2>Uh-oh!</h2>
         <p id="r-error-text"></p>
         <div class="btn-stack">
@@ -1161,14 +1179,14 @@
       <p class="attrib" id="r-attrib" hidden>Place info from Google Maps</p>
 
       <div class="card empty" id="r-empty" hidden>
-        <div class="cat-photo">Cat photo</div>
+        <div class="scotchie" data-mood="flop"></div>
         <h2>Hmm, nothing fits</h2>
         <p>Try a bigger budget, a longer distance, more types, fewer extras, or switch whose tastes we use.</p>
         <button class="btn coral" data-back><span data-icon="back"></span> Change our picks</button>
       </div>
 
       <div class="cat-strip" id="r-strip">
-        <div class="cat-photo small">Cat photo</div>
+        <div class="scotchie small" data-mood="peeking"></div>
         <p>Can't decide? Let me pick for you.</p>
         <button class="btn yellow" id="r-pick">Pick one</button>
       </div>
@@ -1220,7 +1238,7 @@
 
     <!-- ======================= 5. SURPRISE US ======================= -->
     <section id="screen-surprise" class="screen surprise">
-      <div class="cat-photo big">Cat photo</div>
+      <div class="scotchie big" id="s-face" data-mood="thinking"></div>
       <p class="cat-line" id="s-line"></p>
       <div class="pick-card" id="s-card">
         <div class="pick-art art" id="s-art"></div>
@@ -1754,6 +1772,84 @@
       });
       return items.filter(p => closest.get(chainKey(p.name)) === p);
     }
+
+    // ============================================================
+    // SCOTCHIE, the mascot: cartoon drawings in images/scotchie (scotchie-<mood>.svg)
+    // moods.json lists the moods and their names. To change a drawing, replace its file.
+    // In the page:  <div class="scotchie" data-mood="happy"></div>  (sizes: big, small, inline, mini, tiny)
+    // The drawings are placed right inside the page (not as pictures) so parts of them can move,
+    // like the thinking bubble. Until they've loaded, a normal picture of the same file shows.
+    // ============================================================
+    const SCOTCHIE_DIR = "images/scotchie/";
+    const SCOTCHIE = {
+      svg: {},            // mood -> the drawing's SVG code, once loaded
+      names: { hello: "Hello", happy: "Happy", love: "In love", sniffing: "Sniffing", thinking: "Thinking",
+               excited: "Ta-da!", sleepy: "Sleepy", flop: "Flop", judging: "Judging", confused: "Confused", peeking: "Peeking" }
+    };
+    const scotchieInner = mood => SCOTCHIE.svg[mood] ||
+      `<img src="${SCOTCHIE_DIR}scotchie-${encodeURIComponent(mood)}.svg" alt="" draggable="false">`;
+    const scotchieLabel = mood => `${CAT_NAME}: ${(SCOTCHIE.names[mood] || mood).toLowerCase()}`;
+    // Markup for a Scotchie made in code (decorative = screen readers skip it)
+    function scotchieHTML(mood, size = "", decorative = false) {
+      const a11y = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${esc(scotchieLabel(mood))}"`;
+      return `<span class="scotchie ${size}" data-mood="${esc(mood)}" data-painted="${SCOTCHIE.svg[mood] ? "svg" : "img"}:${esc(mood)}" ${a11y}>${scotchieInner(mood)}</span>`;
+    }
+    // Draws (or redraws) one Scotchie. force = start its animation again.
+    function paintScotchie(el, force = false) {
+      const mood = el.dataset.mood;
+      const want = (SCOTCHIE.svg[mood] ? "svg:" : "img:") + mood;
+      if (!force && el.dataset.painted === want) return;
+      el.innerHTML = scotchieInner(mood);
+      el.dataset.painted = want;
+      if (el.getAttribute("aria-hidden") !== "true") {
+        el.setAttribute("role", "img");
+        el.setAttribute("aria-label", scotchieLabel(mood));
+      }
+    }
+    function setMood(el, mood, force = false) {
+      if (el.dataset.mood !== mood) { el.dataset.mood = mood; force = true; }
+      paintScotchie(el, force);
+    }
+    const fillScotchies = (root = document) => root.querySelectorAll(".scotchie[data-mood]").forEach(el => paintScotchie(el));
+    // "Camera needs a nap" with a sleepy Scotchie
+    const napHTML = () => `<span class="nap-line">${scotchieHTML("sleepy", "mini", true)}<span>${esc(NAP_LINE)}</span></span>`;
+
+    async function loadScotchie() {
+      try {
+        const res = await fetch(SCOTCHIE_DIR + "moods.json", { cache: "no-cache" });
+        if (res.ok) {
+          const moods = await res.json();
+          Object.entries(moods).forEach(([mood, info]) => { if (info && info.name) SCOTCHIE.names[mood] = String(info.name); });
+        }
+      } catch (err) { console.info("moods.json not available:", err.message); }
+      await Promise.all(Object.keys(SCOTCHIE.names).map(async mood => {
+        try {
+          const res = await fetch(SCOTCHIE_DIR + "scotchie-" + encodeURIComponent(mood) + ".svg");
+          if (!res.ok) return;
+          // Read it as a drawing and keep only the drawing (never anything that could run)
+          const doc = new DOMParser().parseFromString(await res.text(), "image/svg+xml");
+          const svg = doc.documentElement;
+          if (svg.nodeName !== "svg") return;
+          svg.querySelectorAll("script, foreignObject").forEach(n => n.remove());
+          svg.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
+          svg.setAttribute("aria-hidden", "true");
+          svg.setAttribute("focusable", "false");
+          SCOTCHIE.svg[mood] = svg.outerHTML;
+        } catch { /* the picture version keeps showing */ }
+      }));
+      fillScotchies();
+    }
+    // Tapping any Scotchie makes him wiggle
+    document.addEventListener("click", e => {
+      const cat = e.target.closest && e.target.closest(".scotchie");
+      if (!cat) return;
+      cat.classList.remove("wiggle");
+      void cat.offsetWidth;            // restart the wiggle if tapped again
+      cat.classList.add("wiggle");
+    });
+    document.addEventListener("animationend", e => {
+      if (e.target.classList && e.target.classList.contains("scotchie")) e.target.classList.remove("wiggle");
+    });
 
     // ============================================================
     // DRAWINGS (the illustrations in images/illustrations)
@@ -3108,10 +3204,11 @@
       writeJSON(KEYS.seen, seen);
     }
 
+    // iconName "scotchie:judging" puts a tiny Scotchie in the chip instead of an icon
     function chip(kind, iconName, text) {
       const el = document.createElement("span");
       el.className = "fit " + kind;
-      el.innerHTML = icon(iconName);
+      el.innerHTML = iconName.startsWith("scotchie:") ? scotchieHTML(iconName.slice(9), "tiny", true) : icon(iconName);
       el.append(text);               // text added safely (names come from you or Google)
       return el;
     }
@@ -3144,7 +3241,7 @@
         const p = people[id];
         item.tags.forEach(t => {
           const r = p.ratings[t];
-          if (r === "avoid") chips.push(chip("warn", "warn", `${p.name} finds ${TAG_LABELS[t].toLowerCase()} meh`));
+          if (r === "avoid") chips.push(chip("warn", "scotchie:judging", `${p.name} finds ${TAG_LABELS[t].toLowerCase()} meh`));
           if (r === "never") chips.push(chip("warn", "warn", `${p.name} said never to ${TAG_LABELS[t].toLowerCase()}`));
         });
         const isFood = item.food || ["restaurants", "cafes"].includes(item.cat);
@@ -3411,7 +3508,7 @@
     function renderGallery(item) {
       const g = galleryFor(item);
       const nap = document.getElementById("d-nap");
-      nap.textContent = NAP_LINE;
+      nap.innerHTML = napHTML();
       nap.hidden = !g.nap;
       if (detailCarousel.g === g) return;   // already showing (e.g. after tapping the heart)
       fillCarousel(detailCarousel, g, i => {
@@ -3633,13 +3730,16 @@
       document.getElementById("s-art").hidden = waiting;
       if (!waiting) paintSurpriseArt();
       else document.getElementById("s-credit").hidden = true;
+      const face = document.getElementById("s-face");
       if (waiting) {
+        setMood(face, "thinking");                       // the thinking bubble pops in
         document.getElementById("s-line").textContent = `${CAT_NAME} is sniffing around…`;
         document.getElementById("s-kicker").textContent = "HOLD ON…";
         document.getElementById("s-name").textContent = "Looking for something good";
         document.getElementById("s-meta").textContent = useSamples ? "" : "Asking Google about places " + placeText();
         return;
       }
+      setMood(face, "excited", true);                  // ta-da! (bounces again on every spin)
       document.getElementById("s-line").textContent = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
       document.getElementById("s-kicker").textContent = item.kind === "in" ? "TONIGHT YOU'RE STAYING IN FOR…" : "TONIGHT YOU'RE GOING TO…";
       document.getElementById("s-name").textContent = item.name;
@@ -3664,7 +3764,7 @@
       art.innerHTML = artHTML(seen ? seen.name : artFor(item), iconFor(item));
       const status = photoStatus(item);
       credit.hidden = status !== "nap";
-      credit.textContent = status === "nap" ? NAP_LINE : "";
+      credit.innerHTML = status === "nap" ? napHTML() : "";
       if (status !== "photos") return;
       const photo = item.photos[0];
       loadPhoto(photo.small).then(img => {
@@ -3744,6 +3844,8 @@
     fillIcons(document);
     updateModeBadge();
     go(isSetupDone() ? "home" : "welcome", true);
+    fillScotchies();
+    loadScotchie();   // Scotchie's moods
     loadArt();   // the drawings appear as soon as they're ready
 
     // The service worker (sw.js) is what makes the app installable on a phone.

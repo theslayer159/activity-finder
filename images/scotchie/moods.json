@@ -1,0 +1,46 @@
+{
+ "hello": {
+  "name": "Hello",
+  "useFor": "Welcome screen"
+ },
+ "happy": {
+  "name": "Happy",
+  "useFor": "Home card, hearting a place"
+ },
+ "love": {
+  "name": "In love",
+  "useFor": "Favourites"
+ },
+ "sniffing": {
+  "name": "Sniffing",
+  "useFor": "Loading / searching"
+ },
+ "thinking": {
+  "name": "Thinking",
+  "useFor": "Surprise, before the pick"
+ },
+ "excited": {
+  "name": "Ta-da!",
+  "useFor": "Surprise reveal, \"Let's do it!\""
+ },
+ "sleepy": {
+  "name": "Sleepy",
+  "useFor": "\"Camera needs a nap\""
+ },
+ "flop": {
+  "name": "Flop",
+  "useFor": "Nothing found"
+ },
+ "judging": {
+  "name": "Judging",
+  "useFor": "\"Meh\" rating"
+ },
+ "confused": {
+  "name": "Confused",
+  "useFor": "Errors, no internet"
+ },
+ "peeking": {
+  "name": "Peeking",
+  "useFor": "Results strip, \"Can't decide?\""
+ }
+}

@@ -821,6 +821,203 @@
     .pick-name { font-family: var(--heading); font-weight: 700; font-size: 1.5rem; margin: 6px 0; }
     .pick-meta { color: var(--muted); font-weight: 700; }
     .surprise .btn.white { --sh: var(--yellow-shadow); border-color: #fff; }
+    .surprise .link-btn { color: var(--text); }
+    .pick-card[role="button"] { cursor: pointer; }
+    /* The reveal: the card flips in like a playing card */
+    .pick-card.flip { animation: flip-in 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+    @keyframes flip-in {
+      0%   { transform: perspective(900px) rotateY(-100deg) scale(0.85); opacity: 0; }
+      45%  { opacity: 1; }
+      75%  { transform: perspective(900px) rotateY(10deg) scale(1.03); }
+      100% { transform: perspective(900px) rotateY(0) scale(1); }
+    }
+    /* The slot machine: drawings roll past in a window, fast then slower */
+    .slot {
+      --cell: 140px;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 5px 0 var(--yellow-shadow);
+      padding: 18px 16px 16px;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+    .slot-frame { position: relative; width: calc(var(--cell) + 8px); margin: 12px auto 0; }
+    /* Little coral arrows pointing at the window, like a real slot machine */
+    .slot-frame::before, .slot-frame::after {
+      content: ""; position: absolute; top: 50%; margin-top: -9px;
+      border: 9px solid transparent;
+    }
+    .slot-frame::before { left: -22px; border-left-color: var(--coral); }
+    .slot-frame::after  { right: -22px; border-right-color: var(--coral); }
+    .slot-window {
+      height: calc(var(--cell) + 8px);
+      border: 4px solid var(--text);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .slot-reel { will-change: transform; }
+    .slot-cell { height: var(--cell); display: grid; place-items: center; }
+    .slot-cell img { width: 112px; height: 112px; object-fit: contain; }
+    .slot-cell .ic { width: 52px; height: 52px; opacity: 0.6; }
+    .slot-hint { color: var(--muted); font-size: 0.82rem; font-weight: 700; margin: 12px 0 0; }
+    /* Paw-print and heart confetti */
+    .confetti { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+    .confetti svg { position: absolute; left: 0; top: 0; width: 22px; height: 22px; }
+
+    /* ============================================================
+       LOADING: Scotchie sniffs around while a new search runs
+       ============================================================ */
+    .sniff-screen {
+      position: fixed; inset: 0; z-index: 40;
+      background: var(--cream);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; cursor: pointer;
+      animation: fade-in 0.2s ease-out;
+    }
+    .sniff-screen .scotchie { width: 190px; margin: 0 auto 4px; }
+    .sniff-screen h2 { font-size: 1.6rem; margin: 6px 0 8px; }
+    .sniff-line { color: var(--muted); font-weight: 800; font-size: 1.05rem; min-height: 1.5em; margin: 0; max-width: 320px; transition: opacity 0.25s, transform 0.25s; }
+    .sniff-line.swap { opacity: 0; transform: translateY(6px); }
+    .sniff-skip { position: absolute; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 0.82rem; font-weight: 700; margin: 0; }
+    /* Paw prints that walk across under Scotchie */
+    .paw-trail { display: flex; gap: 14px; justify-content: center; color: var(--coral); height: 26px; }
+    .paw-trail > span { display: grid; opacity: 0; animation: paw-step 1.5s ease-in-out infinite; }
+    .paw-trail .ic { width: 20px; height: 20px; }
+    .paw-trail > span:nth-child(odd)  { transform: translateY(5px) rotate(-12deg); }
+    .paw-trail > span:nth-child(even) { transform: translateY(-3px) rotate(12deg); }
+    .paw-trail > span:nth-child(2) { animation-delay: 0.2s; }
+    .paw-trail > span:nth-child(3) { animation-delay: 0.4s; }
+    .paw-trail > span:nth-child(4) { animation-delay: 0.6s; }
+    .paw-trail > span:nth-child(5) { animation-delay: 0.8s; }
+    @keyframes paw-step { 0%, 100% { opacity: 0; } 30%, 60% { opacity: 1; } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ============================================================
+       "IT'S A PLAN!" TICKET
+       ============================================================ */
+    .ticket-screen { max-width: 480px; margin: 0 auto; }
+    .ticket-screen .topbar { margin-bottom: 14px; }
+    .ticket {
+      position: relative;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--lift);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .ticket-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--coral); color: #fff;
+      padding: 10px 16px;
+      font-weight: 800; font-size: 0.75rem; letter-spacing: 1.5px;
+    }
+    .ticket-head span { display: inline-flex; align-items: center; gap: 6px; }
+    .ticket-head .ic { width: 16px; height: 16px; }
+    .ticket-main { display: flex; gap: 14px; align-items: center; padding: 16px; }
+    .ticket-art { width: 92px; height: 92px; flex: none; border-radius: 18px; display: grid; place-items: center; overflow: hidden; }
+    .ticket-art img { width: 82px; height: 82px; object-fit: contain; }
+    .ticket-art .ic { width: 40px; height: 40px; opacity: 0.6; }
+    .ticket-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .ticket-name { font-family: var(--heading); font-weight: 700; font-size: 1.3rem; line-height: 1.15; overflow-wrap: anywhere; }
+    .ticket-type { color: var(--muted); font-weight: 700; font-size: 0.88rem; }
+    .ticket-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-weight: 800; font-size: 0.88rem; }
+    /* The tear-off line, with a round notch on each side */
+    .ticket-tear { position: relative; border-top: 2.5px dashed var(--border); margin: 0 20px; }
+    .ticket-tear::before, .ticket-tear::after {
+      content: ""; position: absolute; top: -15px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--cream); border: 2px solid var(--border);
+    }
+    .ticket-tear::before { left: -36px; }
+    .ticket-tear::after  { right: -36px; }
+    .ticket-rows { position: relative; display: grid; gap: 14px; padding: 16px 16px 20px; }
+    .ticket-row small { display: block; color: var(--muted); font-weight: 800; font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+    .ticket-row b { font-family: var(--heading); font-weight: 600; font-size: 1.12rem; }
+    .ticket-row p { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .ticket-when { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+    input[type="date"], input[type="time"] {
+      width: 100%; min-width: 0; min-height: 48px;
+      font: inherit; font-weight: 800;
+      padding: 10px 12px;
+      border: 2px solid var(--border); border-radius: 16px;
+      background: var(--cream); color: var(--text);
+    }
+    input[type="date"]:focus, input[type="time"]:focus { outline: none; border-color: var(--coral); background: #fff; }
+    /* The paw-print "APPROVED" stamp */
+    .stamp {
+      position: absolute; right: 14px; top: 20px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px 5px 9px;
+      border: 3px solid var(--coral); border-radius: 12px;
+      color: var(--coral); background: rgba(255, 255, 255, 0.82);
+      font-family: var(--heading); font-weight: 700; font-size: 1.05rem; letter-spacing: 2px;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+    .stamp svg { width: 24px; height: 24px; }
+    .stamp.thump { animation: stamp-thump 0.35s cubic-bezier(0.55, 0, 0.8, 0.2) 0.45s both; }
+    @keyframes stamp-thump {
+      0%   { transform: rotate(-12deg) scale(2.8); opacity: 0; }
+      100% { transform: rotate(-12deg) scale(1); opacity: 1; }
+    }
+    .ticket.shake { animation: ticket-shake 0.4s ease-out 0.8s; }
+    @keyframes ticket-shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+      40% { transform: translate(4px, -1px) rotate(0.5deg); }
+      60% { transform: translate(-2px, 1px); }
+      80% { transform: translate(2px, 0); }
+    }
+    .ticket-screen .link-btn { display: block; margin: 14px auto 0; }
+
+    /* ============================================================
+       OUR PLANS
+       ============================================================ */
+    .plans-entry {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      background: var(--yellow-soft); border: 2px solid var(--yellow); border-radius: 20px;
+      box-shadow: 0 4px 0 var(--yellow-shadow);
+      padding: 12px 14px; margin: 12px 0 18px; text-align: left;
+    }
+    .plans-entry:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--yellow-shadow); }
+    .plans-entry > span:first-child { color: var(--coral); display: grid; }
+    .plans-entry > span:first-child .ic { width: 28px; height: 28px; }
+    .plans-entry b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1.1rem; }
+    .plans-entry small { color: var(--muted); font-weight: 700; }
+    .plans-entry span:nth-child(2) { flex: 1; }
+    .plan-section { font-family: var(--heading); font-weight: 600; font-size: 1.2rem; margin: 22px 2px 10px; }
+    .plan-list { display: grid; gap: 12px; }
+    .plan-card {
+      display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+      background: #fff; border: 2px solid var(--border); border-radius: 20px; box-shadow: var(--lift);
+      padding: 10px 12px 10px 10px; cursor: pointer;
+    }
+    .plan-card:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+    .plan-art { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; }
+    .plan-art img { width: 56px; height: 56px; object-fit: contain; }
+    .plan-art .ic { width: 28px; height: 28px; opacity: 0.6; }
+    .plan-name { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .plan-when { color: var(--muted); font-weight: 700; font-size: 0.85rem; }
+    .count-chip {
+      justify-self: end; white-space: nowrap;
+      background: var(--yellow); color: var(--text); border-radius: 999px;
+      padding: 3px 10px; font-weight: 800; font-size: 0.78rem;
+      box-shadow: 0 2px 0 var(--yellow-shadow);
+    }
+    .count-chip.hot { background: var(--coral); color: #fff; box-shadow: 0 2px 0 var(--coral-shadow); }
+    .star-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; margin-top: 2px; }
+    .star-row small { color: var(--muted); font-weight: 800; font-size: 0.8rem; margin-right: 6px; }
+    .star-btn { width: 40px; height: 44px; border: none; background: none; padding: 0; font-size: 1.6rem; line-height: 1; color: #EBD5C6; }
+    .star-btn.on { color: var(--yellow-shadow); }
+    .plans-empty { margin-top: 8px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pick-card.pop, .pick-card.flip, .stamp.thump, .ticket.shake, .sniff-screen { animation: none !important; }
+      .paw-trail > span { animation: none; opacity: 1; }
+      .sniff-line { transition: none; }
+    }
 
     /* ============================================================
        BOTTOM TABS
@@ -1146,6 +1343,11 @@
     <!-- ======================= FAVOURITES ======================= -->
     <section id="screen-favs" class="screen">
       <h1 class="title">Favourites <span class="scotchie inline" data-mood="love"></span></h1>
+      <button class="plans-entry" id="f-plans">
+        <span data-icon="ticket"></span>
+        <span><b>Our plans</b><small id="f-plans-text">Dates you said yes to</small></span>
+        <span data-icon="arrow"></span>
+      </button>
       <p class="results-meta" id="f-meta" hidden></p>
       <div class="results-list" id="f-list"></div>
       <div class="card empty" id="f-empty">
@@ -1233,6 +1435,7 @@
         </div>
 
         <div class="btn-stack">
+          <button class="btn yellow" id="d-plan"><span data-icon="check"></span> Let's do it!</button>
           <button class="btn coral" id="d-go"><span data-icon="pin"></span> Take us there</button>
           <div class="btn-row-2" id="d-contact">
             <button class="btn white" id="d-web"><span data-icon="globe"></span> Website</button>
@@ -1249,7 +1452,14 @@
     <section id="screen-surprise" class="screen surprise">
       <div class="scotchie big" id="s-face" data-mood="thinking"></div>
       <p class="cat-line" id="s-line"></p>
-      <div class="pick-card" id="s-card">
+      <div class="slot" id="s-slot" hidden>
+        <div class="pick-kicker" id="s-slot-kicker">SPINNING…</div>
+        <div class="slot-frame">
+          <div class="slot-window"><div class="slot-reel" id="s-reel"></div></div>
+        </div>
+        <p class="slot-hint" id="s-slot-hint">Tap to skip</p>
+      </div>
+      <div class="pick-card" id="s-card" role="button" tabindex="0" aria-label="See all the details">
         <div class="pick-art art" id="s-art"></div>
         <div class="pick-credit" id="s-credit" hidden></div>
         <div class="pick-kicker" id="s-kicker"></div>
@@ -1259,6 +1469,83 @@
       <div class="btn-stack" id="s-buttons">
         <button class="btn coral" id="s-yes"><span data-icon="check"></span> Let's do it!</button>
         <button class="btn white" id="s-again"><span data-icon="dice"></span> Nah, spin again</button>
+        <button class="link-btn" id="s-details">See all the details</button>
+      </div>
+    </section>
+
+    <!-- ======================= "IT'S A PLAN!" TICKET ======================= -->
+    <section id="screen-ticket" class="screen ticket-screen">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <div>
+          <p class="greet">Woohoo!</p>
+          <h1 class="title">It's a plan!</h1>
+        </div>
+      </div>
+
+      <div class="ticket" id="tk-ticket">
+        <div class="ticket-head">
+          <span><span data-icon="ticket"></span> ADMIT TWO</span>
+          <span id="tk-number">SNIFF &amp; GO</span>
+        </div>
+        <div class="ticket-main">
+          <div class="ticket-art art" id="tk-art"></div>
+          <div class="ticket-info">
+            <div class="ticket-name" id="tk-name"></div>
+            <div class="ticket-type" id="tk-type"></div>
+            <div class="ticket-stats" id="tk-stats"></div>
+            <div id="tk-metro"></div>
+          </div>
+        </div>
+        <div class="ticket-tear"></div>
+        <div class="ticket-rows">
+          <div class="stamp" id="tk-stamp" role="img" aria-label="Approved by Scotchie"><span id="tk-paw"></span>APPROVED</div>
+          <div class="ticket-row">
+            <small>For two</small>
+            <b id="tk-names"></b>
+          </div>
+          <div class="ticket-row">
+            <small>When</small>
+            <div class="ticket-when">
+              <input type="date" id="tk-date" aria-label="Date" />
+              <input type="time" id="tk-time" aria-label="Time" step="900" />
+            </div>
+          </div>
+          <div class="ticket-row" id="tk-where-row">
+            <small>Where</small>
+            <p id="tk-where"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button class="btn coral" id="tk-metro-btn"><span data-icon="metro"></span> Get there by metro</button>
+        <button class="btn yellow" id="tk-cal"><span data-icon="calendar"></span> Add to calendar</button>
+        <button class="btn white" id="tk-send"><span data-icon="send"></span> <span id="tk-send-text">Send to her</span></button>
+      </div>
+      <button class="link-btn" id="tk-plans">See all our plans</button>
+      <button class="link-btn quiet" id="tk-cancel">Cancel this plan</button>
+    </section>
+
+    <!-- ======================= OUR PLANS ======================= -->
+    <section id="screen-plans" class="screen">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <h1 class="title">Our plans</h1>
+      </div>
+      <div id="p-up-box">
+        <h2 class="plan-section">Coming up</h2>
+        <div class="plan-list" id="p-up"></div>
+      </div>
+      <div id="p-been-box">
+        <h2 class="plan-section">Been there</h2>
+        <div class="plan-list" id="p-been"></div>
+      </div>
+      <div class="card empty plans-empty" id="p-empty">
+        <div class="scotchie" data-mood="peeking"></div>
+        <h2>No plans yet</h2>
+        <p>When you find something you both like, tap "Let's do it!" and I'll keep your ticket right here.</p>
+        <button class="btn yellow" id="p-surprise"><span data-icon="dice"></span> Surprise us!</button>
       </div>
     </section>
   </main>
@@ -1271,6 +1558,20 @@
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Loading: covers the screen while a new search runs (tap to skip) -->
+  <div class="sniff-screen" id="sniff" role="status" aria-live="polite" hidden>
+    <div class="scotchie" data-mood="sniffing"></div>
+    <div class="paw-trail" aria-hidden="true">
+      <span data-icon="paw"></span><span data-icon="paw"></span><span data-icon="paw"></span><span data-icon="paw"></span><span data-icon="paw"></span>
+    </div>
+    <h2><span class="cat-name"></span> is sniffing around…</h2>
+    <p class="sniff-line" id="sniff-line"></p>
+    <p class="sniff-skip">Tap anywhere to skip</p>
+  </div>
+
+  <!-- Confetti for the Surprise reveal -->
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <!-- Full-screen photo view (opens when you tap a photo on Details) -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photos" hidden>
@@ -1296,6 +1597,7 @@
       setupDone:   "activityFinder.setupDone",  // "yes" once welcome + tastes are done
       favs:        "activityFinder.favourites", // hearted ideas and places
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
+      plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
       oldProfiles: "activityFinder.profiles",   // from the first version (read only)
       oldFilters:  "activityFinder.filters"     // from the first version (read only)
     };
@@ -1344,6 +1646,10 @@
       mask:    '<path d="M4 4h16v7a8 8 0 0 1-16 0z"/><path d="M8.5 9h.01M15.5 9h.01"/><path d="M9 14a4 4 0 0 0 6 0"/>',
       palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><path d="M7.5 11h.01M10 7h.01M15 7h.01"/>',
       mountain:'<path d="M3 20l6.5-12 4 7 2-3 5.5 8z"/>',
+      paw:     '<ellipse cx="12" cy="16.2" rx="4.6" ry="3.8"/><circle cx="5.6" cy="10.6" r="1.9"/><circle cx="9.4" cy="6.4" r="1.9"/><circle cx="14.6" cy="6.4" r="1.9"/><circle cx="18.4" cy="10.6" r="1.9"/>',
+      ticket:  '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14.5 6v2M14.5 11v2M14.5 16v2"/>',
+      calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
+      send:    '<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
       metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>'
     };
     function icon(name) {
@@ -2266,7 +2572,7 @@
     // ============================================================
     // A. WELCOME
     // ============================================================
-    document.querySelector(".cat-name").textContent = CAT_NAME;
+    document.querySelectorAll(".cat-name").forEach(el => { el.textContent = CAT_NAME; });
     const wMe = document.getElementById("w-me");
     const wHer = document.getElementById("w-her");
 
@@ -3140,6 +3446,7 @@
       const meta = document.getElementById("f-meta");
       meta.hidden = favs.length === 0;
       meta.textContent = favs.length === 1 ? "1 saved idea" : favs.length + " saved ideas";
+      plansSummary();
     }
     favList.addEventListener("click", e => handleListClick(e, key => favs.find(f => f.key === key)));
     favList.addEventListener("keydown", e => handleListKey(e, key => favs.find(f => f.key === key)));
@@ -3156,17 +3463,78 @@
     let currentList = [];        // the items shown, in order (used by "next idea")
     let resultsTicket = 0;       // makes sure an old, slow search can't overwrite a newer one
 
+    // ---------- Loading screen: Scotchie sniffs around while a NEW search runs ----------
+    const SNIFF_LINES = [
+      "Following a smell of fries…",
+      "Asking the pigeons…",
+      "Checking menus for spicy stuff…",
+      "Peeking through restaurant windows…",
+      "Reading reviews with my paws…",
+      "Counting the stars (the ★ kind)…",
+      "Bribing a squirrel for insider tips…",
+      "Sniffing out the comfiest chairs…",
+      "Checking who's still open…",
+      "Measuring the walk to the metro…",
+      "Ignoring the dog park. Mostly…",
+      "Looking for a table for two…"
+    ];
+    const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const shuffled = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    const sniffEl = document.getElementById("sniff");
+    const sniffLine = document.getElementById("sniff-line");
+    let sniffRound = 0;          // a newer loading screen (or a skip) cancels an older one
+    let sniffRotate = null;      // the timer that swaps the fun lines
+    // Shows the loading screen until the search (job) is done, and for at least 1.5 seconds
+    function showSniff(job) {
+      const round = ++sniffRound;
+      const lines = shuffled(SNIFF_LINES);
+      let i = 0;
+      sniffLine.textContent = lines[0];
+      sniffLine.classList.remove("swap");
+      sniffEl.hidden = false;
+      setMood(sniffEl.querySelector(".scotchie"), "sniffing", true);
+      clearInterval(sniffRotate);
+      sniffRotate = setInterval(() => {
+        sniffLine.classList.add("swap");             // fades out, swaps, fades back in
+        setTimeout(() => {
+          i = (i + 1) % lines.length;
+          sniffLine.textContent = lines[i];
+          sniffLine.classList.remove("swap");
+        }, 250);
+      }, 1300);
+      const minTime = new Promise(done => setTimeout(done, reduceMotion() ? 0 : 1500));
+      Promise.all([Promise.resolve(job).catch(() => {}), minTime]).then(() => {
+        if (round === sniffRound) hideSniff();
+      });
+    }
+    function hideSniff() {
+      sniffRound++;
+      clearInterval(sniffRotate);
+      sniffEl.hidden = true;
+    }
+    sniffEl.addEventListener("click", hideSniff);          // tap anywhere to skip
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !sniffEl.hidden) hideSniff(); });
+
+    // Everything that changes the results. Same as last time = already loaded = no loading screen.
+    let lastSearch = "";
+    const searchSignature = () => JSON.stringify([resultsMode, useSamples, people,
+      resultsMode === "in" ? [plan.budgetMode, plan.budget, plan.whose] : plan]);
+
     function openResults(mode) {
       resultsMode = mode;
       resultsSort = "match";
-      loadResults();
+      const isNew = searchSignature() !== lastSearch || resultsState !== "ready";
+      const job = loadResults();
+      if (isNew) showSniff(job);
       go("results");
     }
     async function loadResults() {
       const ticket = ++resultsTicket;
+      const signature = searchSignature();
       if (resultsMode === "in") {
         currentMatches = stayInMatches();
         resultsState = "ready";
+        lastSearch = signature;
         return;
       }
       resultsState = "loading";
@@ -3175,11 +3543,13 @@
         if (ticket !== resultsTicket) return;
         currentMatches = matches;
         resultsState = "ready";
+        lastSearch = signature;
       } catch (err) {
         if (ticket !== resultsTicket) return;
         console.error(err);
         resultsState = "error";
         resultsError = friendlyError(err);
+        lastSearch = "";
       }
       if (currentScreen === "results") renderResults();
     }
@@ -3241,11 +3611,11 @@
     rList.addEventListener("click", e => handleListClick(e, findItem));
     rList.addEventListener("keydown", e => handleListKey(e, findItem));
     document.getElementById("r-pick").addEventListener("click", () => startSurprise(currentMatches));
-    document.getElementById("r-retry").addEventListener("click", () => { loadResults(); renderResults(); });
+    document.getElementById("r-retry").addEventListener("click", () => { showSniff(loadResults()); renderResults(); });
     document.getElementById("r-samples").addEventListener("click", () => {
       useSamples = true;
       updateModeBadge();
-      loadResults();
+      showSniff(loadResults());
       renderResults();
     });
 
@@ -3698,17 +4068,17 @@
     }
 
     document.getElementById("d-heart").addEventListener("click", () => toggleFav(detailItem));
-    // Opens this exact place in Google Maps (or a search, for sample places)
-    document.getElementById("d-go").addEventListener("click", () => {
-      const item = detailItem;
-      let url = item.mapsUrl;
-      if (!url) {
-        url = "https://www.google.com/maps/search/?api=1&query=" +
-          encodeURIComponent(cleanName(item.name) + (item.address && !item.sample ? ", " + item.address : ", Montreal"));
-        if (item.google) url += "&query_place_id=" + encodeURIComponent(item.id);
-      }
-      window.open(url, "_blank", "noopener");
-    });
+    // The place's name + address, for Google Maps searches ("Montreal" for sample places)
+    const mapsQuery = item => cleanName(item.name) + (item.address && !item.sample ? ", " + item.address : ", Montreal");
+    // A link to this exact place in Google Maps (or a search, for sample places)
+    function mapsLinkFor(item) {
+      if (item.mapsUrl) return item.mapsUrl;
+      let url = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapsQuery(item));
+      if (item.google) url += "&query_place_id=" + encodeURIComponent(item.id);
+      return url;
+    }
+    document.getElementById("d-go").addEventListener("click", () => window.open(mapsLinkFor(detailItem), "_blank", "noopener"));
+    document.getElementById("d-plan").addEventListener("click", () => makePlan(detailItem));
     document.getElementById("d-web").addEventListener("click", () => {
       if (detailItem.website) window.open(detailItem.website, "_blank", "noopener");
     });
@@ -3745,12 +4115,23 @@
     let surprisePool = [];
     let surprisePick = null;
     let surpriseLoading = false;
+    let surprisePhase = "idle";   // "loading" (still searching), "spinning" (slot machine) or "shown"
+    let surpriseLine = "";        // what Scotchie says about the pick
+    let reelAnim = null;          // the slot machine's running animation
+    let spinRound = 0;            // a newer spin cancels an older one
+
+    const sFace = document.getElementById("s-face");
+    const sSlot = document.getElementById("s-slot");
+    const sReel = document.getElementById("s-reel");
+    const sCard = document.getElementById("s-card");
 
     // pool = list of matches, or a promise of one (when Google is searching)
     async function startSurprise(pool) {
       surprisePick = null;
       surprisePool = [];
       surpriseLoading = true;
+      surprisePhase = "loading";
+      stopReel();
       go("surprise");
       let matches;
       try {
@@ -3758,19 +4139,25 @@
       } catch (err) {
         console.error(err);
         surpriseLoading = false;
+        surprisePhase = "idle";
+        stopReel();
         toast(friendlyError(err));
         if (currentScreen === "surprise") history.back();
         return;
       }
       surpriseLoading = false;
       if (!matches.length) {
+        surprisePhase = "idle";
+        stopReel();
         toast("Nothing fits right now. Try a bigger budget or distance!");
         if (currentScreen === "surprise") history.back();
         return;
       }
       surprisePool = matches;
       spin();
-      if (currentScreen === "surprise") renderSurprise();
+      // (the screen switch may still be on its way: the address already says #surprise)
+      if (currentScreen === "surprise" || location.hash === "#surprise") startReel();
+      else surprisePhase = "spinning";      // shown (without the show) when we come back
     }
     // Uses the current budget, tastes and Stay in / Go out choice
     function surpriseFromHome() {
@@ -3785,35 +4172,162 @@
       if (good.length > 1 && surprisePick) good = good.filter(m => m.item.key !== surprisePick.key);
       surprisePick = good[Math.floor(Math.random() * good.length)].item;
     }
-    function renderSurprise() {
-      const item = surprisePick;
-      const waiting = !item;
-      document.getElementById("s-buttons").hidden = waiting;
-      document.getElementById("s-art").hidden = waiting;
-      if (!waiting) paintSurpriseArt();
-      else document.getElementById("s-credit").hidden = true;
-      const face = document.getElementById("s-face");
-      if (waiting) {
-        setMood(face, "thinking");                       // the thinking bubble pops in
-        document.getElementById("s-line").textContent = `${CAT_NAME} is sniffing around…`;
-        document.getElementById("s-kicker").textContent = "HOLD ON…";
-        document.getElementById("s-name").textContent = "Looking for something good";
-        document.getElementById("s-meta").textContent = useSamples ? "" : "Asking Google about places " + placeText();
-        return;
+
+    // ---------- The slot machine ----------
+    // The pick's drawing and tint (the same ones its card showed in the list, if it was there)
+    function pickArt(item) {
+      const seen = shownArt.get(item.key);
+      return { name: seen ? seen.name : artFor(item), tint: seen ? seen.tint : hashOf(item.key) };
+    }
+    // Pictures for the reel: the other matches' drawings, topped up with random ones
+    function reelChoices() {
+      const choices = [], names = new Set();
+      const add = (name, iconName) => { if (name && !names.has(name)) { names.add(name); choices.push({ name, icon: iconName }); } };
+      shuffled(surprisePool).slice(0, 30).forEach(m => add(artFor(m.item), iconFor(m.item)));
+      shuffled(ART.drawings).forEach(name => { if (choices.length < 14) add(name, "sparkle"); });
+      if (choices.length) return choices;
+      // Drawings not loaded (yet): line icons
+      return ["utensils", "coffee", "film", "bowling", "music", "tree", "glass", "palette"].map(i => ({ name: null, icon: i }));
+    }
+    // count random pictures in a row, never the same twice in a row
+    function reelRun(count, avoidLast = null) {
+      const choices = reelChoices(), run = [];
+      for (let i = 0; i < count; i++) {
+        let pick, tries = 0;
+        do { pick = choices[Math.floor(Math.random() * choices.length)]; }
+        while (choices.length > 2 && tries++ < 12 &&
+               ((run.length && (pick.name || pick.icon) === (run[run.length - 1].name || run[run.length - 1].icon)) ||
+                (i === count - 1 && avoidLast && pick.name === avoidLast)));
+        run.push(pick);
       }
-      setMood(face, "excited", true);                  // ta-da! (bounces again on every spin)
-      document.getElementById("s-line").textContent = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+      return run;
+    }
+    function fillReel(cells, lastTint) {
+      // Tints follow each other so neighbours always differ; the last cell gets the pick's tint
+      sReel.innerHTML = cells.map((c, i) =>
+        `<div class="slot-cell art" style="background:${tintAt(lastTint - (cells.length - 1 - i))}">${artHTML(c.name, c.icon)}</div>`).join("");
+      sReel.querySelectorAll("img").forEach(img => img.removeAttribute("loading"));   // all of them, right away
+    }
+    function stopReel() {
+      if (reelAnim) reelAnim.cancel();
+      reelAnim = null;
+    }
+    const cellHeight = () => (sReel.firstElementChild && sReel.firstElementChild.offsetHeight) || 140;
+    // While Google is still searching: the reel rolls round and round
+    function startIdleReel() {
+      if (reelAnim || reduceMotion() || !sReel.animate) return;
+      const run = reelRun(10);
+      fillReel([...run, run[0]], 10);                     // ends where it starts, so the loop is seamless
+      reelAnim = sReel.animate(
+        [{ transform: "translateY(0)" }, { transform: `translateY(${-10 * cellHeight()}px)` }],
+        { duration: 1100, iterations: Infinity });
+    }
+    // The real spin: fast, then slowing down, landing on the pick (~2 seconds)
+    function startReel() {
+      const round = ++spinRound;
+      stopReel();
+      if (reduceMotion() || !sReel.animate) { revealPick(false, true); return; }
+      surprisePhase = "spinning";
+      paintSpinning();
+      const art = pickArt(surprisePick);
+      const cells = [...reelRun(22, art.name), { name: art.name, icon: iconFor(surprisePick) }];
+      fillReel(cells, art.tint);
+      reelAnim = sReel.animate(
+        [{ transform: "translateY(0)" }, { transform: `translateY(${-(cells.length - 1) * cellHeight()}px)` }],
+        { duration: 2100, easing: "cubic-bezier(0.12, 0.7, 0.18, 1)", fill: "forwards" });
+      reelAnim.finished.then(() => {
+        if (round !== spinRound) return;
+        reelAnim = null;
+        if (currentScreen === "surprise") revealPick(true);
+      }).catch(() => {});      // cancelled by a newer spin
+    }
+    // Tap anywhere during the spin to skip to the result
+    document.getElementById("screen-surprise").addEventListener("click", e => {
+      if (e.target.closest("button")) return;      // e.g. "spin again" itself
+      if (surprisePhase === "spinning" && reelAnim) reelAnim.finish();
+    });
+
+    // Screen while searching or spinning: Scotchie thinks, the slot window rolls
+    function paintSpinning() {
+      const loading = surprisePhase === "loading";
+      sSlot.hidden = false;
+      sCard.hidden = true;
+      document.getElementById("s-buttons").hidden = true;
+      setMood(sFace, "thinking");                       // the thinking bubble pops in
+      document.getElementById("s-line").textContent = loading ? `${CAT_NAME} is sniffing around…` : "Hmm… let me think…";
+      document.getElementById("s-slot-kicker").textContent = loading ? "HOLD ON…" : "SPINNING…";
+      document.getElementById("s-slot-hint").textContent = !loading ? "Tap to skip"
+        : useSamples || plan.where === "in" ? "Shuffling our ideas" : "Asking Google about places " + placeText();
+    }
+    // Screen with the pick on its card
+    function paintPick(animated) {
+      const item = surprisePick;
+      sSlot.hidden = true;
+      sCard.hidden = false;
+      document.getElementById("s-buttons").hidden = false;
+      document.getElementById("s-art").hidden = false;
+      paintSurpriseArt();
+      setMood(sFace, "excited", animated);              // ta-da! (bounces again on every reveal)
+      document.getElementById("s-line").textContent = surpriseLine;
       document.getElementById("s-kicker").textContent = item.kind === "in" ? "TONIGHT YOU'RE STAYING IN FOR…" : "TONIGHT YOU'RE GOING TO…";
       document.getElementById("s-name").textContent = item.name;
       document.getElementById("s-meta").textContent = item.kind === "in"
         ? `Stay in · ${costText(item)}`
         : [item.type, item.rating != null ? "★ " + item.rating : null, costText(item), item.km != null ? distanceText(item) : null]
             .filter(Boolean).join(" · ");
-      const card = document.getElementById("s-card");
-      card.classList.remove("pop");
-      void card.offsetWidth;          // restart the little "pop" animation
-      card.classList.add("pop");
+      sCard.classList.remove("pop", "flip");
+      if (animated) {
+        void sCard.offsetWidth;          // restart the flip
+        sCard.classList.add("flip");
+      }
     }
+    // Ta-da: flip the card in, confetti, a little buzz
+    function revealPick(animated, buzz = animated) {
+      surprisePhase = "shown";
+      surpriseLine = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+      paintPick(animated);
+      if (animated) confettiBurst(sCard);
+      if (buzz && navigator.vibrate) { try { navigator.vibrate([35, 50, 70]); } catch { /* not allowed: fine */ } }
+    }
+    function renderSurprise() {
+      if (surprisePhase === "loading") { paintSpinning(); startIdleReel(); return; }
+      if (surprisePhase === "spinning") {
+        if (reelAnim && reelAnim.playState === "running") paintSpinning();
+        else { stopReel(); revealPick(false); }       // came back after leaving mid-spin: just show it
+        return;
+      }
+      paintPick(false);
+    }
+
+    // ---------- Confetti: paw prints and hearts that burst out and fall ----------
+    const CONFETTI_SHAPES = [
+      '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.2" rx="4.8" ry="4"/><circle cx="5.4" cy="10.4" r="2.2"/><circle cx="9.3" cy="6" r="2.2"/><circle cx="14.7" cy="6" r="2.2"/><circle cx="18.6" cy="10.4" r="2.2"/></svg>',
+      `<svg viewBox="0 0 24 24" fill="currentColor">${ICONS.heart}</svg>`
+    ];
+    const CONFETTI_COLOURS = ["#D63A57", "#FFFFFF", "#2B2233", "#FF8FA3", "#FFFFFF"];
+    function confettiBurst(fromEl) {
+      const box = document.getElementById("confetti");
+      if (reduceMotion() || !box.animate) return;
+      const r = fromEl.getBoundingClientRect();
+      const x0 = r.left + r.width / 2, y0 = r.top + Math.min(r.height / 2, 110);
+      for (let i = 0; i < 36; i++) {
+        box.insertAdjacentHTML("beforeend", CONFETTI_SHAPES[i % 2]);
+        const el = box.lastElementChild;
+        const size = 14 + Math.random() * 16;
+        el.style.width = el.style.height = size + "px";
+        el.style.color = CONFETTI_COLOURS[i % CONFETTI_COLOURS.length];
+        const angle = Math.random() * Math.PI * 2, power = 110 + Math.random() * 180;
+        const dx = Math.cos(angle) * power, dy = Math.sin(angle) * power * 0.8 - 110;
+        const fall = 280 + Math.random() * 280, turn = (Math.random() - 0.5) * 540;
+        const at = (x, y, scale, deg) => `translate(${x - size / 2}px, ${y - size / 2}px) scale(${scale}) rotate(${deg}deg)`;
+        el.animate([
+          { transform: at(x0, y0, 0.3, 0), opacity: 1, easing: "cubic-bezier(0.1, 0.7, 0.3, 1)" },
+          { transform: at(x0 + dx, y0 + dy, 1, turn / 2), opacity: 1, offset: 0.35, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
+          { transform: at(x0 + dx * 1.25, y0 + dy + fall, 0.9, turn), opacity: 0 }
+        ], { duration: 1500 + Math.random() * 700, fill: "forwards" }).onfinish = () => el.remove();
+      }
+    }
+
     // The pick's picture: its drawing first, then (Google places only) a small real photo once it has loaded.
     // If the photo fails, the drawing stays with the "camera needs a nap" line.
     function paintSurpriseArt() {
@@ -3821,9 +4335,9 @@
       if (!item) return;
       const art = document.getElementById("s-art");
       const credit = document.getElementById("s-credit");
-      const seen = shownArt.get(item.key);
-      art.style.background = tintAt(seen ? seen.tint : hashOf(item.key));
-      art.innerHTML = artHTML(seen ? seen.name : artFor(item), iconFor(item));
+      const look = pickArt(item);
+      art.style.background = tintAt(look.tint);
+      art.innerHTML = artHTML(look.name, iconFor(item));
       const status = photoStatus(item);
       credit.hidden = status !== "nap";
       credit.innerHTML = status === "nap" ? napHTML() : "";
@@ -3844,22 +4358,248 @@
       }).catch(() => {});   // photoFailed() already switched to the drawing + nap line
     }
 
-    document.getElementById("s-yes").addEventListener("click", () => openDetails(surprisePick));
+    const openPickDetails = () => { if (surprisePhase === "shown" && surprisePick) openDetails(surprisePick); };
+    sCard.addEventListener("click", e => { if (!e.target.closest("a")) openPickDetails(); });
+    sCard.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPickDetails(); } });
+    document.getElementById("s-details").addEventListener("click", openPickDetails);
+    document.getElementById("s-yes").addEventListener("click", () => makePlan(surprisePick));
     document.getElementById("s-again").addEventListener("click", () => {
       if (surprisePool.length < 2) { toast("That's the only one that fits!"); return; }
       spin();
-      renderSurprise();
+      startReel();
     });
+
+    // ============================================================
+    // "IT'S A PLAN!" TICKETS and OUR PLANS
+    // A plan = { id, item (a copy, like favourites), art, date "2026-12-05", time "19:00", stars 0-5 }
+    // Saved on the phone like favourites.
+    // ============================================================
+    let plans = readJSON(KEYS.plans) || [];
+    let ticketId = null;          // which plan the ticket screen shows
+    let ticketFresh = false;      // just made: the stamp thumps on
+    const savePlans = () => writeJSON(KEYS.plans, plans);
+    const PLAN_HOURS = 2;         // how long a plan lasts (calendar, and when it becomes "Been there")
+    const pad2 = n => String(n).padStart(2, "0");
+    const dateValue = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const personName = who => (people[who] && people[who].name) || (who === "me" ? "You" : "Her");
+
+    // Today 7 pm, or tomorrow 7 pm if it's already late (after 6:30 pm)
+    function defaultWhen() {
+      const d = new Date();
+      if (d.getHours() * 60 + d.getMinutes() >= 18 * 60 + 30) d.setDate(d.getDate() + 1);
+      return { date: dateValue(d), time: "19:00" };
+    }
+    function planStart(p) {
+      const [y, m, d] = p.date.split("-").map(Number);
+      const [h, min] = p.time.split(":").map(Number);
+      return new Date(y, m - 1, d, h, min);
+    }
+    const planEnd = p => new Date(planStart(p).getTime() + PLAN_HOURS * 3600000);
+    const isPast = p => planEnd(p) <= new Date();
+    // "7 pm" / "7:30 pm"
+    const clockText = d => (d.getHours() % 12 || 12) + (d.getMinutes() ? ":" + pad2(d.getMinutes()) : "") + (d.getHours() < 12 ? " am" : " pm");
+    // "Sat, Dec 6 · 7 pm"
+    const whenText = p => {
+      const d = planStart(p);
+      return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" }) + " · " + clockText(d);
+    };
+    // Countdown chip: "tonight!", "tomorrow", "in 2 days"…
+    function countdown(p) {
+      const start = planStart(p), now = new Date();
+      if (now >= start) return { text: "happening now!", hot: true };
+      const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const days = Math.round((dayOf(start) - dayOf(now)) / 86400000);
+      if (days === 0) return { text: start.getHours() >= 17 ? "tonight!" : "today!", hot: true };
+      if (days === 1) return { text: "tomorrow", hot: false };
+      return { text: `in ${days} days`, hot: false };
+    }
+    const planLook = p => ({ name: (p.art && p.art.name) || artFor(p.item), tint: p.art ? p.art.tint : hashOf(p.item.key) });
+
+    // "Let's do it!" (from Surprise or Details)
+    function makePlan(item) {
+      if (!item) return;
+      const already = plans.find(p => p.item.key === item.key && !isPast(p));
+      if (already) {
+        toast("Already in our plans!");
+        openTicket(already.id, false);
+        return;
+      }
+      const { photos, ...copy } = item;          // photo addresses expire, so they're not saved
+      const look = pickArt(item);
+      const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item: copy,
+                  art: look, ...defaultWhen(), made: Date.now(), stars: 0 };
+      plans = [p, ...plans];
+      savePlans();
+      openTicket(p.id, true);
+    }
+    function openTicket(id, fresh) {
+      ticketId = id;
+      ticketFresh = fresh;
+      go("ticket");
+    }
+    const ticketPlan = () => plans.find(p => p.id === ticketId);
+
+    // ---------- The ticket ----------
+    const tkTicket = document.getElementById("tk-ticket");
+    const tkStamp = document.getElementById("tk-stamp");
+    document.getElementById("tk-paw").innerHTML = CONFETTI_SHAPES[0];
+    function renderTicket() {
+      const p = ticketPlan();
+      const item = p.item, out = item.kind === "out";
+      const look = planLook(p);
+      const art = document.getElementById("tk-art");
+      art.style.background = tintAt(look.tint);
+      art.innerHTML = artHTML(look.name, iconFor(item));
+      document.getElementById("tk-number").textContent = "NO. " + String(hashOf(p.id) % 1000).padStart(3, "0");
+      document.getElementById("tk-name").textContent = item.name;
+      document.getElementById("tk-type").textContent = out ? [item.type, item.area].filter(Boolean).join(" · ") : "Stay in · at home";
+      document.getElementById("tk-stats").innerHTML = [
+        out && item.rating != null ? `<span class="stars">★ ${esc(item.rating)}</span>` : "",
+        `<span>${esc(costText(item))}</span>`
+      ].join("");
+      document.getElementById("tk-metro").innerHTML = out ? metroChipHTML(item) : "";
+      document.getElementById("tk-names").textContent = personName("me") + " & " + personName("her");
+      document.getElementById("tk-date").value = p.date;
+      document.getElementById("tk-time").value = p.time;
+      document.getElementById("tk-where").textContent = out ? (item.address && !item.sample ? item.address : "Montreal") : "Home sweet home";
+      document.getElementById("tk-metro-btn").hidden = !out;
+      document.getElementById("tk-send-text").textContent = "Send to " + personName("her");
+
+      // The stamp thumps on (only when the plan was just made)
+      tkStamp.classList.remove("thump");
+      tkTicket.classList.remove("shake");
+      if (ticketFresh && !reduceMotion()) {
+        void tkTicket.offsetWidth;
+        tkStamp.classList.add("thump");
+        tkTicket.classList.add("shake");
+        setTimeout(() => { if (navigator.vibrate) { try { navigator.vibrate(30); } catch { /* fine */ } } }, 800);
+      }
+      ticketFresh = false;
+    }
+    // Changing the date or time saves it right away
+    ["tk-date", "tk-time"].forEach(id => document.getElementById(id).addEventListener("change", e => {
+      const p = ticketPlan();
+      if (!p) return;
+      const field = id === "tk-date" ? "date" : "time";
+      if (e.target.value) { p[field] = e.target.value; savePlans(); }
+      else e.target.value = p[field];        // cleared: put the old value back
+    }));
+    // Google Maps directions to this exact place, by public transit
+    document.getElementById("tk-metro-btn").addEventListener("click", () => {
+      const item = ticketPlan().item;
+      let url = "https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=" + encodeURIComponent(mapsQuery(item));
+      if (item.google) url += "&destination_place_id=" + encodeURIComponent(item.id);
+      window.open(url, "_blank", "noopener");
+    });
+    // Google Calendar's "add event" page, filled in (2 hours long)
+    document.getElementById("tk-cal").addEventListener("click", () => {
+      const p = ticketPlan(), item = p.item, out = item.kind === "out";
+      const stamp = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+      const zone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "America/Toronto";
+      const fields = {
+        action: "TEMPLATE",
+        text: `${cleanName(item.name)} (${personName("me")} & ${personName("her")})`,
+        dates: stamp(planStart(p)) + "/" + stamp(planEnd(p)),
+        ctz: zone,
+        details: `It's a plan! Approved by ${CAT_NAME}.` + (out ? "\n" + mapsLinkFor(item) : ""),
+        location: out ? mapsQuery(item) : "Home"
+      };
+      const query = Object.entries(fields).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+      window.open("https://calendar.google.com/calendar/render?" + query, "_blank", "noopener");
+    });
+    // The phone's share menu with a short, cute message + the Google Maps link
+    document.getElementById("tk-send").addEventListener("click", async () => {
+      const p = ticketPlan(), item = p.item, out = item.kind === "out";
+      const name = cleanName(item.name);
+      const text = `Hey ${personName("her")}! It's a plan: ${name}${out ? "" : " (at home)"}, ${whenText(p)}. ${CAT_NAME} approved 🐾`;
+      const url = out ? mapsLinkFor(item) : "";
+      if (navigator.share) {
+        try { await navigator.share(url ? { text, url } : { text }); } catch { /* closed the menu: fine */ }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url ? text + "\n" + url : text);
+        toast("Copied! Paste it in a message to " + personName("her"));
+      } catch { toast("Sharing isn't available on this device"); }
+    });
+    document.getElementById("tk-plans").addEventListener("click", () => go("plans"));
+    document.getElementById("tk-cancel").addEventListener("click", () => {
+      if (!confirm("Cancel this plan?")) return;
+      plans = plans.filter(p => p.id !== ticketId);
+      savePlans();
+      toast("Plan cancelled");
+      go("plans", true);
+    });
+
+    // ---------- Our plans ----------
+    function planCard(p, past) {
+      const look = planLook(p);
+      const chip = past ? null : countdown(p);
+      const card = document.createElement("article");
+      card.className = "plan-card";
+      card.tabIndex = 0;
+      card.dataset.id = p.id;
+      card.innerHTML = `
+        <div class="plan-art art" style="background:${tintAt(look.tint)}">${artHTML(look.name, iconFor(p.item))}</div>
+        <div>
+          <div class="plan-name">${esc(p.item.name)}</div>
+          <div class="plan-when">${esc(whenText(p))}</div>
+        </div>
+        ${chip ? `<span class="count-chip ${chip.hot ? "hot" : ""}">${esc(chip.text)}</span>` : "<span></span>"}
+        ${past ? `<div class="star-row"><small>${p.stars ? "Our rating" : "How was it?"}</small>${[1, 2, 3, 4, 5].map(n =>
+          `<button class="star-btn ${n <= p.stars ? "on" : ""}" data-stars="${n}" aria-pressed="${n <= p.stars}"
+             aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>` : ""}`;
+      return card;
+    }
+    function renderPlans() {
+      const up = plans.filter(p => !isPast(p)).sort((a, b) => planStart(a) - planStart(b));
+      const been = plans.filter(isPast).sort((a, b) => planStart(b) - planStart(a));
+      document.getElementById("p-up").replaceChildren(...up.map(p => planCard(p, false)));
+      document.getElementById("p-been").replaceChildren(...been.map(p => planCard(p, true)));
+      document.getElementById("p-up-box").hidden = !up.length;
+      document.getElementById("p-been-box").hidden = !been.length;
+      document.getElementById("p-empty").hidden = plans.length > 0;
+    }
+    const STAR_LINES = ["Oof. Never again!", "Meh. Noted.", "Not bad!", "That was fun!", "Purr-fect night!"];
+    ["p-up", "p-been"].forEach(id => {
+      const list = document.getElementById(id);
+      list.addEventListener("click", e => {
+        const card = e.target.closest(".plan-card");
+        if (!card) return;
+        const star = e.target.closest(".star-btn");
+        if (star) {
+          const p = plans.find(x => x.id === card.dataset.id);
+          p.stars = Number(star.dataset.stars);
+          savePlans();
+          renderPlans();
+          toast(STAR_LINES[p.stars - 1]);
+          return;
+        }
+        openTicket(card.dataset.id, false);
+      });
+      list.addEventListener("keydown", e => {
+        if (e.key === "Enter" && e.target.classList.contains("plan-card")) openTicket(e.target.dataset.id, false);
+      });
+    });
+    document.getElementById("p-surprise").addEventListener("click", surpriseFromHome);
+    document.getElementById("f-plans").addEventListener("click", () => go("plans"));
+    // The "Our plans" button on Favourites: "2 coming up · 1 been there"
+    function plansSummary() {
+      const up = plans.filter(p => !isPast(p)).length, been = plans.length - up;
+      const bits = [up ? up + " coming up" : "", been ? been + " been there" : ""].filter(Boolean);
+      document.getElementById("f-plans-text").textContent = bits.length ? bits.join(" · ") : "Dates you said yes to";
+    }
 
     // ============================================================
     // MOVING BETWEEN SCREENS
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "favs", "results", "details", "surprise"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "favs", "results", "details", "surprise", "ticket", "plans"];
     const RENDER = {
       welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut,
-      favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise
+      favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
+      ticket: renderTicket, plans: renderPlans
     };
     let currentScreen = null;
     let lastTab = "home";      // which bottom tab to light up on Details
@@ -3881,6 +4621,8 @@
         go("home", true);
         return;
       }
+      if (name === "ticket" && !ticketPlan()) { go("plans", true); return; }
+      if (name !== "results") hideSniff();    // left while loading (e.g. phone's Back button)
       currentScreen = name;
       closeViewer();
 
@@ -3890,6 +4632,7 @@
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes"].includes(name)) lastTab = name;
       if (["goout", "results", "surprise"].includes(name)) lastTab = "home";
+      if (name === "plans") lastTab = "favs";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
       if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
       if (RENDER[name]) RENDER[name]();

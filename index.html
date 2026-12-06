@@ -1111,6 +1111,96 @@
     @media (min-width: 820px) {
       .cat-grid { grid-template-columns: repeat(5, 1fr); }
     }
+
+    /* ============================================================
+       CUTE DETAILS
+       ============================================================ */
+    /* A very faint paw-print pattern in the cream background */
+    body, .sniff-screen {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23F9EADD'%3E%3Cg transform='translate(28 34) rotate(-18)'%3E%3Cellipse cx='0' cy='5' rx='6' ry='5'/%3E%3Ccircle cx='-8' cy='-3' r='2.6'/%3E%3Ccircle cx='-3' cy='-8.5' r='2.6'/%3E%3Ccircle cx='3' cy='-8.5' r='2.6'/%3E%3Ccircle cx='8' cy='-3' r='2.6'/%3E%3C/g%3E%3Cg transform='translate(100 100) rotate(16)'%3E%3Cellipse cx='0' cy='5' rx='6' ry='5'/%3E%3Ccircle cx='-8' cy='-3' r='2.6'/%3E%3Ccircle cx='-3' cy='-8.5' r='2.6'/%3E%3Ccircle cx='3' cy='-8.5' r='2.6'/%3E%3Ccircle cx='8' cy='-3' r='2.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-size: 140px 140px;
+    }
+    html.yellow-bg body { background-image: none; }
+
+    /* Everything you can press squishes a little, then bounces back */
+    :is(.btn, .pill, .tile, .dice-btn, .chip, .back-btn, .heart-btn, .rate button, .station-btn, .plans-entry,
+        .star-btn, .sound-btn, .person-toggle button, nav.tabbar button, .link-btn, .result, .plan-card, .dot) {
+      transition: transform 0.3s cubic-bezier(0.34, 1.8, 0.5, 1), box-shadow 0.1s, background-color 0.15s, color 0.15s;
+    }
+    :is(.pill, .tile, .chip, .back-btn, .heart-btn, .rate button, .station-btn, .star-btn, .sound-btn,
+        .person-toggle button, nav.tabbar button, .link-btn, .result, .plan-card):active {
+      transform: scale(0.95);
+      transition-duration: 0.08s;
+    }
+    :is(.btn, .dice-btn, .plans-entry):active { transform: translateY(3px) scale(0.97); transition-duration: 0.08s; }
+
+    /* Sound on/off button (Home and Our tastes) */
+    .sound-btn {
+      width: 46px; height: 46px; flex: none;
+      border-radius: 14px; border: 2px solid var(--border);
+      background: #fff; color: var(--muted);
+      box-shadow: 0 3px 0 var(--border);
+      display: grid; place-items: center; padding: 0;
+    }
+    .sound-btn.on { color: var(--coral); border-color: var(--coral-soft); background: var(--coral-soft); box-shadow: 0 3px 0 #F5C3CD; }
+    .home-actions { display: flex; gap: 10px; align-items: center; }
+    .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+    /* Our tastes: Scotchie next to the switch reacts to the last tap */
+    .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .toggle-row .person-toggle { flex: 1; min-width: 0; margin-bottom: 0; }
+    .taste-cat { width: 58px; flex: none; }
+
+    /* Hearting: Scotchie "in love" pops up in the corner */
+    .love-pop {
+      position: fixed; right: 14px; z-index: 36;
+      bottom: calc(var(--tabbar-height) + 66px + env(safe-area-inset-bottom));
+      width: 84px; pointer-events: none;
+      opacity: 0; transform: translateY(30px) scale(0.6);
+      transition: opacity 0.2s, transform 0.35s cubic-bezier(0.34, 1.8, 0.5, 1);
+    }
+    .love-pop.show { opacity: 1; transform: translateY(0) scale(1); }
+    body.no-tabs .love-pop { bottom: calc(70px + env(safe-area-inset-bottom)); }
+
+    /* Friendly empty spots */
+    .station-empty { display: flex; align-items: center; gap: 8px; }
+    .plans-nothing { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px dashed var(--border); border-radius: 20px; padding: 10px 14px; }
+    .plans-nothing p { margin: 0; color: var(--muted); font-weight: 700; flex: 1; }
+    .plans-nothing .link-btn { margin: 0; padding: 8px 4px; }
+
+    /* ============================================================
+       C. SHARE MY TASTES
+       ============================================================ */
+    .share-screen { max-width: 520px; margin: 0 auto; }
+    .share-screen .topbar { margin-bottom: 6px; }
+    .share-screen .card { margin-top: 16px; }
+    .share-screen .card > p { color: var(--muted); font-weight: 700; margin: 0 0 12px; line-height: 1.4; }
+    .code-box {
+      background: var(--cream); border: 2px dashed var(--border); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px;
+      font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 0.92rem;
+      word-break: break-all; user-select: all; -webkit-user-select: all;
+    }
+    .share-screen textarea { min-height: 96px; margin-bottom: 14px; }
+    .got-it {
+      display: flex; align-items: center; gap: 10px;
+      background: #E4F3EA; color: #1F7A45; border: 2px solid #BFE3CC; border-radius: 16px;
+      padding: 10px 12px; margin-top: 14px; font-weight: 800;
+      animation: pop 0.45s ease-out;
+    }
+    .got-it .ic { width: 26px; height: 26px; flex: none; }
+    .got-it .scotchie { width: 46px; flex: none; }
+    .share-error { color: var(--coral); font-weight: 800; margin: 12px 2px 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      :is(.btn, .pill, .tile, .dice-btn, .chip, .back-btn, .heart-btn, .rate button, .station-btn, .plans-entry,
+          .star-btn, .sound-btn, .person-toggle button, nav.tabbar button, .link-btn, .result, .plan-card, .dot) { transition: none; }
+      :is(.pill, .tile, .chip, .back-btn, .heart-btn, .rate button, .station-btn, .star-btn, .sound-btn,
+          .person-toggle button, nav.tabbar button, .link-btn, .result, .plan-card):active { transform: none; }
+      :is(.btn, .dice-btn, .plans-entry):active { transform: translateY(3px); }
+      .love-pop { transition: opacity 0.2s; transform: none; }
+      .got-it { animation: none; }
+    }
   </style>
 </head>
 
@@ -1136,18 +1226,24 @@
       </div>
 
       <button class="btn coral" id="w-next">Next: our tastes <span data-icon="arrow"></span></button>
-      <button class="link-btn" id="w-import">Got a taste code? Import it</button>
+      <button class="btn white" id="w-import" style="margin-top:14px"><span data-icon="download"></span> Import a taste code</button>
     </section>
 
     <!-- ======================= B. OUR TASTES ======================= -->
     <section id="screen-tastes" class="screen">
       <span class="step-label" id="t-step">Step 2 of 2</span>
-      <h1 class="title">Our tastes</h1>
+      <div class="title-row">
+        <h1 class="title">Our tastes</h1>
+        <button class="sound-btn" data-sound-toggle aria-label="Sounds" aria-pressed="false"></button>
+      </div>
       <p class="sub">Tap how each of you feels about these. Anything you skip counts as OK.</p>
 
-      <div class="person-toggle" id="person-toggle">
-        <button data-person="me"></button>
-        <button data-person="her"></button>
+      <div class="toggle-row">
+        <div class="person-toggle" id="person-toggle">
+          <button data-person="me"></button>
+          <button data-person="her"></button>
+        </div>
+        <div class="scotchie taste-cat" id="t-cat" data-mood="happy"></div>
       </div>
 
       <div class="card">
@@ -1184,10 +1280,13 @@
     <section id="screen-home" class="screen">
       <div class="home-top">
         <div>
-          <p class="greet">Hi you two!</p>
+          <p class="greet" id="h-greet">Hi you two!</p>
           <h1 class="title">What are we up to?</h1>
         </div>
-        <button class="dice-btn" id="h-dice" aria-label="Surprise us"><span data-icon="dice"></span></button>
+        <div class="home-actions">
+          <button class="sound-btn" data-sound-toggle aria-label="Sounds" aria-pressed="false"></button>
+          <button class="dice-btn" id="h-dice" aria-label="Surprise us"><span data-icon="dice"></span></button>
+        </div>
       </div>
 
       <div class="home-grid">
@@ -1391,8 +1490,8 @@
 
       <div class="card empty" id="r-empty" hidden>
         <div class="scotchie" data-mood="flop"></div>
-        <h2>Hmm, nothing fits</h2>
-        <p>Try a bigger budget, a longer distance, more types, fewer extras, or switch whose tastes we use.</p>
+        <h2>I sniffed everywhere… nothing fits!</h2>
+        <p>Don't worry, it happens to the best noses. Try a bigger budget, a longer distance, more types, fewer extras, or switch whose tastes we use.</p>
         <button class="btn coral" data-back><span data-icon="back"></span> Change our picks</button>
       </div>
 
@@ -1470,6 +1569,34 @@
         <button class="btn coral" id="s-yes"><span data-icon="check"></span> Let's do it!</button>
         <button class="btn white" id="s-again"><span data-icon="dice"></span> Nah, spin again</button>
         <button class="link-btn" id="s-details">See all the details</button>
+      </div>
+    </section>
+
+    <!-- ======================= C. SHARE MY TASTES ======================= -->
+    <section id="screen-share" class="screen share-screen">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <h1 class="title" id="sh-title">Share our tastes</h1>
+      </div>
+
+      <div class="card" id="sh-send-card">
+        <h2 class="group-title"><span data-icon="send"></span><span id="sh-send-title">Send yours</span></h2>
+        <p>This little code holds your name and tastes. Send it, and her phone will know what you like.</p>
+        <div class="code-box" id="sh-code"></div>
+        <div class="btn-row-2">
+          <button class="btn yellow" id="sh-copy"><span data-icon="copy"></span> Copy code</button>
+          <button class="btn coral" id="sh-text"><span data-icon="share"></span> Send by text</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="group-title"><span data-icon="download"></span><span id="sh-get-title">Got her code?</span></h2>
+        <p>Paste it here (the whole message is fine). It replaces the tastes from any older code.</p>
+        <textarea id="sh-paste" aria-label="Taste code" placeholder="Paste the code here" autocomplete="off" spellcheck="false"></textarea>
+        <button class="btn coral" id="sh-import"><span data-icon="check"></span> <span id="sh-import-text">Import her tastes</span></button>
+        <p class="share-error" id="sh-error" role="alert" hidden></p>
+        <div class="got-it" id="sh-got" role="status" hidden></div>
+        <button class="btn white" id="sh-continue" style="margin-top:14px" hidden>Continue <span data-icon="arrow"></span></button>
       </div>
     </section>
 
@@ -1570,6 +1697,9 @@
     <p class="sniff-skip">Tap anywhere to skip</p>
   </div>
 
+  <!-- Scotchie "in love" pops up for a moment after hearting a place -->
+  <div class="scotchie love-pop" id="love-pop" data-mood="love" aria-hidden="true"></div>
+
   <!-- Confetti for the Surprise reveal -->
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
@@ -1598,6 +1728,7 @@
       favs:        "activityFinder.favourites", // hearted ideas and places
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
       plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
+      sound:       "activityFinder.sound",      // "on" when sounds are switched on (off by default)
       oldProfiles: "activityFinder.profiles",   // from the first version (read only)
       oldFilters:  "activityFinder.filters"     // from the first version (read only)
     };
@@ -1646,6 +1777,10 @@
       mask:    '<path d="M4 4h16v7a8 8 0 0 1-16 0z"/><path d="M8.5 9h.01M15.5 9h.01"/><path d="M9 14a4 4 0 0 0 6 0"/>',
       palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><path d="M7.5 11h.01M10 7h.01M15 7h.01"/>',
       mountain:'<path d="M3 20l6.5-12 4 7 2-3 5.5 8z"/>',
+      download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+      copy:    '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+      sound:   '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+      mute:    '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
       paw:     '<ellipse cx="12" cy="16.2" rx="4.6" ry="3.8"/><circle cx="5.6" cy="10.6" r="1.9"/><circle cx="9.4" cy="6.4" r="1.9"/><circle cx="14.6" cy="6.4" r="1.9"/><circle cx="18.4" cy="10.6" r="1.9"/>',
       ticket:  '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14.5 6v2M14.5 11v2M14.5 16v2"/>',
       calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
@@ -2558,7 +2693,133 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
     }
-    const comingSoon = () => toast("Coming soon!");
+
+    // ============================================================
+    // SOUNDS (off by default; the speaker button on Home and Our tastes switches them)
+    // Every sound is made right here in code with the phone's Web Audio: no sound files,
+    // nothing copied from anywhere. All short and quiet.
+    // ============================================================
+    let soundOn = localStorage.getItem(KEYS.sound) === "on";
+    let audio = null;              // the phone's sound maker, made the first time it's needed
+    const VOLUME = 0.16;           // overall loudness (1 = full blast)
+    function audioCtx() {
+      if (!audio) {
+        const Maker = window.AudioContext || window.webkitAudioContext;
+        if (!Maker) return null;
+        audio = new Maker();
+      }
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      return audio;
+    }
+    // One soft note that glides from one pitch to another and fades out
+    function tone(ac, out, { type = "sine", from, to = from, start = 0, length = 0.15, level = 1, wobble = 0 }) {
+      const t = ac.currentTime + start;
+      const osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, t);
+      if (to !== from) osc.frequency.exponentialRampToValueAtTime(to, t + length);
+      if (wobble) {                                  // a little purr-like wobble ("mrrp")
+        const lfo = ac.createOscillator(), depth = ac.createGain();
+        lfo.frequency.value = 24;
+        depth.gain.value = wobble;
+        lfo.connect(depth).connect(osc.frequency);
+        lfo.start(t); lfo.stop(t + length + 0.02);
+      }
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(level, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.connect(gain).connect(out);
+      osc.start(t);
+      osc.stop(t + length + 0.02);
+    }
+    // A soft drum tap: a tiny burst of hiss, filtered to sound like a muffled drum
+    let hiss = null;
+    function drumTap(ac, out, start, level, pitch) {
+      if (!hiss) {
+        hiss = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.15), ac.sampleRate);
+        const data = hiss.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      const t = ac.currentTime + start;
+      const src = ac.createBufferSource(), filter = ac.createBiquadFilter(), gain = ac.createGain();
+      src.buffer = hiss;
+      filter.type = "bandpass";
+      filter.frequency.value = pitch;
+      filter.Q.value = 1.4;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(level, t + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      src.connect(filter).connect(gain).connect(out);
+      src.start(t);
+      src.stop(t + 0.1);
+    }
+    const SOUNDS = {
+      // Category tile: a little "pop"
+      pop: (ac, out) => tone(ac, out, { from: 520, to: 1050, length: 0.09, level: 0.8 }),
+      // Hearting: a two-note "boo-op"
+      boop: (ac, out) => {
+        tone(ac, out, { from: 440, to: 520, length: 0.12, level: 0.8 });
+        tone(ac, out, { from: 660, to: 760, start: 0.09, length: 0.16, level: 0.7 });
+      },
+      // Surprise spin: a soft drumroll that slows down with the slot machine
+      drumroll: (ac, out, seconds = 2) => {
+        for (let t = 0, i = 0; t < seconds; i++) {
+          const done = t / seconds;
+          drumTap(ac, out, t, 0.45 + 0.4 * done, i % 2 ? 330 : 420);
+          t += 0.045 + 0.07 * done * done;
+        }
+      },
+      // Surprise reveal: a gentle two-note bell "ding"
+      ding: (ac, out) => {
+        tone(ac, out, { from: 988, length: 0.45, level: 0.45 });
+        tone(ac, out, { from: 1976, length: 0.25, level: 0.08 });
+        tone(ac, out, { from: 1319, start: 0.12, length: 0.9, level: 0.55 });
+        tone(ac, out, { from: 2638, start: 0.12, length: 0.35, level: 0.08 });
+      },
+      // "It's a plan!" stamp: a low, soft thump
+      thump: (ac, out) => {
+        tone(ac, out, { from: 150, to: 55, length: 0.22, level: 1 });
+        drumTap(ac, out, 0, 0.5, 180);
+      },
+      // Nothing found: a sad little falling "mrrp"
+      sad: (ac, out) => {
+        tone(ac, out, { type: "triangle", from: 660, to: 560, length: 0.2, level: 0.55, wobble: 14 });
+        tone(ac, out, { type: "triangle", from: 540, to: 320, start: 0.2, length: 0.5, level: 0.5, wobble: 18 });
+      }
+    };
+    // Plays a sound if sounds are on. Returns something stopSound() can cut short.
+    function playSound(name, ...extra) {
+      if (!soundOn || !SOUNDS[name]) return null;
+      const ac = audioCtx();
+      if (!ac) return null;
+      try {
+        const out = ac.createGain();
+        out.gain.value = VOLUME;
+        out.connect(ac.destination);
+        SOUNDS[name](ac, out, ...extra);
+        return out;
+      } catch { return null; }
+    }
+    function stopSound(handle) {
+      if (handle) { try { handle.disconnect(); } catch { /* already done */ } }
+    }
+    // Phones only allow sound after a tap: wake the sound maker on the first tap
+    document.addEventListener("pointerdown", () => { if (soundOn) audioCtx(); }, true);
+    function paintSoundButtons() {
+      document.querySelectorAll("[data-sound-toggle]").forEach(b => {
+        b.innerHTML = icon(soundOn ? "sound" : "mute");
+        b.classList.toggle("on", soundOn);
+        b.setAttribute("aria-pressed", soundOn);
+      });
+    }
+    document.querySelectorAll("[data-sound-toggle]").forEach(b => b.addEventListener("click", () => {
+      soundOn = !soundOn;
+      localStorage.setItem(KEYS.sound, soundOn ? "on" : "off");
+      paintSoundButtons();
+      toast(soundOn ? "Sounds on" : "Sounds off");
+      playSound("pop");
+    }));
+    paintSoundButtons();
 
     // Helper: mark the right button in a group as "on"
     function markOn(buttons, isOn) {
@@ -2588,7 +2849,7 @@
       tastesPerson = "me";
       go("tastes");
     });
-    document.getElementById("w-import").addEventListener("click", comingSoon);
+    document.getElementById("w-import").addEventListener("click", () => go("share"));
 
     // ============================================================
     // B. OUR TASTES
@@ -2629,7 +2890,12 @@
       if (value === "ok") delete ratings[tag]; else ratings[tag] = value;
       savePeople();
       renderTastes();
+      setMood(tCat, TASTE_MOODS[value], true);      // Scotchie reacts to the tap
     });
+    // Scotchie next to the switch: Love = in love, OK = happy, Meh = judging, No = confused
+    const tCat = document.getElementById("t-cat");
+    const TASTE_MOODS = { love: "love", ok: "happy", avoid: "judging", never: "confused" };
+    document.getElementById("person-toggle").addEventListener("click", () => setMood(tCat, "happy"));
 
     function renderTastes() {
       const p = people[tastesPerson];
@@ -2672,7 +2938,7 @@
       toast(firstTime ? "All set! Welcome home" : "Saved!");
       go("home", firstTime);
     });
-    document.getElementById("t-share").addEventListener("click", comingSoon);
+    document.getElementById("t-share").addEventListener("click", () => go("share"));
 
     document.getElementById("t-reset").addEventListener("click", () => {
       if (!confirm("Erase both people's tastes and all choices, and start again from the Welcome screen?")) return;
@@ -2690,7 +2956,26 @@
     const moneyText = v => (v >= 200 ? "$200+" : "$" + v);
     const budgetText = () => plan.budgetMode === "free" ? "Free only" : "Up to " + moneyText(plan.budget);
 
+    // Greeting that changes with the time of day (one variant per part of the day, so it doesn't flicker)
+    const GREETINGS = {
+      morning:   ["Good morning, you two!", "Rise and sniff, you two!", "Morning! Brunch plans, maybe?", "Coffee first, then adventures?"],
+      afternoon: ["Good afternoon, you two!", "Afternoon adventure, anyone?", "Snack o'clock, you two?", "Perfect afternoon for a plan!"],
+      evening:   ["Good evening, you two!", "Date night, anyone?", "Dinner and a show, you two?", "Evening plans? I'm sniffing!"],
+      night:     ["Late-night snack, you two?", "Still up, night owls?", "Midnight munchies, anyone?", "Something cozy for night owls?"]
+    };
+    const dayPart = h => h < 5 || h >= 22 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+    let greeting = { part: null, text: "" };
+    function greetingText() {
+      const part = dayPart(new Date().getHours());
+      if (greeting.part !== part) {
+        const list = GREETINGS[part];
+        greeting = { part, text: list[Math.floor(Math.random() * list.length)] };
+      }
+      return greeting.text;
+    }
+
     function renderHome() {
+      document.getElementById("h-greet").textContent = greetingText();
       markOn(document.querySelectorAll(".where-tiles .tile"), b => b.dataset.where === plan.where);
       markOn(document.querySelectorAll("#budget-mode .pill"), b => b.dataset.mode === plan.budgetMode);
       const free = plan.budgetMode === "free";
@@ -2743,6 +3028,7 @@
       const tile = e.target.closest(".tile");
       if (!tile) return;
       const id = tile.dataset.cat;
+      playSound("pop");
       plan.categories = plan.categories.includes(id)
         ? plan.categories.filter(c => c !== id)
         : [...plan.categories, id];
@@ -2807,7 +3093,7 @@
           .sort((a, b) => a.localeCompare(b, "fr"));
         stationList.innerHTML = hits.length
           ? hits.map(stationButton).join("")
-          : `<p class="station-empty">No station called that. Try another spelling?</p>`;
+          : `<p class="station-empty">${scotchieHTML("confused", "mini", true)}<span>No station called that. Try another spelling?</span></p>`;
         return;
       }
       stationList.innerHTML = Object.entries(METRO_LINE_STOPS).map(([line, names]) =>
@@ -3360,13 +3646,17 @@
     // the search results change.
     let favs = readJSON(KEYS.favs) || [];
     const isFav = item => favs.some(f => f.key === item.key);
-    function toggleFav(item) {
+    // fromEl = the heart button that was tapped (the little hearts burst out of it)
+    function toggleFav(item, fromEl = null) {
       if (isFav(item)) {
         favs = favs.filter(f => f.key !== item.key);
         toast("Removed from favourites");
       } else {
         favs = [item, ...favs];
         toast("Saved to favourites!");
+        heartBurst(fromEl);
+        lovePop();
+        playSound("boop");
       }
       // Photo addresses expire and Google doesn't allow storing them, so favourites are saved without them
       writeJSON(KEYS.favs, favs.map(({ photos, ...rest }) => rest));
@@ -3430,7 +3720,7 @@
       if (!card) return;
       const item = getItem(card.dataset.key);
       if (!item) return;
-      if (e.target.closest(".heart-btn")) toggleFav(item);
+      if (e.target.closest(".heart-btn")) toggleFav(item, e.target.closest(".heart-btn"));
       else openDetails(item);
     }
     function handleListKey(e, getItem) {
@@ -3510,7 +3800,9 @@
     function hideSniff() {
       sniffRound++;
       clearInterval(sniffRotate);
+      if (sniffEl.hidden) return;
       sniffEl.hidden = true;
+      maybeSadSound();
     }
     sniffEl.addEventListener("click", hideSniff);          // tap anywhere to skip
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !sniffEl.hidden) hideSniff(); });
@@ -3601,6 +3893,15 @@
       document.getElementById("r-sorts").hidden = currentList.length < 2;
       document.getElementById("r-strip").hidden = currentList.length < 2;
       document.getElementById("r-attrib").hidden = !(out && !useSamples && currentList.length > 0);
+      maybeSadSound();
+    }
+    // "Nothing fits": a sad little mrrp, once per search, when the screen is really visible
+    let sadFor = 0;
+    function maybeSadSound() {
+      if (currentScreen !== "results" || resultsState !== "ready" || currentList.length || !sniffEl.hidden) return;
+      if (sadFor === resultsTicket) return;
+      sadFor = resultsTicket;
+      playSound("sad");
     }
     document.getElementById("r-sorts").addEventListener("click", e => {
       const pill = e.target.closest(".pill");
@@ -4067,7 +4368,7 @@
       document.getElementById("d-attrib").hidden = !item.google;
     }
 
-    document.getElementById("d-heart").addEventListener("click", () => toggleFav(detailItem));
+    document.getElementById("d-heart").addEventListener("click", e => toggleFav(detailItem, e.currentTarget));
     // The place's name + address, for Google Maps searches ("Montreal" for sample places)
     const mapsQuery = item => cleanName(item.name) + (item.address && !item.sample ? ", " + item.address : ", Montreal");
     // A link to this exact place in Google Maps (or a search, for sample places)
@@ -4119,6 +4420,7 @@
     let surpriseLine = "";        // what Scotchie says about the pick
     let reelAnim = null;          // the slot machine's running animation
     let spinRound = 0;            // a newer spin cancels an older one
+    let drumroll = null;          // the drumroll sound, so a skip can stop it
 
     const sFace = document.getElementById("s-face");
     const sSlot = document.getElementById("s-slot");
@@ -4232,6 +4534,8 @@
       const art = pickArt(surprisePick);
       const cells = [...reelRun(22, art.name), { name: art.name, icon: iconFor(surprisePick) }];
       fillReel(cells, art.tint);
+      stopSound(drumroll);
+      drumroll = playSound("drumroll", 1.9);
       reelAnim = sReel.animate(
         [{ transform: "translateY(0)" }, { transform: `translateY(${-(cells.length - 1) * cellHeight()}px)` }],
         { duration: 2100, easing: "cubic-bezier(0.12, 0.7, 0.18, 1)", fill: "forwards" });
@@ -4286,6 +4590,9 @@
       surprisePhase = "shown";
       surpriseLine = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
       paintPick(animated);
+      stopSound(drumroll);
+      drumroll = null;
+      if (buzz) playSound("ding");
       if (animated) confettiBurst(sCard);
       if (buzz && navigator.vibrate) { try { navigator.vibrate([35, 50, 70]); } catch { /* not allowed: fine */ } }
     }
@@ -4328,6 +4635,38 @@
       }
     }
 
+    // ---------- Hearting: a few little hearts float out of the heart button ----------
+    function heartBurst(fromEl) {
+      const box = document.getElementById("confetti");
+      if (!fromEl || !fromEl.isConnected || reduceMotion() || !box.animate) return;
+      const r = fromEl.getBoundingClientRect();
+      const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+      for (let i = 0; i < 9; i++) {
+        box.insertAdjacentHTML("beforeend", CONFETTI_SHAPES[1]);
+        const el = box.lastElementChild;
+        const size = 10 + Math.random() * 9;
+        el.style.width = el.style.height = size + "px";
+        el.style.color = i % 3 ? "#D63A57" : "#FF8FA3";
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, dist = 28 + Math.random() * 40;
+        const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist;
+        const at = (x, y, scale) => `translate(${x - size / 2}px, ${y - size / 2}px) scale(${scale})`;
+        el.animate([
+          { transform: at(x0, y0, 0.3), opacity: 1 },
+          { transform: at(x0 + dx, y0 + dy, 1), opacity: 1, offset: 0.55 },
+          { transform: at(x0 + dx * 1.15, y0 + dy - 22, 0.8), opacity: 0 }
+        ], { duration: 650 + Math.random() * 300, easing: "cubic-bezier(0.2, 0.7, 0.4, 1)", fill: "forwards" }).onfinish = () => el.remove();
+      }
+    }
+    // ...and Scotchie "in love" pops up in the corner for a moment
+    let lovePopTimer = null;
+    function lovePop() {
+      const el = document.getElementById("love-pop");
+      setMood(el, "love", true);
+      el.classList.add("show");
+      clearTimeout(lovePopTimer);
+      lovePopTimer = setTimeout(() => el.classList.remove("show"), 1400);
+    }
+
     // The pick's picture: its drawing first, then (Google places only) a small real photo once it has loaded.
     // If the photo fails, the drawing stays with the "camera needs a nap" line.
     function paintSurpriseArt() {
@@ -4368,6 +4707,114 @@
       spin();
       startReel();
     });
+
+    // ============================================================
+    // C. SHARE MY TASTES
+    // A taste code = "SNIFF-" + (version, name, one letter per taste, notes) packed into
+    // plain letters and numbers, so it survives any text message.
+    // Letters: l = Love, o = OK, a = Meh (avoid), n = No (never), in the order of TAG_GROUPS.
+    // ============================================================
+    const TAG_ORDER = TAG_GROUPS.flatMap(g => g.tags.map(([id]) => id));
+    const RATE_LETTER = { love: "l", ok: "o", avoid: "a", never: "n" };
+    const LETTER_RATE = { l: "love", o: "ok", a: "avoid", n: "never" };
+    function packText(text) {
+      let bin = "";
+      new TextEncoder().encode(text).forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function unpackText(code) {
+      const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
+    const makeTasteCode = person => "SNIFF-" + packText(
+      ["1", person.name, TAG_ORDER.map(t => RATE_LETTER[person.ratings[t] || "ok"]).join(""), person.notes || ""].join("\n"));
+    // Finds a code anywhere in pasted text. Returns { name, ratings, notes } or null.
+    function readTasteCode(text) {
+      const found = String(text).match(/SNIFF-([A-Za-z0-9_-]+)/);
+      if (!found) return null;
+      try {
+        const parts = unpackText(found[1]).split("\n");
+        if (parts[0] !== "1" || parts.length < 3) return null;
+        const ratings = {};
+        TAG_ORDER.forEach((tag, i) => {
+          const rating = LETTER_RATE[parts[2][i]];
+          if (rating && rating !== "ok") ratings[tag] = rating;
+        });
+        return { name: parts[1].trim().slice(0, 30) || "Her", ratings, notes: parts.slice(3).join("\n").slice(0, 1000) };
+      } catch { return null; }
+    }
+    // Which profile a code belongs to: the one with the same name, otherwise "her" (the other person)
+    function matchingProfile(name) {
+      const same = id => people[id].name.trim().toLowerCase() === name.trim().toLowerCase();
+      if (same("her")) return "her";
+      if (same("me") && people.me.name !== "Me") return "me";
+      return "her";
+    }
+    const herLabel = () => people.her.name && people.her.name !== "Her" ? people.her.name + "'s" : "her";
+
+    function renderShare() {
+      const setup = isSetupDone();
+      document.getElementById("sh-title").textContent = setup ? "Share our tastes" : "Import a taste code";
+      document.getElementById("sh-send-card").hidden = !setup;
+      document.getElementById("sh-code").textContent = makeTasteCode(people.me);
+      document.getElementById("sh-send-title").textContent = people.me.name !== "Me" ? `Send yours, ${people.me.name}` : "Send yours";
+      document.getElementById("sh-get-title").textContent = `Got ${herLabel()} code?`;
+      document.getElementById("sh-import-text").textContent = `Import ${herLabel()} tastes`;
+      document.getElementById("sh-error").hidden = true;
+      document.getElementById("sh-got").hidden = true;
+      document.getElementById("sh-continue").hidden = true;
+    }
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; } catch { /* try the old way */ }
+      const box = document.createElement("textarea");
+      box.value = text;
+      box.style.cssText = "position:fixed;opacity:0";
+      document.body.append(box);
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { /* no luck */ }
+      box.remove();
+      return ok;
+    }
+    document.getElementById("sh-copy").addEventListener("click", async () => {
+      toast(await copyText(makeTasteCode(people.me)) ? "Code copied!" : "Couldn't copy. Press and hold the code instead");
+    });
+    document.getElementById("sh-text").addEventListener("click", async () => {
+      const code = makeTasteCode(people.me);
+      const text = `Hi! Here are my Sniff & Go tastes 🐾 Open the app, go to Our tastes → Share my tastes, and paste this:\n${code}`;
+      if (navigator.share) {
+        try { await navigator.share({ text }); } catch { /* closed the menu: fine */ }
+        return;
+      }
+      toast(await copyText(text) ? "Copied! Paste it in a message" : "Sharing isn't available here. Use Copy code");
+    });
+    document.getElementById("sh-import").addEventListener("click", () => {
+      const paste = document.getElementById("sh-paste");
+      const error = document.getElementById("sh-error");
+      const got = document.getElementById("sh-got");
+      const data = readTasteCode(paste.value);
+      if (!data) {
+        got.hidden = true;
+        error.textContent = paste.value.trim()
+          ? "Hmm, that doesn't look like a taste code. It starts with SNIFF-"
+          : "Paste the code first!";
+        error.hidden = false;
+        return;
+      }
+      const id = matchingProfile(data.name);
+      // The newest code replaces whatever an older code (or typing) put there
+      people[id] = { ...people[id], name: data.name, ratings: data.ratings, notes: data.notes };
+      savePeople();
+      paste.value = "";
+      error.hidden = true;
+      got.innerHTML = `${icon("check")}<span>Got it! ${esc(data.name)}'s tastes are saved${id === "me" ? " (as yours)" : ""}.</span>${scotchieHTML("excited", "", true)}`;
+      got.hidden = false;
+      document.getElementById("sh-get-title").textContent = `Got ${herLabel()} code?`;
+      document.getElementById("sh-import-text").textContent = `Import ${herLabel()} tastes`;
+      document.getElementById("sh-continue").hidden = isSetupDone();
+    });
+    // During setup (came from Welcome): back to Welcome, with the imported name filled in
+    document.getElementById("sh-continue").addEventListener("click", () => go("welcome"));
 
     // ============================================================
     // "IT'S A PLAN!" TICKETS and OUR PLANS
@@ -4468,11 +4915,17 @@
       // The stamp thumps on (only when the plan was just made)
       tkStamp.classList.remove("thump");
       tkTicket.classList.remove("shake");
-      if (ticketFresh && !reduceMotion()) {
-        void tkTicket.offsetWidth;
-        tkStamp.classList.add("thump");
-        tkTicket.classList.add("shake");
-        setTimeout(() => { if (navigator.vibrate) { try { navigator.vibrate(30); } catch { /* fine */ } } }, 800);
+      if (ticketFresh) {
+        const still = reduceMotion();
+        if (!still) {
+          void tkTicket.offsetWidth;
+          tkStamp.classList.add("thump");
+          tkTicket.classList.add("shake");
+        }
+        setTimeout(() => {                         // the moment the stamp lands
+          playSound("thump");
+          if (navigator.vibrate) { try { navigator.vibrate(30); } catch { /* fine */ } }
+        }, still ? 0 : 800);
       }
       ticketFresh = false;
     }
@@ -4556,7 +5009,11 @@
       const been = plans.filter(isPast).sort((a, b) => planStart(b) - planStart(a));
       document.getElementById("p-up").replaceChildren(...up.map(p => planCard(p, false)));
       document.getElementById("p-been").replaceChildren(...been.map(p => planCard(p, true)));
-      document.getElementById("p-up-box").hidden = !up.length;
+      if (!up.length) {
+        document.getElementById("p-up").innerHTML = `<div class="plans-nothing">${scotchieHTML("sleepy", "mini", true)}
+          <p>Nothing coming up. I'm getting bored!</p><button class="link-btn" data-surprise>Surprise us!</button></div>`;
+      }
+      document.getElementById("p-up-box").hidden = !plans.length;
       document.getElementById("p-been-box").hidden = !been.length;
       document.getElementById("p-empty").hidden = plans.length > 0;
     }
@@ -4564,6 +5021,7 @@
     ["p-up", "p-been"].forEach(id => {
       const list = document.getElementById(id);
       list.addEventListener("click", e => {
+        if (e.target.closest("[data-surprise]")) { surpriseFromHome(); return; }
         const card = e.target.closest(".plan-card");
         if (!card) return;
         const star = e.target.closest(".star-btn");
@@ -4595,11 +5053,11 @@
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "favs", "results", "details", "surprise", "ticket", "plans"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "favs", "results", "details", "surprise", "ticket", "plans", "share"];
     const RENDER = {
       welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut,
       favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
-      ticket: renderTicket, plans: renderPlans
+      ticket: renderTicket, plans: renderPlans, share: renderShare
     };
     let currentScreen = null;
     let lastTab = "home";      // which bottom tab to light up on Details
@@ -4615,7 +5073,7 @@
       // Before setup is finished, only Welcome and Our tastes are allowed.
       if (!SCREENS.includes(name)) name = isSetupDone() ? "home" : "welcome";
       if (isSetupDone() && name === "welcome") name = "home";
-      if (!isSetupDone() && name !== "welcome" && name !== "tastes") name = "welcome";
+      if (!isSetupDone() && !["welcome", "tastes", "share"].includes(name)) name = "welcome";
       // Details and Surprise need something picked first (e.g. after a reload)
       if ((name === "details" && !detailItem) || (name === "surprise" && !surprisePick && !surpriseLoading)) {
         go("home", true);
@@ -4627,12 +5085,13 @@
       closeViewer();
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
-      const hideTabs = name === "welcome" || (name === "tastes" && !isSetupDone());
+      const hideTabs = name === "welcome" || (["tastes", "share"].includes(name) && !isSetupDone());
       document.body.classList.toggle("no-tabs", hideTabs);
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes"].includes(name)) lastTab = name;
       if (["goout", "results", "surprise"].includes(name)) lastTab = "home";
       if (name === "plans") lastTab = "favs";
+      if (name === "share") lastTab = "tastes";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
       if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
       if (RENDER[name]) RENDER[name]();

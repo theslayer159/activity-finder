@@ -1073,14 +1073,16 @@
       font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 var(--border); }
     /* Step 3: the big coin */
     .pays-stage .scotchie { width: 110px; margin: 0 auto; }
-    .big-coin { width: min(200px, 52vw); aspect-ratio: 1; margin: 6px auto 18px; perspective: 700px; }
-    .coin-3d { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
-    .coin-3d .face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .coin-3d .face.back { transform: rotateY(180deg); }
-    .coin-edge {                                    /* only seen when the coin stands on its edge */
-      position: absolute; top: 9%; bottom: 9%; left: calc(50% - 8px); width: 16px; border-radius: 8px;
-      background: repeating-linear-gradient(#FFD66B 0 4px, #E3B84A 4px 7px); border: 3px solid #2B2233;
-      transform: rotateY(90deg);
+    /* One flat coin image: the toss moves .coin-toss up and down, the "spin" squashes .coin-spin sideways
+       (the face swaps at its thinnest), and the gold edge fades in only while it's that thin */
+    .big-coin { position: relative; width: min(200px, 52vw); aspect-ratio: 1; margin: 6px auto 18px; }
+    .coin-shadow { position: absolute; left: 18%; right: 18%; bottom: -4%; height: 9%; border-radius: 50%;
+      background: rgba(43, 34, 51, 0.18); }
+    .coin-toss, .coin-spin { position: absolute; inset: 0; display: block; }
+    .coin-spin img { display: block; width: 100%; height: 100%; }
+    .coin-edge {
+      position: absolute; top: 8%; bottom: 8%; left: 50%; width: 9%; transform: translateX(-50%); border-radius: 999px;
+      background: repeating-linear-gradient(#FFD66B 0 5px, #E3B84A 5px 8px); border: 3px solid #2B2233; opacity: 0;
     }
     .pays-score { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; margin: 0 0 8px; }
     .pays-score:empty { display: none; }
@@ -1865,7 +1867,7 @@
       <!-- Step 1: the stakes -->
       <div class="pays-step s-stakes">
         <div class="scotchie small" data-mood="judging" style="margin:0 auto"></div>
-        <p class="pays-ask">Loser pays for…</p>
+        <p class="pays-ask">What's on the line?</p>
         <div class="pills" id="pays-chips"></div>
         <input type="text" id="pays-custom" maxlength="40" placeholder="Loser pays for…" aria-label="What the loser pays for" autocomplete="off" hidden />
         <button class="btn coral" id="pays-to-call">Next: call it <span data-icon="arrow"></span></button>
@@ -1879,7 +1881,7 @@
           <button class="swap-btn" id="pays-swap" aria-label="Swap sides">⇄</button>
           <div class="pays-side"><img src="images/scotchie/coin-tail.svg" alt="" draggable="false"><b>Tail</b><span id="pays-tail-name"></span></div>
         </div>
-        <p class="pays-stake-line">Loser pays for: <b class="pays-stakes-text"></b></p>
+        <p class="pays-stake-line">On the line: <b class="pays-stakes-text"></b></p>
         <button class="btn yellow" id="pays-flip"><span data-icon="dice"></span> Flip it!</button>
         <button class="link-btn" id="pays-back-stakes">Change the stakes</button>
       </div>
@@ -1889,9 +1891,9 @@
         <div class="scotchie" id="pays-cat" data-mood="thinking"></div>
         <p class="pays-score" id="pays-score" aria-live="polite"></p>
         <div class="big-coin" aria-hidden="true">
-          <span class="coin-3d" id="pays-coin">
-            <img class="face" src="images/scotchie/coin-paw.svg" alt="" draggable="false">
-            <img class="face back" src="images/scotchie/coin-tail.svg" alt="" draggable="false">
+          <span class="coin-shadow" id="pays-shadow"></span>
+          <span class="coin-toss" id="pays-coin">
+            <span class="coin-spin"><img id="pays-face" src="images/scotchie/coin-paw.svg" alt="" draggable="false"></span>
             <span class="coin-edge"></span>
           </span>
         </div>
@@ -5648,11 +5650,75 @@
     // Steps: stakes -> call it (who's Paw, who's Tail) -> flip -> verdict.
     // "Accept your fate" saves { loser, stakes } on the plan (shown on the ticket and in Our plans).
     // ============================================================
-    const STAKES = ["The whole thing", "Drinks too", "Dessert", "The metro fare", "Coffee tomorrow", "The next outing", "Custom…"];
-    // How a chip reads once it's the stakes ("Drinks too" -> "Drinks")
-    const STAKE_NAMES = { "Drinks too": "Drinks" };
-    // Double or nothing adds the first of these that isn't in the stakes yet
-    const STAKE_EXTRAS = ["Dessert", "Drinks", "Coffee tomorrow", "The metro fare", "The next outing", "A foot rub", "Breakfast in bed"];
+    // The stakes depend on the plan: food & drink places, activities, or a stay-in idea.
+    // Each stake has levels: the chip starts at level 0, and each "Double or nothing" moves one level up
+    // (staying the same kind of bet). name = what's on the line, head = the result headline (w = winner, l = loser).
+    const STAKE_SETS = {
+      food: [
+        { id: "meal", chip: "The whole meal", levels: [
+          { name: "The whole meal", head: (w, l) => `${w} eats for free! Dinner's on ${l}.` },
+          { name: "The whole meal + drinks", head: (w, l) => `${w} eats and drinks for free! It's all on ${l}.` },
+          { name: "The whole meal + drinks + dessert", head: (w, l) => `${w} feasts for free! Everything's on ${l}.` }] },
+        { id: "drinks", chip: "Drinks too", levels: [
+          { name: "Drinks", head: (w, l) => `Drinks are on ${l}!` },
+          { name: "Drinks + dessert", head: (w, l) => `Drinks and dessert are on ${l}!` },
+          { name: "Drinks + dessert + the tip", head: (w, l) => `Drinks, dessert and the tip are on ${l}!` }] },
+        { id: "dessert", chip: "Dessert", levels: [
+          { name: "Dessert", head: (w, l) => `Dessert's on ${l}!` },
+          { name: "Dessert + coffee", head: (w, l) => `Dessert and coffee are on ${l}!` },
+          { name: "Dessert + coffee + drinks", head: (w, l) => `Dessert, coffee and drinks are on ${l}!` }] },
+        { id: "tip", chip: "The tip", levels: [
+          { name: "The tip", head: (w, l) => `${l} covers the tip.` },
+          { name: "The tip + dessert", head: (w, l) => `${l} covers the tip and dessert.` },
+          { name: "The tip + dessert + drinks", head: (w, l) => `${l} covers the tip, dessert and drinks.` }] }
+      ],
+      activity: [
+        { id: "thing", chip: "The whole thing", levels: [
+          { name: "The whole thing", head: (w, l) => `${w} plays for free! It's on ${l}.` },
+          { name: "The whole thing + snacks", head: (w, l) => `${w} plays and snacks for free! It's all on ${l}.` },
+          { name: "The whole thing + snacks + drinks after", head: (w, l) => `${w} gets the VIP night! Everything's on ${l}.` }] },
+        { id: "snacks", chip: "The snacks", levels: [
+          { name: "The snacks", head: (w, l) => `Snacks are on ${l}!` },
+          { name: "The snacks + drinks after", head: (w, l) => `Snacks and the next round are on ${l}!` },
+          { name: "The snacks + drinks after + dessert", head: (w, l) => `Snacks, drinks and dessert are on ${l}!` }] },
+        { id: "after", chip: "Drinks after", levels: [
+          { name: "Drinks after", head: (w, l) => `Next round's on ${l}!` },
+          { name: "Two rounds after", head: (w, l) => `The next two rounds are on ${l}!` },
+          { name: "Two rounds + dessert after", head: (w, l) => `Two rounds and dessert are on ${l}!` }] }
+      ],
+      in: [
+        { id: "dishes", chip: "Does the dishes", levels: [
+          { name: "The dishes", head: (w, l) => `${l} is on dish duty!` },
+          { name: "The dishes for a week", head: (w, l) => `${l} is on dish duty for a week!` },
+          { name: "The dishes for a month", head: (w, l) => `${l} is on dish duty for a month!` }] },
+        { id: "snackrun", chip: "Picks up the snacks", levels: [
+          { name: "The snack run", head: (w, l) => `${l} is on snack run!` },
+          { name: "The snack run + dessert", head: (w, l) => `${l} is on snack run, dessert included!` },
+          { name: "Snack runs for a week", head: (w, l) => `${l} is on snack runs for a week!` }] },
+        { id: "movie", chip: "Lets the other pick the movie", levels: [
+          { name: "Picking the movie", head: (w, l) => `${w} picks the movie!` },
+          { name: "Picking the next 2 movies", head: (w, l) => `${w} picks the next 2 movies!` },
+          { name: "Picking movies for a week", head: (w, l) => `${w} picks the movies all week!` }] },
+        { id: "cook", chip: "Cooks next time", levels: [
+          { name: "Cooking next time", head: (w, l) => `${l} cooks next time!` },
+          { name: "Cooking the next 2 times", head: (w, l) => `${l} cooks the next 2 times!` },
+          { name: "Cooking for a week", head: (w, l) => `${l} cooks for a week!` }] }
+      ]
+    };
+    const CUSTOM_CHIP = "Custom…";
+    const FOOD_CATS = ["restaurants", "cafes", "drinks"];
+    // Which set of stakes fits this plan
+    const stakeKind = p => !p ? "food" : p.item.kind === "in" ? "in" : FOOD_CATS.includes(p.item.cat) ? "food" : "activity";
+    // A stake at a level: { name, head }. Custom: the typed text, "×2", "×3"… on each double (no limit).
+    function stakeAt({ kind, id, level = 0, custom = "" }) {
+      if (id === "custom") {
+        const name = custom + (level ? ` ×${level + 1}` : "");
+        return { name, head: (w, l) => `${l} pays for ${custom}${level ? ` — ×${level + 1}!` : "."}` };
+      }
+      const s = (STAKE_SETS[kind] || []).find(x => x.id === id);
+      return s ? s.levels[Math.min(level, s.levels.length - 1)] : null;
+    }
+    const canDouble = st => st.id === "custom" || stakeAt({ ...st, level: st.level + 1 }) !== stakeAt(st);
     const PAYS_SASS = [
       "{Side} wins. Wallet loses. Tragic.",
       "Wow. Even the coin doesn't like you, {loser}.",
@@ -5673,7 +5739,12 @@
     ];
     const EDGE_CHANCE = 1 / 30;
     const other = who => who === "me" ? "her" : "me";
-    const paysText = pays => pays.loser === "split" ? `We split: ${pays.stakes}` : `${personName(pays.loser)} pays: ${pays.stakes}`;
+    // The saved result, as the ticket stamp and Our plans show it (older saves have no stake id)
+    const paysText = pays => {
+      if (pays.loser === "split") return `We split: ${pays.stakes}`;
+      const st = pays.id && stakeAt(pays);
+      return st ? st.head(personName(other(pays.loser)), personName(pays.loser)) : `${personName(pays.loser)} pays: ${pays.stakes}`;
+    };
     let lastPaysLine = -1;
     const pickLine = (list, last) => {
       if (list.length < 2) return 0;
@@ -5686,17 +5757,22 @@
     const paysCoin = document.getElementById("pays-coin");
     const paysCat = document.getElementById("pays-cat");
     const paysCustom = document.getElementById("pays-custom");
+    const paysFace = document.getElementById("pays-face");
+    const paysSpin = paysCoin.querySelector(".coin-spin");
+    const paysEdge = paysCoin.querySelector(".coin-edge");
+    const paysShadow = document.getElementById("pays-shadow");
     const pays = {
-      chip: STAKES[0],   // the chosen chip
-      stakes: [],        // what the loser pays for, e.g. ["Drinks", "Dessert"] after a double
+      kind: "food",      // which set of stakes (food / activity / in)
+      chip: "",          // the chosen chip: a stake id, or "custom"
+      stake: null,       // what's on the line: { kind, id, level, custom }
       pawFor: "me",      // who has Paw (the other one has Tail)
       bo3: null,         // best 2 out of 3: { me: wins, her: wins } while it runs
       bo3Used: false,
       last: null,        // the last flip: { side: "paw" | "tail" | "edge", winner, loser }
-      turn: 0,           // how far the coin has turned (degrees)
-      flight: null       // the flip animation, while the coin is in the air
+      angle: 0,          // how far the coin has spun (radians): 0 = paw up, π = tail up, π/2 = on its edge
+      flight: null       // the toss, while the coin is in the air: { cancel() }
     };
-    const stakesText = () => pays.stakes.join(" + ");
+    const stakesText = () => stakeAt(pays.stake).name;
     const sideOwner = side => side === "paw" ? pays.pawFor : other(pays.pawFor);
 
     function openPays() { go("pays"); }
@@ -5706,13 +5782,17 @@
       if (pays.flight) { pays.flight.cancel(); pays.flight = null; }
       pays.bo3 = null; pays.bo3Used = false; pays.last = null;
       paysScreen.dataset.step = "stakes";
-      document.getElementById("pays-chips").innerHTML = STAKES.map(c =>
-        `<button class="pill" data-stake="${esc(c)}">${esc(c)}</button>`).join("");
+      const kind = stakeKind(ticketPlan());
+      if (kind !== pays.kind || !pays.chip) { pays.kind = kind; pays.chip = STAKE_SETS[kind][0].id; }
+      document.getElementById("pays-chips").innerHTML = [...STAKE_SETS[kind].map(s => [s.id, s.chip]), ["custom", CUSTOM_CHIP]]
+        .map(([id, label]) => `<button class="pill" data-stake="${id}">${esc(label)}</button>`).join("");
       paintStakeChips();
+      pays.angle = 0;
+      setCoin(0);
     }
     function paintStakeChips() {
       markOn(document.querySelectorAll("#pays-chips .pill"), b => b.dataset.stake === pays.chip);
-      paysCustom.hidden = pays.chip !== "Custom…";
+      paysCustom.hidden = pays.chip !== "custom";
     }
     document.getElementById("pays-chips").addEventListener("click", e => {
       const chip = e.target.closest("[data-stake]");
@@ -5720,12 +5800,12 @@
       pays.chip = chip.dataset.stake;
       paintStakeChips();
       playSound("pop");
-      if (pays.chip === "Custom…") paysCustom.focus();
+      if (pays.chip === "custom") paysCustom.focus();
     });
     document.getElementById("pays-to-call").addEventListener("click", () => {
       const custom = paysCustom.value.trim();
-      if (pays.chip === "Custom…" && !custom) { toast("Type what the loser pays for"); paysCustom.focus(); return; }
-      pays.stakes = [pays.chip === "Custom…" ? custom : (STAKE_NAMES[pays.chip] || pays.chip)];
+      if (pays.chip === "custom" && !custom) { toast("Type what the loser pays for"); paysCustom.focus(); return; }
+      pays.stake = { kind: pays.kind, id: pays.chip, level: 0, custom: pays.chip === "custom" ? custom : "" };
       paintCall();
       paysScreen.dataset.step = "call";
       window.scrollTo(0, 0);
@@ -5765,41 +5845,76 @@
         ? `${personName("me")} ${pays.bo3.me} – ${pays.bo3.her} ${personName("her")}` : "";
     };
 
-    // The big flip: spins up, comes down slowly, wobbles, lands
+    // Draws the coin. angle: how far it has spun (the face is squashed sideways by |cos|, so it gets thin
+    // and swaps paw/tail at its thinnest, where the gold edge shows). y: height (px, up is negative).
+    // lift: 0 on the table .. 1 at the top of the toss (shrinks the shadow). tilt: a little rock, in degrees.
+    function setCoin(angle, y = 0, lift = 0, tilt = 0) {
+      const c = Math.cos(angle), w = Math.abs(c);
+      const src = `images/scotchie/coin-${c >= 0 ? "paw" : "tail"}.svg`;
+      if (!paysFace.src.endsWith(src)) paysFace.src = src;
+      paysSpin.style.transform = `scaleX(${w.toFixed(3)})`;
+      paysEdge.style.opacity = Math.max(0, Math.min(1, (0.24 - w) / 0.12)).toFixed(2);
+      paysCoin.style.transform = `translateY(${y.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg) scale(${(1 + 0.12 * lift).toFixed(3)})`;
+      paysShadow.style.transform = `scale(${(1 - 0.55 * lift).toFixed(3)})`;
+      paysShadow.style.opacity = (1 - 0.6 * lift).toFixed(2);
+    }
+
+    // The big toss: up in an arc, spinning fast then slower, down, a little bounce and wobble, done
     function flipBigCoin() {
       if (pays.flight) return;
       document.getElementById("pays-verdict").hidden = true;
       setMood(paysCat, "thinking", true);
       paintScore();
       const side = Math.random() < EDGE_CHANCE ? "edge" : Math.random() < 0.5 ? "paw" : "tail";
-      const start = pays.turn;
-      const end = start - (start % 360) + 360 * 6 + (side === "tail" ? 180 : side === "edge" ? 90 : 0);
-      pays.turn = end;
-      const landed = () => {
-        pays.flight = null;
-        paysCoin.style.transform = `rotateY(${end}deg)`;
+      const TAU = Math.PI * 2;
+      const a0 = pays.angle;
+      const target = side === "paw" ? 0 : side === "tail" ? Math.PI : Math.PI / 2;
+      const a1 = a0 + 7 * TAU + (((target - a0) % TAU) + TAU) % TAU;   // 7+ full spins, ending on the right side
+      pays.angle = a1;
+      let done = false;
+      const touchdown = () => {
         playSound("ching");
         if (navigator.vibrate) { try { navigator.vibrate(side === "edge" ? [30, 60, 30, 60, 30] : [40, 40, 90]); } catch { /* fine */ } }
+      };
+      const landed = () => {
+        if (done) return;
+        done = true;
+        pays.flight = null;
+        setCoin(a1);
         coinLanded(side);
       };
-      if (reduceMotion() || !paysCoin.animate) {
-        paysCoin.style.transform = `rotateY(${end}deg)`;
-        setTimeout(landed, 500);
+      if (reduceMotion()) {
+        setCoin(a1);
+        const t = setTimeout(() => { touchdown(); landed(); }, 500);
+        pays.flight = { cancel: () => { clearTimeout(t); done = true; pays.flight = null; } };
         return;
       }
       playSound("drumroll", 2.4);
-      const at = (y, deg, scale = 1, tilt = 0) => `translateY(${y}px) rotateX(${tilt}deg) rotateY(${deg}deg) scale(${scale})`;
-      pays.flight = paysCoin.animate([
-        { transform: at(0, start), easing: "cubic-bezier(0.2, 0.6, 0.4, 1)" },
-        { transform: at(-50, start + (end - start) * 0.55, 1.12), offset: 0.38, easing: "cubic-bezier(0.5, 0, 0.7, 0.4)" },
-        { transform: at(0, end - 50), offset: 0.72, easing: "ease-out" },
-        // the slow wobble before it settles
-        { transform: at(0, end + 28, 1, 10), offset: 0.81, easing: "ease-in-out" },
-        { transform: at(0, end - 16, 1, -6), offset: 0.89, easing: "ease-in-out" },
-        { transform: at(0, end + 7, 1, 3), offset: 0.95, easing: "ease-in-out" },
-        { transform: at(0, end) }
-      ], { duration: 3300 });
-      pays.flight.onfinish = landed;
+      const AIR = 2300, LAND = 750;
+      const H = (document.querySelector(".big-coin").offsetWidth || 200) * 0.95;   // how high it goes
+      let raf = 0, touched = false;
+      const t0 = performance.now();
+      const frame = now => {
+        const t = now - t0;
+        if (t < AIR) {
+          const p = t / AIR, arc = 4 * p * (1 - p);                  // 0 -> 1 -> 0
+          const spin = 1 - Math.pow(1 - p, 2.4);                     // fast at first, slower near the end
+          setCoin(a0 + (a1 - a0) * spin, -H * arc, arc);
+        } else if (t < AIR + LAND) {
+          if (!touched) { touched = true; touchdown(); }
+          const q = (t - AIR) / LAND, fade = Math.exp(-4.5 * q);
+          const hop = q < 0.35 ? Math.sin(Math.PI * q / 0.35) * H * 0.09 : 0;   // one small bounce
+          const rock = Math.sin(q * Math.PI * 5) * fade;                          // the wobble, dying down
+          // On its edge it only rocks; on a face it also tips a little (squashes and back)
+          setCoin(side === "edge" ? a1 : a1 + 0.5 * rock, -hop, hop / H, 7 * rock);
+        } else {
+          landed();
+          return;
+        }
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      pays.flight = { cancel: () => { cancelAnimationFrame(raf); done = true; pays.flight = null; } };
     }
 
     function coinLanded(side) {
@@ -5819,7 +5934,7 @@
         paintScore();
         if (pays.bo3[winner] < 2) {                      // the match isn't over yet
           setMood(paysCat, "judging", true);
-          paintVerdict({ head: `Round to ${personName(winner)}!`, sub: "Loser pays for: " + stakesText(), go: "Next flip" });
+          paintVerdict({ head: `Round to ${personName(winner)}!`, sub: "On the line: " + stakesText(), go: "Next flip" });
           return;
         }
         pays.bo3 = null;                                   // match over: the final verdict
@@ -5830,8 +5945,8 @@
       const line = PAYS_SASS[i].replace(/\{Side\}/g, Side).replace(/\{side\}/g, side)
         .replace(/\{winner\}/g, personName(winner)).replace(/\{loser\}/g, personName(loser));
       setMood(paysCat, "judging", true);
-      paintVerdict({ head: `${personName(winner)} eats for free!`, line, sub: `${personName(loser)} pays for: ${stakesText()}`,
-                     buttons: ["accept", ...(pays.bo3Used ? [] : ["bo3"]), "double"] });
+      paintVerdict({ head: stakeAt(pays.stake).head(personName(winner), personName(loser)), line,
+                     buttons: ["accept", ...(pays.bo3Used ? [] : ["bo3"]), ...(canDouble(pays.stake) ? ["double"] : [])] });
       confettiBurst(document.querySelector(".big-coin"));
     }
 
@@ -5844,20 +5959,19 @@
       paintScore();
       setMood(paysCat, "judging", true);
       paintVerdict({ head: "Best 2 out of 3", line: "Sounds like something a sore loser would say…",
-                     sub: "Loser pays for: " + stakesText(), go: "Flip round 2" });
+                     sub: "On the line: " + stakesText(), go: "Flip round 2" });
     });
     document.getElementById("pays-double").addEventListener("click", () => {
-      const extra = STAKE_EXTRAS.find(x => !pays.stakes.some(s => s.toLowerCase() === x.toLowerCase())) || "Dinner, forever";
-      pays.stakes = [...pays.stakes, extra];
+      pays.stake = { ...pays.stake, level: pays.stake.level + 1 };      // same kind of bet, one level up
       paintScore();
       setMood(paysCat, "excited", true);
       paintVerdict({ head: "Double or nothing!", line: DOUBLE_LINES[Math.floor(Math.random() * DOUBLE_LINES.length)],
-                     sub: "Loser now pays for: " + stakesText(), go: "Flip it!" });
+                     sub: "Now on the line: " + stakesText(), go: "Flip it!" });
     });
     document.getElementById("pays-accept").addEventListener("click", () => {
       const p = ticketPlan();
       if (!p || !pays.last) return;
-      p.pays = { loser: pays.last.loser, stakes: stakesText(), at: Date.now() };
+      p.pays = { loser: pays.last.loser, stakes: stakesText(), ...pays.stake, at: Date.now() };
       savePlans();
       playSound("thump");
       toast(pays.last.loser === "split" ? "Split it is. Very mature." : "Sealed. No take-backs!");
@@ -6043,7 +6157,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "3206283dbe22"; // set by publish.sh
+    const APP_VERSION = "8e2cbee46aa0"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

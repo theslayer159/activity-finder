@@ -1,0 +1,1499 @@
+{
+ "categories": {
+  "movies": "Movies & shows",
+  "food": "Cooking & treats",
+  "games": "Games & puzzles",
+  "create": "Creative & crafts",
+  "active": "Get moving",
+  "chill": "Chill & pamper",
+  "learn": "Learn & discover",
+  "music": "Music & dance",
+  "winter": "Winter & seasonal",
+  "trip": "Little trips (from the couch)"
+ },
+ "ideas": [
+  {
+   "id": "in001",
+   "title": "Themed movie night",
+   "description": "Pick a theme (a decade, an actor, a country) and watch two movies back to back.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy",
+    "Quiet"
+   ],
+   "drawing": "popcorn",
+   "needs": "Streaming account, snacks",
+   "time": "Evening"
+  },
+  {
+   "id": "in002",
+   "title": "Worst-rated movie challenge",
+   "description": "Find the lowest-rated movie you can and rate it yourselves. Bonus points for commentary.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy",
+    "Lively"
+   ],
+   "drawing": "popcorn",
+   "needs": "Streaming account",
+   "time": "2 hours"
+  },
+  {
+   "id": "in003",
+   "title": "Childhood favourites swap",
+   "description": "Each picks a movie you loved as a kid. Trade stories in between.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy",
+    "Quiet"
+   ],
+   "drawing": "popcorn",
+   "needs": "Streaming account",
+   "time": "Evening"
+  },
+  {
+   "id": "in004",
+   "title": "Series pilot roulette",
+   "description": "Watch the first episode of 3 shows neither of you has seen, then vote which to keep.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy"
+   ],
+   "drawing": "popcorn",
+   "needs": "Streaming account",
+   "time": "2–3 hours"
+  },
+  {
+   "id": "in005",
+   "title": "Documentary deep dive",
+   "description": "Pick a weird topic and watch a documentary about it. Discuss over tea.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Quiet",
+    "Learning stuff"
+   ],
+   "drawing": "library",
+   "needs": "Streaming account",
+   "time": "2 hours"
+  },
+  {
+   "id": "in006",
+   "title": "Rent a new release",
+   "description": "Rent a movie that just came out and make it an event with dimmed lights.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy"
+   ],
+   "drawing": "popcorn",
+   "needs": "Rental, ~$6–10",
+   "time": "2 hours"
+  },
+  {
+   "id": "in007",
+   "title": "Home cinema snack bar",
+   "description": "Popcorn bar with toppings, candy and drinks, then a big movie.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy",
+    "Sweet treats"
+   ],
+   "drawing": "popcorn",
+   "needs": "Popcorn, toppings, candy",
+   "time": "Evening"
+  },
+  {
+   "id": "in008",
+   "title": "Anime or cartoon marathon",
+   "description": "A cozy marathon of short episodes with blankets and snacks.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "movies",
+   "categoryLabel": "Movies & shows",
+   "tags": [
+    "Chill & cozy",
+    "Quiet"
+   ],
+   "drawing": "popcorn",
+   "needs": "Streaming account",
+   "time": "Evening"
+  },
+  {
+   "id": "in009",
+   "title": "Fridge-challenge cooking",
+   "description": "Raid the fridge and invent a dish from whatever is in there. Scotchie judges.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Creative",
+    "Games"
+   ],
+   "drawing": "cooking",
+   "needs": "What you already have",
+   "time": "1 hour"
+  },
+  {
+   "id": "in010",
+   "title": "Bake a dessert from scratch",
+   "description": "Pick a recipe neither of you has made before and bake it together.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Sweet treats",
+    "Creative"
+   ],
+   "drawing": "cake",
+   "needs": "Baking ingredients",
+   "time": "2 hours"
+  },
+  {
+   "id": "in011",
+   "title": "Homemade pizza night",
+   "description": "Make the dough, each designs your own pizza, then trade slices.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Creative"
+   ],
+   "drawing": "pizza_whole",
+   "needs": "Flour, sauce, toppings",
+   "time": "2 hours"
+  },
+  {
+   "id": "in012",
+   "title": "Dumpling-folding party",
+   "description": "Fold dumplings together. The ugly ones taste the best.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Creative",
+    "A bit active"
+   ],
+   "drawing": "dumplings",
+   "needs": "Wrappers, filling",
+   "time": "2 hours"
+  },
+  {
+   "id": "in013",
+   "title": "Cook a country you've never visited",
+   "description": "Pick a country at random and cook one of its classic dishes.",
+   "costForTwo": 25,
+   "costLabel": "~$25",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Learning stuff",
+    "Creative"
+   ],
+   "drawing": "cooking",
+   "needs": "Ingredients for the recipe",
+   "time": "2 hours"
+  },
+  {
+   "id": "in014",
+   "title": "Takeout from a new cuisine",
+   "description": "Order from a cuisine neither of you has tried and rate it together.",
+   "costForTwo": 50,
+   "costLabel": "~$50",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Chill & cozy"
+   ],
+   "drawing": "takeout",
+   "needs": "Delivery app",
+   "time": "1 hour"
+  },
+  {
+   "id": "in015",
+   "title": "Blind taste test",
+   "description": "Buy 4 versions of the same thing (chips, chocolate, juice) and taste them blind.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Games",
+    "Lively"
+   ],
+   "drawing": "chocolate",
+   "needs": "4 versions of one snack",
+   "time": "45 min"
+  },
+  {
+   "id": "in016",
+   "title": "Wine, cheese & charcuterie night",
+   "description": "Build a fancy board and pretend you are somewhere expensive.",
+   "costForTwo": 50,
+   "costLabel": "~$50",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Fancy",
+    "Quiet"
+   ],
+   "drawing": "cheese",
+   "needs": "Cheese, crackers, drinks",
+   "time": "Evening"
+  },
+  {
+   "id": "in017",
+   "title": "Chocolate tasting",
+   "description": "Try dark, milk and weird flavours side by side and score them.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Sweet treats",
+    "Fancy"
+   ],
+   "drawing": "chocolate",
+   "needs": "A few chocolate bars",
+   "time": "45 min"
+  },
+  {
+   "id": "in018",
+   "title": "Pancake art breakfast",
+   "description": "Make pancakes in silly shapes. Try to draw Scotchie.",
+   "costForTwo": 5,
+   "costLabel": "~$5",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Creative",
+    "Sweet treats"
+   ],
+   "drawing": "breakfast",
+   "needs": "Pancake mix, toppings",
+   "time": "1 hour"
+  },
+  {
+   "id": "in019",
+   "title": "Homemade sushi night",
+   "description": "Roll your own maki. Wonky rolls allowed.",
+   "costForTwo": 30,
+   "costLabel": "~$30",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Creative"
+   ],
+   "drawing": "maki",
+   "needs": "Rice, nori, fillings",
+   "time": "2 hours"
+  },
+  {
+   "id": "in020",
+   "title": "Fondue night",
+   "description": "Cheese or chocolate fondue with lots of things to dip.",
+   "costForTwo": 30,
+   "costLabel": "~$30",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Chill & cozy",
+    "Sweet treats"
+   ],
+   "drawing": "hotpot",
+   "needs": "Fondue pot or saucepan",
+   "time": "Evening"
+  },
+  {
+   "id": "in021",
+   "title": "Hot chocolate bar",
+   "description": "Hot chocolate with marshmallows, whipped cream, spices and a cozy playlist.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Chill & cozy",
+    "Sweet treats"
+   ],
+   "drawing": "chocolate",
+   "needs": "Cocoa, milk, toppings",
+   "time": "30 min"
+  },
+  {
+   "id": "in022",
+   "title": "Smoothie lab",
+   "description": "Invent smoothies, give them ridiculous names, vote on the best.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Healthy",
+    "Creative"
+   ],
+   "drawing": "smoothie",
+   "needs": "Fruit, blender",
+   "time": "45 min"
+  },
+  {
+   "id": "in023",
+   "title": "Make your own bubble tea",
+   "description": "Tapioca pearls and milk tea at home. Harder than it looks.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Sweet treats",
+    "Creative"
+   ],
+   "drawing": "bubbletea",
+   "needs": "Tapioca pearls, tea",
+   "time": "1 hour"
+  },
+  {
+   "id": "in024",
+   "title": "Cookie decorating",
+   "description": "Bake simple cookies and decorate them as badly or as beautifully as you can.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Sweet treats",
+    "Creative"
+   ],
+   "drawing": "cupcake",
+   "needs": "Cookie dough, icing",
+   "time": "2 hours"
+  },
+  {
+   "id": "in025",
+   "title": "Ramen upgrade challenge",
+   "description": "Start with instant ramen and see who can make it the fanciest.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Creative",
+    "Games"
+   ],
+   "drawing": "ramen",
+   "needs": "Instant ramen, toppings",
+   "time": "45 min"
+  },
+  {
+   "id": "in026",
+   "title": "Breakfast for dinner",
+   "description": "Waffles, eggs and everything breakfast, but at 8 pm.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Chill & cozy",
+    "Sweet treats"
+   ],
+   "drawing": "waffle",
+   "needs": "Breakfast ingredients",
+   "time": "1 hour"
+  },
+  {
+   "id": "in027",
+   "title": "Homemade tacos",
+   "description": "Taco bar with toppings and a hot-sauce tasting for the brave.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "food",
+   "categoryLabel": "Cooking & treats",
+   "tags": [
+    "Spicy"
+   ],
+   "drawing": "taco",
+   "needs": "Tortillas, fillings",
+   "time": "1 hour"
+  },
+  {
+   "id": "in028",
+   "title": "Board game night",
+   "description": "Board games, cards or a 2-player video game. Loser does the dishes.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Lively"
+   ],
+   "drawing": "boardgame",
+   "needs": "Any game you own",
+   "time": "Evening"
+  },
+  {
+   "id": "in029",
+   "title": "Puzzle night",
+   "description": "Make some tea and tackle a jigsaw together, one corner each.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Quiet",
+    "Chill & cozy"
+   ],
+   "drawing": "boardgame",
+   "needs": "A jigsaw puzzle",
+   "time": "2–3 hours"
+  },
+  {
+   "id": "in030",
+   "title": "Escape room in a box",
+   "description": "Solve clues and crack codes together on the coffee table.",
+   "costForTwo": 50,
+   "costLabel": "~$50",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Learning stuff"
+   ],
+   "drawing": "escaperoom",
+   "needs": "An escape-room game box",
+   "time": "2 hours"
+  },
+  {
+   "id": "in031",
+   "title": "Video game co-op night",
+   "description": "Pick a 2-player co-op game and try to finish a chapter together.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Lively"
+   ],
+   "drawing": "arcade",
+   "needs": "Console or computer",
+   "time": "Evening"
+  },
+  {
+   "id": "in032",
+   "title": "Card game tournament",
+   "description": "Best of 5 in 3 different card games. Keep a scoreboard.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Lively"
+   ],
+   "drawing": "boardgame",
+   "needs": "A deck of cards",
+   "time": "1–2 hours"
+  },
+  {
+   "id": "in033",
+   "title": "Trivia showdown",
+   "description": "Free online trivia, one category each, loser picks the next movie.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Learning stuff"
+   ],
+   "drawing": "library",
+   "needs": "Phone or laptop",
+   "time": "1 hour"
+  },
+  {
+   "id": "in034",
+   "title": "Charades & Pictionary",
+   "description": "Classic party games, just the two of you. Surprisingly hard.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Lively",
+    "Creative"
+   ],
+   "drawing": "theatre",
+   "needs": "Paper, pen",
+   "time": "1 hour"
+  },
+  {
+   "id": "in035",
+   "title": "Build a LEGO set",
+   "description": "Pick a set together and build it in one evening.",
+   "costForTwo": 50,
+   "costLabel": "~$50",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Creative",
+    "Quiet"
+   ],
+   "drawing": "boardgame",
+   "needs": "A LEGO set",
+   "time": "Evening"
+  },
+  {
+   "id": "in036",
+   "title": "Murder mystery for two",
+   "description": "Print a free 2-player mystery game and play the characters.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games",
+    "Creative"
+   ],
+   "drawing": "theatre",
+   "needs": "Printed game kit",
+   "time": "2 hours"
+  },
+  {
+   "id": "in037",
+   "title": "Crossword or sudoku race",
+   "description": "Same puzzle, two copies, first to finish picks dessert.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Quiet",
+    "Games"
+   ],
+   "drawing": "library",
+   "needs": "Newspaper or app",
+   "time": "30 min"
+  },
+  {
+   "id": "in038",
+   "title": "Would-you-rather marathon",
+   "description": "Ask the weirdest would-you-rather questions you can think of.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Lively"
+   ],
+   "drawing": "comedy",
+   "needs": "Nothing",
+   "time": "30 min"
+  },
+  {
+   "id": "in039",
+   "title": "Guess the song",
+   "description": "One plays 3 seconds of a song, the other guesses. Swap.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Music & shows",
+    "Games",
+    "Lively"
+   ],
+   "drawing": "music",
+   "needs": "Music app",
+   "time": "45 min"
+  },
+  {
+   "id": "in040",
+   "title": "Retro game night",
+   "description": "Old-school games on a computer or console. Try to beat each other's scores.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "games",
+   "categoryLabel": "Games & puzzles",
+   "tags": [
+    "Games"
+   ],
+   "drawing": "arcade",
+   "needs": "Console or computer",
+   "time": "Evening"
+  },
+  {
+   "id": "in041",
+   "title": "Draw-the-cat contest",
+   "description": "5 minutes to draw each other (or Scotchie!). Swap, judge, laugh.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Games"
+   ],
+   "drawing": "painting",
+   "needs": "Paper, pens",
+   "time": "30 min"
+  },
+  {
+   "id": "in042",
+   "title": "Paint-by-numbers",
+   "description": "Two kits, one evening, a podcast in the background.",
+   "costForTwo": 30,
+   "costLabel": "~$30",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Quiet"
+   ],
+   "drawing": "painting",
+   "needs": "2 paint-by-numbers kits",
+   "time": "2–3 hours"
+  },
+  {
+   "id": "in043",
+   "title": "Paint & sip at home",
+   "description": "Follow a free online painting tutorial with a drink in hand.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Chill & cozy"
+   ],
+   "drawing": "paintsip",
+   "needs": "Canvas, paint",
+   "time": "2 hours"
+  },
+  {
+   "id": "in044",
+   "title": "Candle making",
+   "description": "Make your own scented candles. Name the scents.",
+   "costForTwo": 30,
+   "costLabel": "~$30",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Quiet"
+   ],
+   "drawing": "spa",
+   "needs": "Candle kit",
+   "time": "2 hours"
+  },
+  {
+   "id": "in045",
+   "title": "Clay or air-dry pottery",
+   "description": "Make tiny bowls or a sculpture of Scotchie with air-dry clay.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative"
+   ],
+   "drawing": "pottery",
+   "needs": "Air-dry clay",
+   "time": "2 hours"
+  },
+  {
+   "id": "in046",
+   "title": "Friendship bracelets",
+   "description": "Make bracelets for each other, colours chosen by the other person.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Quiet"
+   ],
+   "drawing": "painting",
+   "needs": "Embroidery thread",
+   "time": "1 hour"
+  },
+  {
+   "id": "in047",
+   "title": "Photo shoot at home",
+   "description": "Themed photo shoot with costumes from your closets.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Lively"
+   ],
+   "drawing": "theatre",
+   "needs": "Phone camera",
+   "time": "1 hour"
+  },
+  {
+   "id": "in048",
+   "title": "Write a short story together",
+   "description": "One sentence each, back and forth, until it gets ridiculous.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Quiet"
+   ],
+   "drawing": "library",
+   "needs": "Paper or phone",
+   "time": "45 min"
+  },
+  {
+   "id": "in049",
+   "title": "Scrapbook night",
+   "description": "Print photos of things you've done together and make a page.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Chill & cozy"
+   ],
+   "drawing": "painting",
+   "needs": "Photos, glue, paper",
+   "time": "2 hours"
+  },
+  {
+   "id": "in050",
+   "title": "Make a playlist for each other",
+   "description": "Build a playlist for the other person, then listen to both.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Music & shows",
+    "Chill & cozy"
+   ],
+   "drawing": "music",
+   "needs": "Music app",
+   "time": "1 hour"
+  },
+  {
+   "id": "in051",
+   "title": "Origami challenge",
+   "description": "Follow tutorials and fold a paper zoo.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Quiet"
+   ],
+   "drawing": "painting",
+   "needs": "Paper",
+   "time": "1 hour"
+  },
+  {
+   "id": "in052",
+   "title": "Tie-dye shirts",
+   "description": "Tie-dye old t-shirts in the bathtub. Messy but worth it.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Lively"
+   ],
+   "drawing": "painting",
+   "needs": "Dye kit, white shirts",
+   "time": "2 hours"
+  },
+  {
+   "id": "in053",
+   "title": "Design your dream restaurant",
+   "description": "Name it, write the menu, draw the logo. Pitch it to each other.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "create",
+   "categoryLabel": "Creative & crafts",
+   "tags": [
+    "Creative",
+    "Games"
+   ],
+   "drawing": "restaurant",
+   "needs": "Paper, pens",
+   "time": "1 hour"
+  },
+  {
+   "id": "in054",
+   "title": "Living-room workout",
+   "description": "Follow a free online workout together. Complaining allowed.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "Sporty",
+    "Healthy"
+   ],
+   "drawing": "gym",
+   "needs": "A bit of floor space",
+   "time": "30–45 min"
+  },
+  {
+   "id": "in055",
+   "title": "Yoga for beginners",
+   "description": "A gentle online yoga class side by side.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "A bit active",
+    "Healthy",
+    "Quiet"
+   ],
+   "drawing": "yoga",
+   "needs": "Mats or towels",
+   "time": "30–45 min"
+  },
+  {
+   "id": "in056",
+   "title": "Dance-along videos",
+   "description": "Learn a silly dance routine from a video. Film the final take.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "Lively",
+    "A bit active",
+    "Music & shows"
+   ],
+   "drawing": "dance",
+   "needs": "Phone, space",
+   "time": "45 min"
+  },
+  {
+   "id": "in057",
+   "title": "Plank & push-up challenge",
+   "description": "Who holds a plank longest? Loser makes snacks.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "Sporty",
+    "Games"
+   ],
+   "drawing": "gym",
+   "needs": "Floor space",
+   "time": "15 min"
+  },
+  {
+   "id": "in058",
+   "title": "Stretching & foam roll night",
+   "description": "Slow stretching session with calm music.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "A bit active",
+    "Chill & cozy",
+    "Healthy"
+   ],
+   "drawing": "yoga",
+   "needs": "Mats or towels",
+   "time": "30 min"
+  },
+  {
+   "id": "in059",
+   "title": "Video game sports",
+   "description": "Motion-control sports or dance games. Surprisingly tiring.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "Sporty",
+    "Games"
+   ],
+   "drawing": "vr",
+   "needs": "Console with motion games",
+   "time": "1 hour"
+  },
+  {
+   "id": "in060",
+   "title": "Indoor mini-golf course",
+   "description": "Build holes out of books and cups and play with a broom.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "active",
+   "categoryLabel": "Get moving",
+   "tags": [
+    "A bit active",
+    "Games",
+    "Creative"
+   ],
+   "drawing": "minigolf",
+   "needs": "Ball, household stuff",
+   "time": "1 hour"
+  },
+  {
+   "id": "in061",
+   "title": "At-home spa night",
+   "description": "Face masks, warm towels, calm music and no phones allowed.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Chill & cozy",
+    "Quiet",
+    "Healthy"
+   ],
+   "drawing": "spa",
+   "needs": "Face masks, towels",
+   "time": "1–2 hours"
+  },
+  {
+   "id": "in062",
+   "title": "Blanket fort",
+   "description": "Build the coziest fort ever, then hide in it with snacks and a show.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Chill & cozy",
+    "Creative"
+   ],
+   "drawing": "popcorn",
+   "needs": "Blankets, pillows",
+   "time": "Evening"
+  },
+  {
+   "id": "in063",
+   "title": "Tea tasting",
+   "description": "Try a few teas side by side with something sweet.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Quiet",
+    "Chill & cozy"
+   ],
+   "drawing": "teahouse",
+   "needs": "A few kinds of tea",
+   "time": "45 min"
+  },
+  {
+   "id": "in064",
+   "title": "Reading date",
+   "description": "Read your own books on the couch with tea, then tell each other the best part.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Quiet",
+    "Chill & cozy"
+   ],
+   "drawing": "bookstore",
+   "needs": "Books",
+   "time": "1–2 hours"
+  },
+  {
+   "id": "in065",
+   "title": "Nap & podcast afternoon",
+   "description": "A lazy afternoon with a podcast you both like.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Chill & cozy",
+    "Quiet"
+   ],
+   "drawing": "music",
+   "needs": "Podcast app",
+   "time": "Afternoon"
+  },
+  {
+   "id": "in066",
+   "title": "Candlelit dinner at home",
+   "description": "Cook something simple, light candles, dress up a little.",
+   "costForTwo": 30,
+   "costLabel": "~$30",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Fancy",
+    "Quiet"
+   ],
+   "drawing": "cloche",
+   "needs": "Candles, nice dinner",
+   "time": "Evening"
+  },
+  {
+   "id": "in067",
+   "title": "Hand & nail pampering",
+   "description": "Manicures, hand masks and a cozy show.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Chill & cozy",
+    "Quiet"
+   ],
+   "drawing": "spa",
+   "needs": "Nail polish, lotion",
+   "time": "1 hour"
+  },
+  {
+   "id": "in068",
+   "title": "Stargazing app night",
+   "description": "Turn off the lights and use a free star app from the window.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "chill",
+   "categoryLabel": "Chill & pamper",
+   "tags": [
+    "Quiet",
+    "Learning stuff"
+   ],
+   "drawing": "planetarium",
+   "needs": "Phone, dark window",
+   "time": "45 min"
+  },
+  {
+   "id": "in069",
+   "title": "Learn a few words of a new language",
+   "description": "Pick a language and learn 20 words together, then quiz each other.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Learning stuff",
+    "Games"
+   ],
+   "drawing": "library",
+   "needs": "Free language app",
+   "time": "45 min"
+  },
+  {
+   "id": "in070",
+   "title": "Online class together",
+   "description": "A short online class: drawing, cooking, a dance or a science topic.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Learning stuff"
+   ],
+   "drawing": "library",
+   "needs": "Laptop, class",
+   "time": "1–2 hours"
+  },
+  {
+   "id": "in071",
+   "title": "Virtual museum tour",
+   "description": "Walk through a famous museum online and pick your favourite piece.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Learning stuff",
+    "Quiet"
+   ],
+   "drawing": "museum",
+   "needs": "Laptop",
+   "time": "1 hour"
+  },
+  {
+   "id": "in072",
+   "title": "Learn a card trick",
+   "description": "Each learns a magic trick and performs it for the other.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Learning stuff",
+    "Games"
+   ],
+   "drawing": "theatre",
+   "needs": "Deck of cards",
+   "time": "45 min"
+  },
+  {
+   "id": "in073",
+   "title": "Plan a dream trip",
+   "description": "Plan a fantasy trip with a budget and itinerary, just for fun.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Creative",
+    "Learning stuff"
+   ],
+   "drawing": "cruise",
+   "needs": "Laptop, maps",
+   "time": "1 hour"
+  },
+  {
+   "id": "in074",
+   "title": "Teach each other something",
+   "description": "Each teaches the other a skill in 20 minutes.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Learning stuff"
+   ],
+   "drawing": "library",
+   "needs": "Whatever you're teaching",
+   "time": "45 min"
+  },
+  {
+   "id": "in075",
+   "title": "Plant something together",
+   "description": "Plant herbs or a small plant on the windowsill and name it.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "learn",
+   "categoryLabel": "Learn & discover",
+   "tags": [
+    "Healthy",
+    "Quiet"
+   ],
+   "drawing": "garden",
+   "needs": "Pot, soil, seeds",
+   "time": "30 min"
+  },
+  {
+   "id": "in076",
+   "title": "Karaoke night",
+   "description": "YouTube karaoke, dramatic performances strongly encouraged.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "music",
+   "categoryLabel": "Music & dance",
+   "tags": [
+    "Music & shows",
+    "Lively"
+   ],
+   "drawing": "karaoke",
+   "needs": "YouTube, a hairbrush mic",
+   "time": "1–2 hours"
+  },
+  {
+   "id": "in077",
+   "title": "Living-room dance party",
+   "description": "Lights off, colourful lamps on, the best playlist you have.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "music",
+   "categoryLabel": "Music & dance",
+   "tags": [
+    "Music & shows",
+    "Lively",
+    "A bit active"
+   ],
+   "drawing": "nightclub",
+   "needs": "Speaker",
+   "time": "1 hour"
+  },
+  {
+   "id": "in078",
+   "title": "Watch a concert film",
+   "description": "Pick a live concert or musical film and sing along.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "music",
+   "categoryLabel": "Music & dance",
+   "tags": [
+    "Music & shows",
+    "Chill & cozy"
+   ],
+   "drawing": "music",
+   "needs": "Streaming account",
+   "time": "2 hours"
+  },
+  {
+   "id": "in079",
+   "title": "Learn a song on an instrument",
+   "description": "Learn something simple on ukulele, keyboard or an app.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "music",
+   "categoryLabel": "Music & dance",
+   "tags": [
+    "Music & shows",
+    "Learning stuff"
+   ],
+   "drawing": "music",
+   "needs": "Instrument or app",
+   "time": "1 hour"
+  },
+  {
+   "id": "in080",
+   "title": "Vinyl or album night",
+   "description": "Listen to a full album start to finish, no skipping.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "music",
+   "categoryLabel": "Music & dance",
+   "tags": [
+    "Music & shows",
+    "Quiet"
+   ],
+   "drawing": "jazz",
+   "needs": "Music app or records",
+   "time": "1 hour"
+  },
+  {
+   "id": "in081",
+   "title": "Holiday baking marathon",
+   "description": "Bake two kinds of holiday treats and share some with neighbours.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Sweet treats",
+    "Creative"
+   ],
+   "drawing": "cake",
+   "needs": "Baking ingredients",
+   "time": "Afternoon"
+  },
+  {
+   "id": "in082",
+   "title": "Decorate the place",
+   "description": "Lights, paper snowflakes and a cozy playlist.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Creative",
+    "Chill & cozy"
+   ],
+   "drawing": "xmas",
+   "needs": "Lights, paper",
+   "time": "2 hours"
+  },
+  {
+   "id": "in083",
+   "title": "Holiday movie night",
+   "description": "The cheesiest holiday movie you can find, with hot chocolate.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Chill & cozy"
+   ],
+   "drawing": "popcorn",
+   "needs": "Streaming account",
+   "time": "2 hours"
+  },
+  {
+   "id": "in084",
+   "title": "Ugly sweater contest",
+   "description": "Make or wear the ugliest sweater you own. Photo required.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Lively",
+    "Creative"
+   ],
+   "drawing": "xmas",
+   "needs": "Old sweaters",
+   "time": "1 hour"
+  },
+  {
+   "id": "in085",
+   "title": "Wrap gifts together",
+   "description": "Wrapping party with music and hot drinks.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Chill & cozy",
+    "Creative"
+   ],
+   "drawing": "xmas",
+   "needs": "Gifts, wrapping paper",
+   "time": "1 hour"
+  },
+  {
+   "id": "in086",
+   "title": "Gingerbread house",
+   "description": "Build a gingerbread house. Expect structural failure.",
+   "costForTwo": 20,
+   "costLabel": "~$20",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Creative",
+    "Sweet treats"
+   ],
+   "drawing": "cake",
+   "needs": "Gingerbread kit",
+   "time": "2 hours"
+  },
+  {
+   "id": "in087",
+   "title": "Maple taffy at home",
+   "description": "Boil maple syrup and roll it on a tray of snow or crushed ice.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Sweet treats"
+   ],
+   "drawing": "sugarshack",
+   "needs": "Maple syrup, snow or ice",
+   "time": "45 min"
+  },
+  {
+   "id": "in088",
+   "title": "Soup & stew night",
+   "description": "Make a big pot of something warm for the coldest night of the week.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "winter",
+   "categoryLabel": "Winter & seasonal",
+   "tags": [
+    "Chill & cozy",
+    "Healthy"
+   ],
+   "drawing": "pho",
+   "needs": "Soup ingredients",
+   "time": "2 hours"
+  },
+  {
+   "id": "in089",
+   "title": "Virtual travel night",
+   "description": "Cook food from a country, play its music, watch a travel video.",
+   "costForTwo": 25,
+   "costLabel": "~$25",
+   "category": "trip",
+   "categoryLabel": "Little trips (from the couch)",
+   "tags": [
+    "Learning stuff",
+    "Creative"
+   ],
+   "drawing": "cruise",
+   "needs": "Ingredients, laptop",
+   "time": "Evening"
+  },
+  {
+   "id": "in090",
+   "title": "Picnic on the living-room floor",
+   "description": "Blanket, basket, finger food and pretend it's summer.",
+   "costForTwo": 15,
+   "costLabel": "~$15",
+   "category": "trip",
+   "categoryLabel": "Little trips (from the couch)",
+   "tags": [
+    "Chill & cozy"
+   ],
+   "drawing": "picnic",
+   "needs": "Blanket, snacks",
+   "time": "1–2 hours"
+  },
+  {
+   "id": "in091",
+   "title": "Café at home",
+   "description": "Make fancy coffees, play café music, pretend you're in Paris.",
+   "costForTwo": 10,
+   "costLabel": "~$10",
+   "category": "trip",
+   "categoryLabel": "Little trips (from the couch)",
+   "tags": [
+    "Chill & cozy",
+    "Quiet"
+   ],
+   "drawing": "latte",
+   "needs": "Coffee, milk",
+   "time": "1 hour"
+  },
+  {
+   "id": "in092",
+   "title": "Street-food night at home",
+   "description": "Cook 3 street foods from 3 countries in small portions.",
+   "costForTwo": 30,
+   "costLabel": "~$30",
+   "category": "trip",
+   "categoryLabel": "Little trips (from the couch)",
+   "tags": [
+    "Creative",
+    "Spicy"
+   ],
+   "drawing": "foodtruck",
+   "needs": "Ingredients",
+   "time": "2 hours"
+  },
+  {
+   "id": "in093",
+   "title": "Live-stream a zoo or aquarium",
+   "description": "Watch live animal cams and pick a favourite animal.",
+   "costForTwo": 0,
+   "costLabel": "Free",
+   "category": "trip",
+   "categoryLabel": "Little trips (from the couch)",
+   "tags": [
+    "Quiet",
+    "Learning stuff"
+   ],
+   "drawing": "zoo",
+   "needs": "Laptop",
+   "time": "1 hour"
+  }
+ ]
+}

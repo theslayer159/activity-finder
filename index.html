@@ -645,6 +645,9 @@
     .result-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.85rem; font-weight: 800; margin-top: 2px; }
     .stars { color: #B07F12; }
     .result-stats .dist { color: var(--muted); }
+    /* "Usually free, check before going" (Google doesn't confirm prices) */
+    .free-hint { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+    .free-hint .ic { width: 14px; height: 14px; }
     .open-yes { color: #23704A; }
     .open-no { color: var(--muted); }
     .mini-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
@@ -1506,6 +1509,54 @@
       </div>
     </section>
 
+    <!-- ======================= 2b. STAYING IN ======================= -->
+    <section id="screen-stayin" class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="i-back" aria-label="Back"><span data-icon="back"></span></button>
+        <h1 class="title">Staying in!</h1>
+      </div>
+
+      <div class="summary-chips">
+        <button class="chip" id="i-chip-budget"><span data-icon="dollar"></span><span class="chip-text"></span></button>
+        <button class="chip" id="i-chip-time"><span data-icon="clock"></span><span class="chip-text"></span></button>
+      </div>
+
+      <h2 class="section-title">What kind of thing? <small>Pick one or more</small></h2>
+      <div class="cat-grid" id="in-grid">
+        <!-- Filled in by the code below (categories from stay-in-ideas.json) -->
+      </div>
+      <button class="btn yellow" id="i-surprise" style="margin-top:14px"><span data-icon="dice"></span> Surprise me!</button>
+
+      <div class="goout-bottom">
+        <div>
+          <h2 class="section-title" id="i-time-title">How long?</h2>
+          <div class="pills" id="time-pills">
+            <button class="pill" data-time="any">Any length</button>
+            <button class="pill" data-time="quick">Quick (under 1 hour)</button>
+            <button class="pill" data-time="couple">A couple of hours</button>
+            <button class="pill" data-time="evening">All evening</button>
+          </div>
+        </div>
+        <div>
+          <h2 class="section-title">Whose tastes?</h2>
+          <div class="pills" id="in-whose-pills"></div>
+          <div class="card" style="margin-top:14px">
+            <div class="switch-row" style="margin-top:0">
+              <span>Show us something new<small class="switch-hint">Hides ideas we hearted or opened before</small></span>
+              <label class="switch">
+                <input type="checkbox" id="in-only-new" aria-label="Show us something new" />
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-stack" style="margin-top:24px">
+        <button class="btn coral" id="i-show"><span data-icon="sparkle"></span> Show me ideas</button>
+      </div>
+    </section>
+
     <!-- ======================= FAVOURITES ======================= -->
     <section id="screen-favs" class="screen">
       <h1 class="title">Favourites <span class="scotchie inline" data-mood="love"></span></h1>
@@ -1852,6 +1903,8 @@
       ticket:  '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14.5 6v2M14.5 11v2M14.5 16v2"/>',
       calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
       send:    '<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+      book:    '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+      snow:    '<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
       metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>'
     };
     function icon(name) {
@@ -1890,64 +1943,48 @@
       ["outdoors", "Outdoors", "tree"],
       ["spa", "Chill & spa", "leaf"]
     ];
+    // "Free only" (and budgets of $20 or less) swap the tiles above for these free-friendly ones.
+    // winter = only shown from November to March. cheap = only with a budget of $20 or less (not "Free only").
+    const FREE_CATEGORIES = [
+      ["parks", "Parks & walks", "tree"],
+      ["lookouts", "Lookouts & views", "mountain"],
+      ["galleries", "Museums & galleries", "museum"],
+      ["markets", "Markets & browsing", "bag"],
+      ["rinks", "Rinks & sledding", "bolt", "Winter fun", "winter"],
+      ["libraries", "Libraries & bookstores", "book"],
+      ["streetart", "Street art & neighbourhood walks", "palette"],
+      ["cheapeats", "Cheap eats", "utensils", "Bakeries, food trucks, cheap spots", "cheap"]
+    ];
+    const ALL_CATEGORIES = [...CATEGORIES, ...FREE_CATEGORIES];
+    const FREE_CAT_IDS = FREE_CATEGORIES.map(([id]) => id).filter(id => id !== "cheapeats");
     const FOOD_STYLES = [["fastfood", "Fast food"], ["healthy", "Healthy"], ["sitdown", "Sit-down"], ["any", "Any"]];
 
     // Tag id -> readable name, e.g. "chill" -> "Chill & cozy"
     const TAG_LABELS = Object.fromEntries(TAG_GROUPS.flatMap(g => g.tags));
-    const CATEGORY_ICON = Object.fromEntries(CATEGORIES.map(([id, , ic]) => [id, ic]));
+    const CATEGORY_ICON = Object.fromEntries(ALL_CATEGORIES.map(([id, , ic]) => [id, ic]));
 
-    // ---------- Stay in: our own list of at-home ideas ----------
-    // cost = rough cost for two in dollars (0 = free). food = involves eating.
-    const STAY_IN = [
-      { id: "movie",   name: "Themed movie night",      cost: 0,  icon: "film",     tags: ["chill", "shows"],
-        desc: "Pick a theme (90s, horror, rom-com…), match the snacks, dim the lights.",
-        need: "A streaming account, snacks, blankets" },
-      { id: "fridge",  name: "Fridge-challenge cooking", cost: 0,  icon: "utensils", tags: ["creative", "games"], food: true,
-        desc: `Raid the fridge and invent a dish from whatever's in there. ${CAT_NAME} judges.`,
-        need: "Whatever's in the fridge and a brave spirit" },
-      { id: "games",   name: "Game night",              cost: 0,  icon: "gamepad",  tags: ["games", "lively"],
-        desc: "Board games, cards or a 2-player video game. Loser does the dishes!",
-        need: "A board game, a deck of cards or a console" },
-      { id: "fort",    name: "Blanket fort",            cost: 0,  icon: "sofa",     tags: ["chill", "creative"],
-        desc: "Build the coziest fort ever, then hide in it with snacks and a show.",
-        need: "Blankets, pillows, chairs, fairy lights if you have them" },
-      { id: "karaoke", name: "YouTube karaoke",         cost: 0,  icon: "mic",   tags: ["shows", "lively"],
-        desc: "Search “karaoke” + any song and sing your hearts out. Hairbrush mics allowed.",
-        need: "A TV or laptop and zero shame" },
-      { id: "draw",    name: "Draw-the-cat contest",    cost: 0,  icon: "pencil",   tags: ["creative", "games"],
-        desc: `5 minutes to draw each other (or ${CAT_NAME}!). Swap, judge, laugh.`,
-        need: "Paper and pens" },
-      { id: "spa",     name: "At-home spa night",       cost: 0,  icon: "leaf",     tags: ["chill", "quiet", "healthy"],
-        desc: "Face masks, warm towels, calm music and no phones allowed.",
-        need: "Face masks (or a homemade one), towels, candles" },
-      { id: "puzzle",  name: "Puzzle night",            cost: 0,  icon: "smile",    tags: ["games", "quiet", "chill"],
-        desc: "Make some tea and tackle a jigsaw together, one corner each.",
-        need: "A jigsaw puzzle and tea" },
-      { id: "takeout", name: "Takeout from a new cuisine", cost: 50, icon: "utensils", tags: ["chill", "learning"], food: true,
-        desc: "Order from a cuisine neither of you has ever tried. Rate every dish.",
-        need: "A delivery app and an open mind" },
-      { id: "recipe",  name: "Cook a new recipe",       cost: 20, icon: "utensils", tags: ["creative", "healthy", "learning"], food: true,
-        desc: "Pick a recipe you've never made, shop together, cook together.",
-        need: "A recipe, the ingredients, an apron" },
-      { id: "bake",    name: "Bake a dessert",          cost: 20, icon: "cake",     tags: ["sweets", "creative"], food: true,
-        desc: "Cookies, brownies or a wobbly cake. Taste-testing is mandatory.",
-        need: "Flour, sugar, butter, eggs… and patience" },
-      { id: "kit",     name: "Craft kit night",         cost: 50, icon: "pencil",   tags: ["creative", "chill", "quiet"],
-        desc: "Paint-by-numbers, candle-making or a LEGO kit. Music on, build away.",
-        need: "One craft kit from a craft or toy store" },
-      { id: "escape",  name: "Escape room in a box",    cost: 50, icon: "key",      tags: ["games", "learning"],
-        desc: "Solve clues and crack codes together on the coffee table.",
-        need: "An escape-room game box" },
-      { id: "tasting", name: "Tasting night",           cost: 50, icon: "glass",    tags: ["fancy", "sweets"], food: true,
-        desc: "Wine, cheese or chocolate: buy 3–4 kinds, taste them blind, rank them.",
-        need: "3–4 kinds of one treat, small plates, a notepad" },
-      { id: "rent",    name: "Rent a new movie",        cost: 20, icon: "film",     tags: ["chill", "shows"],
-        desc: "Rent something brand new, make popcorn, put the phones away.",
-        need: "A movie rental and popcorn" },
-      { id: "class",   name: "Online class together",   cost: 20, icon: "museum",   tags: ["learning", "creative"],
-        desc: "Dance, drawing, a new language… follow an online class side by side.",
-        need: "A laptop and a little courage" }
-    ].map(i => ({ ...i, kind: "in", key: "in:" + i.id }));
+    // ---------- Stay in: our own list of at-home ideas (stay-in-ideas.json) ----------
+    // Each idea: id, title, description, costForTwo (0 = free), category, tags (Our tastes names),
+    // drawing (a file in images/illustrations), needs and time. Loaded when the app starts.
+    const STAY_IN_FILE = "stay-in-ideas.json";
+    let STAY_IN = [];                                  // the ideas, once loaded
+    let STAY_IN_CATS = [];                             // [id, label, icon] in the file's order
+    let stayInLoad = null;                             // the loading, so others can wait for it
+    // A line icon for each category of the file (unknown ones get a sparkle)
+    const STAY_IN_ICONS = {
+      movies: "film", food: "utensils", games: "gamepad", create: "palette", active: "bolt",
+      chill: "sofa", learn: "book", music: "music", winter: "snow", trip: "globe"
+    };
+    // "How long?": the file's times sorted into 3 groups
+    const TIME_GROUPS = [["quick", "Quick"], ["couple", "A couple of hours"], ["evening", "All evening"]];
+    function timeGroup(time) {
+      const t = String(time || "").toLowerCase();
+      if (/evening|afternoon|night|day/.test(t)) return "evening";
+      if (/hour/.test(t)) return "couple";               // 1 hour, 1–2 hours, 2–3 hours
+      if (/min/.test(t)) return "quick";                 // 15, 30, 45 min
+      return "couple";
+    }
+
 
     // ---------- Go out: SAMPLE places (fake!) until Google is connected ----------
     // price: 0 = free, 1 = $, 2 = $$, 3 = $$$, 4 = $$$$
@@ -2183,14 +2220,14 @@
     const costOf = item => item.kind === "in" ? item.cost : item.price == null ? null : PRICE_FOR_TWO[item.price];
     const costText = item => {
       if (item.kind === "in") return item.cost === 0 ? "Free" : "~$" + item.cost;
-      if (item.price == null) return "Price unknown";
+      if (item.price == null) return usuallyFree(item) ? "Free?" : "Price unknown";
       return item.price === 0 ? "Free" : "$".repeat(item.price);
     };
     const openText = p =>
       p.open === true  ? (p.closes ? "Open · closes " + p.closes : "Open now") :
       p.open === false ? (p.opens ? "Closed · opens " + p.opens : "Closed now") :
       "Hours unknown";
-    const typeText = item => item.kind === "in" ? "Stay in · at home" : item.type;
+    const typeText = item => item.kind === "in" ? "Stay in · " + (item.catLabel || "at home") : item.type;
 
     // Some places are more than their main type ("Restaurant" that is also bowling, mini-golf, arcade…).
     // Fun extra types Google lists, most interesting first, with short names:
@@ -2289,7 +2326,7 @@
       return FAST_FOOD_CHAINS.test(plain(cleanName(item.name)));
     }
     // Fast food only stays at the top when "Fast food" is the chosen Food style
-    const wantsFastFood = () => plan.foodStyle === "fastfood" && plan.categories.includes("restaurants");
+    const wantsFastFood = () => plan.foodStyle === "fastfood" && activeCategories().includes("restaurants");
 
     // Restaurants inside big stores (IKEA Restaurant, Costco food court…) are skipped
     const STORE_FOOD = /\b(ikea|costco|walmart|canadian tire|home depot|food court|aire de restauration|cafeteria|la baie|hudson s bay)\b/;
@@ -2548,9 +2585,14 @@
     const CATEGORY_ART = {
       cafes: ["coffee"], drinks: ["beer", "cocktail", "wine"], cinema: ["popcorn"], classes: ["painting", "pottery", "cooking"],
       shows: ["music", "comedy", "extra:theatre"], museums: ["museum"], games: ["arcade", "bowling", "extra:billiards"],
-      outdoors: ["park", "extra:picnic"], spa: ["extra:nordic", "spa"]
+      outdoors: ["park", "extra:picnic"], spa: ["extra:nordic", "spa"],
+      parks: ["park", "extra:garden", "extra:picnic"], lookouts: ["extra:lookout"], galleries: ["museum", "painting"],
+      markets: ["extra:market", "extra:flea"], rinks: ["skate", "extra:sledding"], libraries: ["extra:library", "extra:bookstore"],
+      streetart: ["painting"], cheapeats: ["extra:foodtruck", "croissant", "pizza"]
     };
-    // Stay in ideas: which drawings fit each one
+    // Older saved Stay in favourites (before stay-in-ideas.json): which drawings fit each one
+    const STAY_IN_ART_BY_ICON = { film: ["popcorn"], utensils: ["cooking"], gamepad: ["boardgame"], palette: ["painting"],
+      bolt: ["extra:gym"], sofa: ["spa"], book: ["extra:library"], music: ["music"], snow: ["extra:xmas"], globe: ["extra:cruise"] };
     const STAY_IN_ART = {
       movie: ["popcorn"], fridge: ["cooking"], games: ["boardgame"], fort: ["popcorn"], karaoke: ["extra:karaoke", "music"],
       draw: ["painting"], spa: ["spa"], puzzle: ["boardgame"], takeout: ["ramen:takeout", "ramen:dumplings"],
@@ -2693,7 +2735,9 @@
       let result;
       const backup = () => expandArt(["restaurant"]).length ? expandArt(["restaurant"]) : ART.drawings;
       if (item.kind === "in") {
-        const options = expandArt(STAY_IN_ART[item.id]);
+        const options = item.drawing
+          ? expandArt(["x:" + item.drawing])
+          : expandArt(STAY_IN_ART[item.id] || STAY_IN_ART_BY_ICON[item.icon] || ["popcorn"]);
         result = { mode: "rotate", options: options.length ? options : backup() };
       } else {
         let name = nameMatch(plain(cleanName(item.name) + (item.sample ? " " + item.type : "")));
@@ -2799,7 +2843,8 @@
       from: { type: "me", name: null },   // where we search around: "me", "hood" or "station"
       radius: 2000,                       // metres from there (300 to 5000)
       metroOn: false, metroMins: 10,      // "Close to a metro" (5 / 10 / 15 min walk)
-      onlyNew: false                      // "Show us something new"
+      onlyNew: false,                     // "Show us something new"
+      inCats: [], inTime: "any", inNew: false   // Staying in: categories, How long?, Show us something new
     };
     // Old versions saved "distance" in km (1 to 20): turn it into the nearest step up to 5 km
     const toRadius = km => [...RADII].reverse().find(r => r <= km * 1000) || RADII[0];
@@ -3139,8 +3184,7 @@
       plan.where = tile.dataset.where;
       savePlan();
       renderHome();
-      if (plan.where === "out") go("goout");
-      else openResults("in");
+      go(plan.where === "out" ? "goout" : "stayin");
     }));
 
     document.querySelectorAll("#budget-mode .pill").forEach(pill => pill.addEventListener("click", () => {
@@ -3156,7 +3200,7 @@
     });
 
     document.getElementById("h-find").addEventListener("click", () => {
-      if (plan.where === "in") openResults("in");
+      if (plan.where === "in") go("stayin");
       else if (plan.where === "out") go("goout");
       else toast("Pick Stay in or Go out first");
     });
@@ -3164,16 +3208,131 @@
     document.getElementById("h-dice").addEventListener("click", surpriseFromHome);
 
     // ============================================================
+    // 2b. STAYING IN
+    // ============================================================
+    // Our tastes names ("Chill & cozy") -> tag ids ("chill")
+    const TAG_IDS = Object.fromEntries(TAG_GROUPS.flatMap(g => g.tags).map(([id, label]) => [label.toLowerCase(), id]));
+    function ideaToItem(raw, cats) {
+      if (!raw || !raw.id || !raw.title) return null;
+      const cost = Number(raw.costForTwo);
+      return {
+        kind: "in", key: "in:" + raw.id, id: String(raw.id),
+        name: String(raw.title),
+        desc: String(raw.description || ""),
+        cost: Number.isFinite(cost) && cost >= 0 ? cost : 0,
+        cat: String(raw.category || ""),
+        catLabel: String(raw.categoryLabel || cats[raw.category] || ""),
+        tags: (Array.isArray(raw.tags) ? raw.tags : []).map(t => TAG_IDS[String(t).toLowerCase()]).filter(Boolean),
+        drawing: raw.drawing ? String(raw.drawing) : null,
+        need: String(raw.needs || "Nothing special"),
+        time: String(raw.time || ""),
+        timeGroup: timeGroup(raw.time),
+        icon: STAY_IN_ICONS[raw.category] || "sparkle",
+        food: raw.category === "food"
+      };
+    }
+    function loadStayIn() {
+      if (!stayInLoad) {
+        stayInLoad = (async () => {
+          try {
+            const res = await fetch(STAY_IN_FILE, { cache: "no-cache" });
+            if (!res.ok) throw new Error(STAY_IN_FILE + " not found (" + res.status + ")");
+            const data = await res.json();
+            const cats = data.categories || {};
+            STAY_IN = (data.ideas || []).map(raw => ideaToItem(raw, cats)).filter(Boolean);
+            STAY_IN_CATS = Object.entries(cats).map(([id, label]) => [id, String(label), STAY_IN_ICONS[id] || "sparkle"]);
+          } catch (err) {
+            console.warn("Stay in ideas not available:", err.message);
+            stayInLoad = null;                         // try again next time
+          }
+          if (currentScreen === "stayin") renderStayIn();
+          if (currentScreen === "results" && resultsMode === "in") loadResults().then(renderResults);
+        })();
+      }
+      return stayInLoad;
+    }
+
+    const inGrid = document.getElementById("in-grid");
+    const timePills = document.getElementById("time-pills");
+    const inWhosePills = document.getElementById("in-whose-pills");
+    const inNewSwitch = document.getElementById("in-only-new");
+    [["me"], ["her"], ["both"]].forEach(([id]) =>
+      inWhosePills.insertAdjacentHTML("beforeend", `<button class="pill" data-whose="${id}"></button>`));
+    const timeText = () => plan.inTime === "any" ? "Any length"
+      : plan.inTime === "quick" ? "Under 1 hour" : (TIME_GROUPS.find(([id]) => id === plan.inTime) || [, "Any length"])[1];
+    let inGridSet = "";
+    function renderStayIn() {
+      document.querySelector("#i-chip-budget .chip-text").textContent = budgetText();
+      document.querySelector("#i-chip-time .chip-text").textContent = timeText();
+      const ids = STAY_IN_CATS.map(([id]) => id).join();
+      if (ids !== inGridSet) {
+        inGridSet = ids;
+        inGrid.innerHTML = STAY_IN_CATS.length
+          ? STAY_IN_CATS.map(([id, label, ic]) =>
+              `<button class="tile" data-cat="${esc(id)}"><span class="tile-icon">${icon(ic)}</span><b>${esc(label)}</b></button>`).join("")
+          : `<p class="station-empty">${scotchieHTML("sniffing", "mini", true)}<span>Fetching our ideas…</span></p>`;
+      }
+      markOn(inGrid.querySelectorAll(".tile"), t => plan.inCats.includes(t.dataset.cat));
+      markOn(timePills.querySelectorAll(".pill"), p => p.dataset.time === plan.inTime);
+      inWhosePills.querySelector('[data-whose="me"]').textContent = people.me.name;
+      inWhosePills.querySelector('[data-whose="her"]').textContent = people.her.name;
+      inWhosePills.querySelector('[data-whose="both"]').textContent = "Both of us";
+      markOn(inWhosePills.querySelectorAll(".pill"), p => p.dataset.whose === plan.whose);
+      inNewSwitch.checked = plan.inNew;
+    }
+    inGrid.addEventListener("click", e => {
+      const tile = e.target.closest(".tile");
+      if (!tile) return;
+      const id = tile.dataset.cat;
+      playSound("pop");
+      plan.inCats = plan.inCats.includes(id) ? plan.inCats.filter(c => c !== id) : [...plan.inCats, id];
+      savePlan();
+      renderStayIn();
+    });
+    timePills.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      plan.inTime = pill.dataset.time;
+      savePlan();
+      renderStayIn();
+    });
+    inWhosePills.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      plan.whose = pill.dataset.whose;
+      savePlan();
+      renderStayIn();
+    });
+    inNewSwitch.addEventListener("change", () => {
+      plan.inNew = inNewSwitch.checked;
+      savePlan();
+      renderStayIn();
+    });
+    document.getElementById("i-back").addEventListener("click", () => go("home"));
+    document.getElementById("i-chip-budget").addEventListener("click", () => go("home"));
+    document.getElementById("i-chip-time").addEventListener("click", () =>
+      document.getElementById("i-time-title").scrollIntoView({ behavior: "smooth", block: "start" }));
+    document.getElementById("i-show").addEventListener("click", () => {
+      if (!STAY_IN.length) { toast("Still fetching our ideas, one sec!"); loadStayIn(); return; }
+      openResults("in");
+    });
+    // "Surprise me": any category, with the budget, How long? and Show us something new
+    document.getElementById("i-surprise").addEventListener("click", () =>
+      startSurprise(loadStayIn().then(() => stayInMatches({ time: plan.inTime, onlyNew: plan.inNew }))));
+
+    // ============================================================
     // 2. GOING OUT
     // ============================================================
     const catGrid = document.getElementById("cat-grid");
-    CATEGORIES.forEach(([id, label, ic, extra]) => {
-      const tile = document.createElement("button");
-      tile.className = "tile";
-      tile.dataset.cat = id;
-      tile.innerHTML = `<span class="tile-icon">${icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}`;
-      catGrid.append(tile);
-    });
+    let catGridSet = "";
+    function paintCatGrid() {
+      const cats = visibleCategories();
+      const ids = cats.map(([id]) => id).join();
+      if (ids === catGridSet) return;              // already showing these tiles
+      catGridSet = ids;
+      catGrid.innerHTML = cats.map(([id, label, ic, extra]) =>
+        `<button class="tile" data-cat="${id}"><span class="tile-icon">${icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}</button>`).join("");
+    }
     catGrid.addEventListener("click", e => {
       const tile = e.target.closest(".tile");
       if (!tile) return;
@@ -3279,8 +3438,9 @@
       else if (from.type === "hood") note.textContent = `Searching around ${from.name}.`;
       else note.textContent = "";
 
+      paintCatGrid();
       markOn(catGrid.querySelectorAll(".tile"), t => plan.categories.includes(t.dataset.cat));
-      document.getElementById("food-style-box").hidden = !plan.categories.includes("restaurants");
+      document.getElementById("food-style-box").hidden = !activeCategories().includes("restaurants");
       markOn(foodPills.querySelectorAll(".pill"), p => p.dataset.food === plan.foodStyle);
 
       whosePills.querySelector('[data-whose="me"]').textContent = people.me.name;
@@ -3357,7 +3517,7 @@
 
     document.getElementById("g-back").addEventListener("click", () => go("home"));
     document.getElementById("g-show").addEventListener("click", () => {
-      if (plan.categories.length === 0) { toast("Pick at least one kind of thing first"); return; }
+      if (activeCategories().length === 0) { toast("Pick at least one kind of thing first"); return; }
       if (pickingFrom) { toast(pickingFrom === "hood" ? "Pick a neighbourhood first" : "Pick a metro station first"); return; }
       openResults("out");
     });
@@ -3392,19 +3552,49 @@
         .filter(m => m.score !== null);
     }
 
-    function stayInMatches() {
-      return withScores(STAY_IN.filter(i => costOf(i) <= budgetLimit()));
+    // Stay in ideas that fit. Nothing given = only the budget (e.g. Surprise us from Home).
+    function stayInMatches({ cats = [], time = "any", onlyNew = false } = {}) {
+      const seenKeys = onlyNew ? new Set([...seen, ...favs.map(f => f.key)]) : null;
+      return withScores(STAY_IN.filter(i =>
+        costOf(i) <= budgetLimit() &&
+        (!cats.length || cats.includes(i.cat)) &&
+        (time === "any" || i.timeGroup === time) &&
+        (!seenKeys || !seenKeys.has(i.key))));
     }
+    // The Staying in screen's choices
+    const stayInPicks = () => ({ cats: plan.inCats.filter(c => STAY_IN_CATS.some(([id]) => id === c)), time: plan.inTime, onlyNew: plan.inNew });
 
+    // "Free only" or a budget of $20 or less: free-friendly tiles instead of the usual ones
+    const cheapMode = () => plan.budgetMode === "free" || plan.budget <= 20;
+    const isWinter = () => [10, 11, 0, 1, 2].includes(new Date().getMonth());   // November to March
+    function visibleCategories() {
+      if (!cheapMode()) return CATEGORIES;
+      return FREE_CATEGORIES.filter(([, , , , when]) =>
+        (when !== "winter" || isWinter()) && (when !== "cheap" || plan.budgetMode !== "free"));
+    }
+    // The picked tiles that are showing right now (picks from the other set of tiles are kept for later)
+    const activeCategories = () => {
+      const shown = visibleCategories().map(([id]) => id);
+      return plan.categories.filter(id => shown.includes(id));
+    };
     // Kinds of places used when nothing specific is picked (e.g. "Surprise us")
     const ANY_CATS = ["restaurants", "cafes", "drinks", "games", "outdoors"];
+    const anyCats = () => cheapMode()
+      ? visibleCategories().map(([id]) => id).filter(id => id !== "rinks" && id !== "libraries")
+      : ANY_CATS;
+    // "Usually free, check before going": free-friendly places Google gives no price for (or calls free)
+    const usuallyFree = item => item.kind === "out" && FREE_CAT_IDS.includes(item.cat) && (item.price == null || item.price === 0);
+    const USUALLY_FREE = "Usually free, check before going";
 
+    // The free-friendly tiles borrow sample places from these older tiles
+    const SAMPLE_CATS = { parks: ["outdoors"], lookouts: ["outdoors"], galleries: ["museums"] };
     // Places (real Google ones, or the samples) for these kinds of things
     function fetchPlaces(cats) {
       if (useSamples) {
         // Samples: "Near me" keeps their made-up distances; a chosen spot measures from there
         const spot = chosenSpot();
-        return Promise.resolve(PLACES.filter(p => cats.includes(p.cat)).map(p => spot
+        const sampleCats = cats.flatMap(c => SAMPLE_CATS[c] || [c]);
+        return Promise.resolve(PLACES.filter(p => sampleCats.includes(p.cat)).map(p => spot
           ? { ...p, km: Math.round(kmBetween(spot, p) * 100) / 100 }
           : p));
       }
@@ -3418,14 +3608,14 @@
         return (p.cat !== "restaurants" || plan.foodStyle === "any" || !p.sample || p.food === plan.foodStyle) &&
           (p.km == null || p.km * 1000 <= plan.radius) &&
           (!plan.openNow || p.open !== false) &&
-          (p.price == null || costOf(p) <= budgetLimit()) &&
+          (p.price == null || costOf(p) <= budgetLimit() || (p.cat === "cheapeats" && p.price <= 1)) &&
           (!walk || walk.mins <= plan.metroMins) &&
           (!seenKeys || !seenKeys.has(p.key));
       });
     }
     // cats = which kinds of places (empty list = a mix of everything)
-    async function goOutMatches(cats = plan.categories) {
-      const list = cats.length ? cats : ANY_CATS;
+    async function goOutMatches(cats = activeCategories()) {
+      const list = cats.length ? cats : anyCats();
       return withScores(onePerChain(filterPlaces(await fetchPlaces(list))));
     }
 
@@ -3510,7 +3700,16 @@
       museums:  [{ types: ["museum", "art_gallery"] }],
       games:    [{ types: ["bowling_alley", "amusement_center"] }, { query: "escape room" }, { query: "arcade" }],
       outdoors: [{ types: ["park", "hiking_area"] }, { query: "scenic lookout" }],
-      spa:      [{ types: ["spa"] }, { query: "nordic spa" }]
+      spa:      [{ types: ["spa"] }, { query: "nordic spa" }],
+      // Free-friendly tiles
+      parks:     [{ types: ["park", "hiking_area"] }, { query: "walking trail" }],
+      lookouts:  [{ query: "scenic lookout" }, { query: "belvedere viewpoint" }],
+      galleries: [{ types: ["museum", "art_gallery"] }, { query: "free museum" }],
+      markets:   [{ query: "public market" }, { query: "flea market" }, { query: "farmers market" }],
+      rinks:     [{ query: "outdoor skating rink" }, { query: "sledding hill" }],
+      libraries: [{ types: ["library", "book_store"] }, { query: "used bookstore" }],
+      streetart: [{ query: "street art murals" }, { query: "pedestrian street" }],
+      cheapeats: [{ types: ["bakery"] }, { query: "food truck" }, { query: "cheap eats restaurant", cheap: true }]
     };
     // Restaurants depend on the Food style
     const FOOD_SEARCHES = {
@@ -3540,6 +3739,14 @@
         return (await Place.searchNearby(request)).places || [];
       }
       const request = { ...base, textQuery: recipe.query, locationBias: { center, radius }, maxResultCount: 15 };
+      if (recipe.cheap) {
+        // Cheapest price level only. If Google refuses that filter, search without it
+        // (so it never looks like the key refused some details).
+        try {
+          const cheap = { ...request, priceLevels: [(placesLibrary && placesLibrary.PriceLevel && placesLibrary.PriceLevel.INEXPENSIVE) || "INEXPENSIVE"] };
+          return (await Place.searchByText(cheap)).places || [];
+        } catch (err) { console.warn("Cheap-price filter refused, searching without it:", err); }
+      }
       return (await Place.searchByText(request)).places || [];
     }
     async function safeSearch(searchFn) {
@@ -3591,7 +3798,7 @@
       return word in PRICE_WORDS ? PRICE_WORDS[word] : null;
     }
     const prettyType = t => t ? t.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase()) : null;
-    const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map(([id, label]) => [id, label]));
+    const CATEGORY_LABEL = Object.fromEntries(ALL_CATEGORIES.map(([id, label]) => [id, label]));
 
     // "10 pm", "11:30 am", "midnight", "noon"
     function formatTime(point) {
@@ -3668,7 +3875,9 @@
     const CATEGORY_TAGS = {
       classes: ["learning", "creative"], spa: ["chill", "quiet"], museums: ["learning", "quiet"],
       cinema: ["shows", "chill"], outdoors: ["active"], games: ["games"], shows: ["shows", "lively"],
-      drinks: ["lively"], cafes: ["chill"]
+      drinks: ["lively"], cafes: ["chill"],
+      parks: ["active", "chill"], lookouts: ["active", "quiet"], galleries: ["learning", "quiet"], markets: ["lively"],
+      rinks: ["sporty", "active"], libraries: ["quiet", "learning"], streetart: ["creative", "active"]
     };
     function autoTags(item, types, cat) {
       const tags = new Set(CATEGORY_TAGS[cat] || []);
@@ -3834,10 +4043,12 @@
              <span class="${item.open === true ? "open-yes" : "open-no"}">${esc(openText(item))}</span>
              ${item.km != null ? `<span class="dist">${esc(distanceText(item))}</span>` : ""}
            </div>
+           ${usuallyFree(item) ? `<div class="free-hint">${icon("tag")}${USUALLY_FREE}</div>` : ""}
            ${metroChipHTML(item)}`
         : `<div class="result-desc">${esc(item.desc)}</div>
            <div class="mini-chips">
              <span class="mini-chip">${costText(item)}</span>
+             ${item.time ? `<span class="mini-chip">${icon("clock")}${esc(item.time)}</span>` : ""}
              ${item.tags.map(t => `<span class="mini-chip">${esc(TAG_LABELS[t])}</span>`).join("")}
            </div>`;
       card.innerHTML = `
@@ -3960,7 +4171,7 @@
     // Everything that changes the results. Same as last time = already loaded = no loading screen.
     let lastSearch = "";
     const searchSignature = () => JSON.stringify([resultsMode, useSamples, people,
-      resultsMode === "in" ? [plan.budgetMode, plan.budget, plan.whose] : plan]);
+      resultsMode === "in" ? [plan.budgetMode, plan.budget, plan.whose, stayInPicks(), STAY_IN.length] : plan]);
 
     function openResults(mode) {
       resultsMode = mode;
@@ -3974,7 +4185,7 @@
       const ticket = ++resultsTicket;
       const signature = searchSignature();
       if (resultsMode === "in") {
-        currentMatches = stayInMatches();
+        currentMatches = stayInMatches(stayInPicks());
         resultsState = "ready";
         lastSearch = signature;
         return;
@@ -4033,6 +4244,9 @@
         ...(out ? ["within " + metresText(plan.radius)] : []),
         ...(out && plan.metroOn ? ["max " + plan.metroMins + " min from a metro"] : []),
         ...(out && plan.onlyNew ? ["only new places"] : []),
+        ...(!out && stayInPicks().cats.length ? [stayInPicks().cats.map(c => (STAY_IN_CATS.find(([id]) => id === c) || [, c])[1]).join(", ")] : []),
+        ...(!out && plan.inTime !== "any" ? [timeText().toLowerCase()] : []),
+        ...(!out && plan.inNew ? ["only new ideas"] : []),
         ...(out && plan.openNow ? ["open now"] : []),
         "sorted for " + whoseText()
       ];
@@ -4119,6 +4333,7 @@
     function headsUpChips(item) {
       // "Price unknown" is already shown in the price box (older favourites may still have it)
       const chips = (item.headsUp || []).filter(t => t !== "Price unknown").map(text => chip("warn", "warn", text));
+      if (usuallyFree(item)) chips.unshift(chip("warn", "dollar", USUALLY_FREE));
       whoIds().forEach(id => {
         const p = people[id];
         item.tags.forEach(t => {
@@ -4130,7 +4345,8 @@
         if (isFood && p.notes.trim()) chips.push(chip("warn", "warn", `Check ${p.name}'s allergies & never-evers`));
       });
       const cost = costOf(item), limit = budgetLimit();
-      if (cost != null && cost > limit) chips.push(chip("warn", "dollar", "Over your budget"));
+      const cheapEat = item.cat === "cheapeats" && item.price != null && item.price <= 1;   // "$" places are allowed there
+      if (cost != null && cost > limit && !cheapEat) chips.push(chip("warn", "dollar", "Over your budget"));
       if (item.kind === "out" && item.open === false) chips.push(chip("warn", "clock", "Closed right now"));
       return chips;
     }
@@ -4251,6 +4467,8 @@
       }
       const m = artMatch(item);
       if (!m) return [1, 2, 3].map(() => ({ kind: "icon", icon: ic }));
+      // A Stay in idea shows just its own drawing
+      if (item.kind === "in" && item.drawing) return [{ kind: "drawing", name: firstDrawing || artFor(item), icon: ic }];
       // Test filler: the place's own drawing, then its other options, then a few others
       let names = [firstDrawing || artFor(item), ...m.options];
       const others = ART.drawings.filter(n => !names.includes(n));
@@ -4472,11 +4690,14 @@
           stats.push(["★ " + item.rating, item.reviews != null ? item.reviews.toLocaleString("en-CA") + " ratings" : "rating"]);
         }
         stats.push(item.price == null
-          ? ["?", "price unknown"]
+          ? (usuallyFree(item) ? ["Free?", "usually"] : ["?", "price unknown"])
           : [costText(item), item.price === 0 ? "for two" : "~$" + costOf(item) + " for two"]);
         if (item.km != null) stats.push([kmText(item.km), "from " + (item.from || fromLabel())]);
       } else {
-        stats.push([costText(item), "for two"], [TAG_LABELS[item.tags[0]], "vibe"], ["0 km", "you're home!"]);
+        stats.push([costText(item), "for two"]);
+        if (item.time) stats.push([item.time, "how long"]);
+        else if (item.tags[0]) stats.push([TAG_LABELS[item.tags[0]], "vibe"]);
+        stats.push(["0 km", "you're home!"]);
       }
       const statBox = document.getElementById("d-stats");
       statBox.style.gridTemplateColumns = `repeat(${stats.length}, 1fr)`;
@@ -4500,10 +4721,11 @@
         if (item.website) rows.push(infoRow("globe", "Website", item.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
         info.replaceChildren(...rows);
       } else {
-        info.replaceChildren(
-          infoRow("bag", "What you'll need", item.need),
-          infoRow("dollar", "Rough cost for two", costText(item)),
-          infoRow("tag", "Good for", item.tags.map(t => TAG_LABELS[t]).join(", ")));
+        const rows = [infoRow("bag", "What you'll need", item.need)];
+        if (item.time) rows.push(infoRow("clock", "How long", item.time));
+        rows.push(infoRow("dollar", "Rough cost for two", costText(item)));
+        if (item.tags.length) rows.push(infoRow("tag", "Good for", item.tags.map(t => TAG_LABELS[t]).join(", ")));
+        info.replaceChildren(...rows);
       }
 
       const hasWeb = out && !!item.website;
@@ -4542,7 +4764,7 @@
     // "Not feeling it": show the next idea from the same list
     document.getElementById("d-next").addEventListener("click", () => {
       let list = currentList.some(i => i.key === detailItem.key) ? currentList : null;
-      if (!list && detailItem.kind === "in") list = stayInMatches().sort(SORTS.match).map(m => m.item);
+      if (!list && detailItem.kind === "in") list = stayInMatches(stayInPicks()).sort(SORTS.match).map(m => m.item);
       if (!list) { toast("Open a list of ideas to flip through more"); return; }
       const others = list.filter(i => i.key !== detailItem.key);
       if (others.length === 0) { toast("That's the only idea that fits right now"); return; }
@@ -4613,9 +4835,10 @@
     }
     // Uses the current budget, tastes and Stay in / Go out choice
     function surpriseFromHome() {
-      if (plan.where === "in") startSurprise(stayInMatches());
+      if (plan.where === "in") startSurprise(loadStayIn().then(() => stayInMatches()));
       else if (plan.where === "out") startSurprise(goOutMatches());
-      else startSurprise(goOutMatches(ANY_CATS).catch(() => []).then(outside => [...stayInMatches(), ...outside]));
+      else startSurprise(Promise.all([loadStayIn(), goOutMatches(anyCats()).catch(() => [])])
+        .then(([, outside]) => [...stayInMatches(), ...outside]));
     }
     // Pick at random among the better half of the matches (never the same one twice in a row)
     function spin() {
@@ -4726,7 +4949,7 @@
       document.getElementById("s-kicker").textContent = item.kind === "in" ? "TONIGHT YOU'RE STAYING IN FOR…" : "TONIGHT YOU'RE GOING TO…";
       document.getElementById("s-name").textContent = item.name;
       document.getElementById("s-meta").textContent = item.kind === "in"
-        ? `Stay in · ${costText(item)}`
+        ? ["Stay in", costText(item), item.time].filter(Boolean).join(" · ")
         : [item.type, item.rating != null ? "★ " + item.rating : null, costText(item), item.km != null ? distanceText(item) : null]
             .filter(Boolean).join(" · ");
       sCard.classList.remove("pop", "flip");
@@ -5049,7 +5272,7 @@
       art.innerHTML = artHTML(look.name, iconFor(item));
       document.getElementById("tk-number").textContent = "NO. " + String(hashOf(p.id) % 1000).padStart(3, "0");
       document.getElementById("tk-name").textContent = item.name;
-      document.getElementById("tk-type").textContent = out ? [item.type, item.area].filter(Boolean).join(" · ") : "Stay in · at home";
+      document.getElementById("tk-type").textContent = out ? [item.type, item.area].filter(Boolean).join(" · ") : typeText(item);
       document.getElementById("tk-stats").innerHTML = [
         out && item.rating != null ? `<span class="stars">★ ${esc(item.rating)}</span>` : "",
         `<span>${esc(costText(item))}</span>`
@@ -5203,9 +5426,9 @@
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "favs", "results", "details", "surprise", "ticket", "plans", "share"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "plans", "share"];
     const RENDER = {
-      welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut,
+      welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut, stayin: renderStayIn,
       favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
       ticket: renderTicket, plans: renderPlans, share: renderShare
     };
@@ -5240,7 +5463,7 @@
       document.body.classList.toggle("on-welcome", name === "welcome");
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes"].includes(name)) lastTab = name;
-      if (["goout", "results", "surprise"].includes(name)) lastTab = "home";
+      if (["goout", "stayin", "results", "surprise"].includes(name)) lastTab = "home";
       if (name === "plans") lastTab = "favs";
       if (name === "share") lastTab = "tastes";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
@@ -5262,6 +5485,7 @@
     fillScotchies();
     loadScotchie();   // Scotchie's moods
     loadArt();   // the drawings appear as soon as they're ready
+    loadStayIn();   // the Stay in ideas
 
     // The service worker (sw.js) is what makes the app installable on a phone.
     // updateViaCache "none" = always check for a newer sw.js, so new publishes arrive right away.

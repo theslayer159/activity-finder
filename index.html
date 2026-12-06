@@ -1,0 +1,3717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the page fit phone screens properly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF6EE" />
+  <title>Activity Finder</title>
+
+  <!-- Fonts from Google Fonts: Fredoka (headings) and Nunito (body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       STYLING (colours, fonts, sizes, layout) — from DESIGN.md
+       ============================================================ */
+    :root {
+      --cream: #FFF6EE;
+      --card: #FFFFFF;
+      --coral: #D63A57;
+      --coral-shadow: #A82A44;
+      --coral-soft: #FFE3E8;
+      --yellow: #FFD66B;
+      --yellow-shadow: #E3B84A;
+      --yellow-soft: #FFF1C7;
+      --text: #2B2233;
+      --muted: #7A5E68;
+      --border: #F3DCCB;
+      --lift: 0 4px 0 var(--border);   /* the soft "lifted" card shadow */
+      --tabbar-height: 68px;
+      --heading: "Fredoka", system-ui, sans-serif;
+      --body: "Nunito", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      font-family: var(--body);
+      font-weight: 600;
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, h3 { font-family: var(--heading); margin: 0; }
+
+    /* Line icons */
+    .ic { width: 22px; height: 22px; flex: none; }
+
+    /* ---------- Top brand bar ---------- */
+    .brand {
+      text-align: center;
+      padding: 12px 16px 4px;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      font-family: var(--heading);
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--coral);
+      letter-spacing: 0.3px;
+    }
+
+    /* ---------- Main area ---------- */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      padding-bottom: calc(var(--tabbar-height) + 28px + env(safe-area-inset-bottom));
+    }
+    body.no-tabs main { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .title { font-size: 1.7rem; font-weight: 700; line-height: 1.15; }
+    .sub { color: var(--muted); margin: 6px 0 16px; }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 22px 2px 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .section-title small {
+      font-family: var(--body);
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--lift);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* ---------- Big buttons ---------- */
+    .btn {
+      --sh: var(--border);
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-family: var(--heading);
+      font-weight: 600;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 var(--sh);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sh); }
+    .btn.coral  { background: var(--coral);  color: #fff;        --sh: var(--coral-shadow); }
+    .btn.yellow { background: var(--yellow); color: var(--text); --sh: var(--yellow-shadow); }
+    .btn-stack { display: grid; gap: 14px; margin-top: 8px; }
+
+    .link-btn {
+      display: block;
+      margin: 16px auto 0;
+      background: none;
+      border: none;
+      color: var(--coral);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+    .link-btn.quiet { color: var(--muted); font-size: 0.85rem; }
+
+    /* ---------- Pills (option buttons) ---------- */
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      flex: 1 1 auto;
+      min-height: 46px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 800;
+      box-shadow: 0 3px 0 var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s;
+    }
+    .pill:active { transform: translateY(2px); }
+    .pill.on {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--coral-shadow);
+    }
+
+    /* ---------- Text inputs ---------- */
+    .field-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin: 4px 2px 6px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      font: inherit;
+      font-weight: 700;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: var(--cream);
+      color: var(--text);
+    }
+    input[type="text"]::placeholder, textarea::placeholder { color: #B79FA8; }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--coral); background: #fff; }
+    textarea { resize: vertical; min-height: 84px; }
+    .field + .field { margin-top: 14px; }
+
+    /* ---------- Cat photo placeholder ---------- */
+    .cat-photo {
+      border: 3px dashed var(--coral);
+      border-radius: 50%;
+      background: var(--coral-soft);
+      color: var(--coral);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      aspect-ratio: 1;
+      flex: none;
+    }
+    .cat-photo.big   { width: 150px; margin: 8px auto 16px; font-size: 1rem; }
+    .cat-photo.small { width: 72px; }
+
+    /* ============================================================
+       A. WELCOME
+       ============================================================ */
+    .welcome { max-width: 480px; margin: 0 auto; text-align: center; }
+    .welcome .title { font-size: 2rem; }
+    .welcome .card { text-align: left; margin-top: 8px; }
+
+    /* ============================================================
+       B. OUR TASTES
+       ============================================================ */
+    .step-label {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .person-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: var(--lift);
+      margin-bottom: 18px;
+    }
+    .person-toggle button {
+      min-height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      font-family: var(--heading);
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 10px;
+    }
+    .person-toggle button.on { background: var(--coral); color: #fff; }
+
+    .tag-groups { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+    .group-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--coral);
+    }
+    .group-title span { color: var(--text); }
+    .tag-row { padding: 12px 0; border-top: 2px dashed var(--border); }
+    .group-title + .tag-row { border-top: none; }
+    .tag-name { font-weight: 800; margin-bottom: 8px; }
+    .rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .rate button {
+      min-height: 44px;
+      padding: 0 4px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .rate button .ic { width: 14px; height: 14px; }
+    .rate button.on[data-v="love"]  { background: var(--coral);  border-color: var(--coral);  color: #fff; }
+    .rate button.on[data-v="ok"]    { background: var(--border); border-color: #E6C6B0;       color: var(--text); }
+    .rate button.on[data-v="avoid"] { background: var(--yellow); border-color: var(--yellow); color: var(--text); }
+    .rate button.on[data-v="never"] { background: var(--text);   border-color: var(--text);   color: #fff; }
+    .rate-key { color: var(--muted); font-size: 0.8rem; margin: -8px 2px 16px; }
+
+    /* ============================================================
+       1. HOME
+       ============================================================ */
+    .home-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .greet { color: var(--muted); font-weight: 800; margin: 0 0 2px; }
+    .dice-btn {
+      width: 52px;
+      height: 52px;
+      flex: none;
+      border: none;
+      border-radius: 16px;
+      background: var(--yellow);
+      color: var(--text);
+      box-shadow: 0 4px 0 var(--yellow-shadow);
+      display: grid;
+      place-items: center;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .dice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--yellow-shadow); }
+    .dice-btn .ic { width: 26px; height: 26px; }
+
+    .cat-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--yellow-soft);
+      border-color: #F6E2A6;
+      box-shadow: 0 4px 0 #F6E2A6;
+      margin-top: 16px;
+    }
+    .bubble {
+      position: relative;
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .bubble::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 8px solid transparent;
+      border-left: none;
+      border-right-color: #fff;
+    }
+
+    .where-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tile {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--lift);
+      padding: 14px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-height: 44px;
+      transition: transform 0.08s;
+      color: var(--text);
+    }
+    .tile:active { transform: translateY(2px); }
+    .tile .tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      display: grid;
+      place-items: center;
+    }
+    .tile b { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; }
+    .tile small { color: var(--muted); font-weight: 700; font-size: 0.82rem; line-height: 1.3; }
+    .tile.on { background: var(--coral); border-color: var(--coral); color: #fff; box-shadow: 0 4px 0 var(--coral-shadow); }
+    .tile.on small { color: rgba(255,255,255,0.88); }
+    .tile.on .tile-icon { background: rgba(255,255,255,0.22); color: #fff; }
+
+    .budget-amount {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 18px 2px 4px;
+    }
+    .budget-amount b { font-family: var(--heading); font-size: 1.4rem; color: var(--coral); }
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--coral);
+      margin: 0;
+    }
+    .range-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+    .free-note { color: var(--muted); margin: 14px 2px 0; font-weight: 700; }
+
+    /* ============================================================
+       2. GOING OUT
+       ============================================================ */
+    .topbar { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: 0 3px 0 var(--border);
+      display: grid;
+      place-items: center;
+    }
+    .summary-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+    .chip {
+      min-height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--text);
+      box-shadow: 0 3px 0 var(--yellow-shadow);
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip .ic { width: 18px; height: 18px; }
+    .adjust { margin-top: 14px; }
+
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .switch { position: relative; width: 56px; height: 32px; flex: none; }
+    .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+    .switch .track { position: absolute; inset: 0; background: var(--border); border-radius: 999px; transition: background 0.2s; }
+    .switch .track::before {
+      content: ""; position: absolute; width: 26px; height: 26px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; box-shadow: 0 2px 0 rgba(0,0,0,0.12); transition: transform 0.2s;
+    }
+    .switch input:checked + .track { background: var(--coral); }
+    .switch input:checked + .track::before { transform: translateX(24px); }
+    .switch input:focus-visible + .track { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+    .switch-row > span { font-weight: 800; }
+    .switch-hint { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+    .walk-box { margin-top: 12px; }
+    .walk-label { color: var(--muted); font-weight: 800; font-size: 0.82rem; margin: 0 2px 8px; }
+    .walk-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .walk-pills .pill { min-height: 44px; font-size: 0.9rem; padding: 6px 4px; }
+
+    /* "Where?" picker */
+    #from-pills { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    #from-pills .pill { justify-content: flex-start; padding-left: 14px; }
+    #from-pills .pill .ic { width: 20px; height: 20px; }
+    .hood-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .hood-list .pill { flex: 0 1 auto; min-height: 44px; padding: 6px 14px; font-size: 0.9rem; box-shadow: 0 2px 0 var(--border); }
+    #station-box { margin-top: 14px; }
+    .station-list {
+      max-height: 320px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: var(--cream);
+      padding: 4px 8px 8px;
+      overscroll-behavior: contain;
+    }
+    .line-head {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--heading); font-weight: 600; font-size: 1rem;
+      padding: 10px 4px 6px;
+      position: sticky; top: -4px; background: var(--cream); z-index: 1;
+    }
+    .station-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; min-height: 44px; margin-top: 6px;
+      padding: 6px 12px;
+      border: 2px solid var(--border); border-radius: 999px;
+      background: #fff; color: var(--text);
+      font-weight: 800; font-size: 0.92rem; text-align: left;
+    }
+    .station-btn.on { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .station-empty { color: var(--muted); font-weight: 700; padding: 12px 4px; margin: 0; }
+    .from-note { color: var(--muted); font-weight: 700; font-size: 0.88rem; margin: 14px 2px 0; }
+    .from-note:empty { display: none; }
+
+    /* Metro line colour dots (several for transfer stations) */
+    .line-dots { display: inline-flex; gap: 3px; flex: none; }
+    .line-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(43, 34, 51, 0.15); }
+    .station-btn.on .line-dot { box-shadow: 0 0 0 2px #fff; }
+    /* "4 min walk from Mont-Royal" chip */
+    .metro-chip {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      background: var(--cream); border: 1.5px solid var(--border); border-radius: 999px;
+      padding: 2px 10px 2px 6px; margin-top: 3px;
+      font-size: 0.78rem; font-weight: 800; color: var(--muted); max-width: 100%;
+    }
+    .metro-chip .line-dot { width: 10px; height: 10px; }
+    .metro-chip span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .d-metro { margin: -8px 0 16px; }
+    .d-metro .metro-chip { font-size: 0.88rem; padding: 4px 12px 4px 8px; }
+    .d-metro .line-dot { width: 12px; height: 12px; }
+
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cat-grid .tile { padding: 12px; }
+    .cat-grid .tile b { font-size: 1rem; }
+
+    /* ============================================================
+       FAVOURITES
+       ============================================================ */
+    .empty { text-align: center; padding: 28px 18px; margin-top: 16px; }
+    .empty .cat-photo { width: 120px; margin: 0 auto 14px; }
+    .empty h2 { font-size: 1.4rem; margin-bottom: 6px; }
+    .empty p { color: var(--muted); margin: 0 auto 18px; max-width: 320px; line-height: 1.4; }
+    .empty .btn { max-width: 360px; margin: 0 auto; }
+
+    /* Food style: neat 2×2 grid on phones, one row of 4 when wide */
+    #food-pills { display: grid; grid-template-columns: 1fr 1fr; }
+    #food-pills .pill { padding: 8px 6px; }
+
+    /* ============================================================
+       3. RESULTS (also used by Favourites)
+       ============================================================ */
+    .results-head { align-items: center; }
+    .results-head .greet { margin: 0; }
+    .results-meta { color: var(--muted); font-weight: 700; font-size: 0.88rem; margin: 10px 2px 12px; line-height: 1.4; }
+    .sort-pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .sort-pills::-webkit-scrollbar { display: none; }
+    .sort-pills .pill { flex: none; min-height: 44px; padding: 6px 14px; font-size: 0.9rem; }
+    /* grid-auto-rows: 1fr = every card is as tall as the tallest one, so the grid stays even */
+    .results-list { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 14px; }
+
+    .result {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--lift);
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .result:active { transform: translateY(2px); }
+    .result:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+    .photo { background: var(--coral-soft); color: var(--coral); }
+    .result .photo { width: 84px; min-height: 84px; flex: none; border-radius: 16px; display: grid; place-items: center; overflow: hidden; }
+    .result .photo .ic { width: 34px; height: 34px; }
+    /* Drawings (illustrations) sit on a soft tinted square */
+    .art { color: var(--muted); }
+    .art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .result .photo img { width: 78px; height: 78px; }
+    .result-body { flex: 1; min-width: 0; padding: 2px 42px 2px 0; display: flex; flex-direction: column; gap: 3px; }
+    /* Long names stop after 2 lines with "…" */
+    .result-name {
+      font-family: var(--heading); font-weight: 600; font-size: 1.05rem; line-height: 1.2;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+      overflow: hidden; overflow-wrap: anywhere;
+    }
+    .result-type { color: var(--muted); font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .result-type .ic { width: 16px; height: 16px; color: var(--coral); }
+    .result-desc { font-size: 0.88rem; line-height: 1.35; font-weight: 600; }
+    .result-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.85rem; font-weight: 800; margin-top: 2px; }
+    .stars { color: #B07F12; }
+    .open-yes { color: #23704A; }
+    .open-no { color: var(--muted); }
+    .mini-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .mini-chip {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .heart-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cream);
+      color: var(--coral);
+      display: grid;
+      place-items: center;
+    }
+    .heart-btn.on svg path { fill: currentColor; }
+
+    .cat-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--yellow-soft);
+      border: 2px solid #F6E2A6;
+      border-radius: 22px;
+      box-shadow: 0 4px 0 #F6E2A6;
+      padding: 12px;
+      margin-top: 22px;
+    }
+    .cat-strip p { flex: 1; margin: 0; font-weight: 800; line-height: 1.3; }
+    .cat-strip .btn { width: auto; min-height: 46px; font-size: 1rem; padding: 8px 16px; flex: none; }
+
+    .attrib { text-align: center; color: var(--muted); font-size: 0.75rem; font-weight: 700; margin: 14px 0 0; }
+    .sniff { animation: sniff 1.2s ease-in-out infinite; }
+    @keyframes sniff {
+      0%, 100% { transform: rotate(-6deg); }
+      50%      { transform: rotate(6deg) translateY(-4px); }
+    }
+    .mode-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 0.7rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .gc-text { white-space: pre-line; line-height: 1.5; margin: 0 0 14px; }
+    .info-list span { white-space: pre-line; }
+
+    /* ============================================================
+       4. DETAILS
+       ============================================================ */
+    .details-wrap { max-width: 640px; margin: 0 auto; }
+    /* Swipeable photo gallery */
+    .gallery { position: relative; }
+    .gallery-track, .viewer-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .gallery-track::-webkit-scrollbar, .viewer-track::-webkit-scrollbar { display: none; }
+    .gallery-track { height: 220px; border-radius: 24px; }
+    .slide {
+      flex: 0 0 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      border: none;
+      padding: 0;
+      margin: 0;
+      background: none;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .slide .frame { position: absolute; inset: 0; }
+    .frame { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; color: var(--muted); }
+    .frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; padding: 16px; }
+    /* Real photos always fill the whole frame (cropped to fit), no coloured gaps */
+    .frame img.real-photo { object-fit: cover; object-position: center; padding: 0; min-width: 100%; min-height: 100%; }
+    /* Photos fade in gently once they have loaded */
+    img.real-photo.fade { opacity: 0; transition: opacity 0.3s ease; }
+    img.real-photo.fade.in { opacity: 1; }
+    /* While a photo (slides 2-6) loads: a soft shimmer over the slide's own colour */
+    .shimmer {
+      position: absolute; inset: 0;
+      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+      background-size: 250% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .shimmer { animation: none; }
+      img.real-photo.fade { transition: none; }
+    }
+    /* Google requires showing who took each photo */
+    .credit {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+      padding: 5px 12px;
+      background: rgba(43, 34, 51, 0.55);
+      color: #fff; font-size: 0.7rem; font-weight: 700; text-align: left;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .credit a { color: #fff; text-decoration: underline; text-underline-offset: 2px; padding: 4px 0; }
+    .slide:focus-visible { outline: 3px solid var(--coral); outline-offset: -3px; }
+    .frame .ic { width: 64px; height: 64px; opacity: 0.6; }
+    .gallery .back-btn { position: absolute; top: 12px; left: 12px; z-index: 2; }
+    .gallery .heart-btn { top: 12px; right: 12px; z-index: 2; width: 46px; height: 46px; background: #fff; box-shadow: 0 3px 0 var(--border); }
+    .dots { display: flex; justify-content: center; min-height: 16px; margin: 4px 0 8px; }
+    .dot { width: 24px; height: 28px; border: none; background: none; padding: 0; display: grid; place-items: center; }
+    .dot::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #E9C9B6; transition: width 0.2s; }
+    .dot.on::before { width: 20px; background: var(--coral); }
+    .photo-nap { text-align: center; color: var(--muted); font-weight: 800; font-size: 0.88rem; margin: 0 0 12px; }
+
+    /* Full-screen photo view */
+    .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(43, 34, 51, 0.94); display: flex; flex-direction: column; }
+    .viewer-track { flex: 1; }
+    .vslide { flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: center; padding: 72px 16px; }
+    .vslide .frame { width: min(100%, 600px); height: auto; aspect-ratio: 1; max-height: 100%; border-radius: 28px; }
+    /* Full screen: show the whole photo, uncropped, on the dark background */
+    .vslide .frame.has-photo { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background: none !important; }
+    .vslide .frame img.real-photo { object-fit: contain; min-width: 0; min-height: 0; }
+    .viewer-close {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 12px;
+      z-index: 1;
+      width: 46px;
+      height: 46px;
+      border: none;
+      border-radius: 14px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .viewer .dots { position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); }
+    .viewer .dot::before { background: rgba(255, 255, 255, 0.35); }
+    .viewer .dot.on::before { background: #fff; }
+
+    /* Hours: today only, tap to see the whole week */
+    .hours-toggle {
+      display: block;
+      background: none;
+      border: none;
+      padding: 0;
+      min-height: 40px;
+      color: var(--coral);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .hours-all { display: grid; gap: 3px; padding-bottom: 4px; }
+    .hours-all .today { color: var(--coral); font-weight: 800; }
+    .stat-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 18px; }
+    .stat {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--lift);
+      padding: 10px 4px;
+      text-align: center;
+      min-width: 0;
+    }
+    .stat b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1.2rem; overflow-wrap: anywhere; }
+    .stat small { color: var(--muted); font-weight: 700; font-size: 0.75rem; }
+    .fit-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fit {
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .fit .ic { width: 16px; height: 16px; }
+    .fit.good { background: #E2F5E9; color: #23704A; }
+    .fit.warn { background: var(--yellow-soft); color: #6B4E00; }
+    .mini-title { font-family: var(--body); font-weight: 800; font-size: 0.9rem; margin: 16px 0 8px; }
+    .info-list { list-style: none; margin: 0; padding: 0; }
+    .info-list li { display: flex; gap: 12px; padding: 12px 0; border-top: 2px dashed var(--border); line-height: 1.35; }
+    .info-list li:first-child { border-top: none; padding-top: 0; }
+    .info-list li:last-child { padding-bottom: 0; }
+    .info-list .ic { color: var(--coral); margin-top: 2px; }
+    .info-list small { display: block; color: var(--muted); font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn.white { background: #fff; color: var(--text); border: 2px solid var(--border); --sh: var(--border); }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ============================================================
+       5. SURPRISE US
+       ============================================================ */
+    html.yellow-bg, html.yellow-bg body { background: var(--yellow); }
+    html.yellow-bg .brand { color: var(--text); }
+    .surprise { max-width: 480px; margin: 0 auto; text-align: center; }
+    .surprise .cat-photo.big { background: #fff; }
+    .cat-line { font-family: var(--heading); font-weight: 700; font-size: 1.5rem; margin: 0 0 18px; line-height: 1.2; }
+    .pick-card {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 5px 0 var(--yellow-shadow);
+      padding: 20px 16px;
+      margin-bottom: 22px;
+    }
+    .pick-card.pop { animation: pop 0.45s ease-out; }
+    @keyframes pop {
+      0%   { transform: scale(0.85) rotate(-4deg); opacity: 0; }
+      60%  { transform: scale(1.04) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .pick-art { position: relative; width: 130px; height: 130px; margin: 0 auto 12px; border-radius: 22px; display: grid; place-items: center; overflow: hidden; }
+    .pick-art img { width: 130px; height: 130px; padding: 10px; }
+    .pick-art .ic { width: 52px; height: 52px; opacity: 0.6; }
+    .pick-art img.real-photo { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; object-fit: cover; }
+    .pick-credit { color: var(--muted); font-size: 0.72rem; font-weight: 700; margin: -6px 0 10px; }
+    .pick-credit a { color: inherit; }
+    .pick-kicker { font-weight: 800; letter-spacing: 1px; font-size: 0.78rem; color: var(--coral); }
+    .pick-name { font-family: var(--heading); font-weight: 700; font-size: 1.5rem; margin: 6px 0; }
+    .pick-meta { color: var(--muted); font-weight: 700; }
+    .surprise .btn.white { --sh: var(--yellow-shadow); border-color: #fff; }
+
+    /* ============================================================
+       BOTTOM TABS
+       ============================================================ */
+    nav.tabbar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      background: #fff;
+      border-top: 2px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    body.no-tabs nav.tabbar { display: none; }
+    nav.tabbar button {
+      flex: 1 1 0;
+      max-width: 220px;
+      height: var(--tabbar-height);
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    nav.tabbar .tab-icon { padding: 3px 16px; border-radius: 999px; display: grid; place-items: center; }
+    nav.tabbar button.on { color: var(--coral); }
+    nav.tabbar button.on .tab-icon { background: var(--coral-soft); }
+
+    /* Small pop-up message */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tabbar-height) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 30;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+    body.no-tabs .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ============================================================
+       SCREEN-SIZE ADJUSTMENTS
+       ============================================================ */
+
+    /* Galaxy Fold folded / very narrow phones */
+    @media (max-width: 360px) {
+      main { padding-left: 10px; padding-right: 10px; }
+      .card { padding: 12px; }
+      .title { font-size: 1.45rem; }
+      .rate { gap: 4px; }
+      .rate button { font-size: 0.78rem; }
+      .rate button .ic { display: none; }
+      .tile b { font-size: 1.02rem; }
+      .cat-photo.small { width: 60px; }
+    }
+
+    /* Medium widths: 3 category tiles per row */
+    @media (min-width: 520px) {
+      .cat-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Galaxy Fold unfolded, tablets, computers: two columns */
+    @media (min-width: 600px) {
+      main { padding: 16px 24px; padding-bottom: calc(var(--tabbar-height) + 32px); }
+      .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
+      .tag-groups { grid-template-columns: 1fr 1fr; align-items: start; }
+      .tastes-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .person-toggle { max-width: 420px; }
+      #food-pills { grid-template-columns: repeat(4, 1fr); }
+      .goout-top { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
+      .results-list { grid-template-columns: 1fr 1fr; }
+      .goout-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
+    }
+
+    @media (min-width: 820px) {
+      .cat-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+
+<body class="no-tabs">
+  <div class="brand">Activity Finder <span class="mode-badge" id="mode-badge" hidden>Sample mode</span></div>
+
+  <main>
+    <!-- ======================= A. WELCOME ======================= -->
+    <section id="screen-welcome" class="screen welcome">
+      <div class="cat-photo big">Cat photo</div>
+      <h1 class="title">Hi! I'm <span class="cat-name"></span>.</h1>
+      <p class="sub">I'll help you two find fun things to do in Montreal. First, who's who?</p>
+
+      <div class="card">
+        <div class="field">
+          <label class="field-label" for="w-me">Your name</label>
+          <input type="text" id="w-me" maxlength="30" placeholder="Your name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="w-her">Her name</label>
+          <input type="text" id="w-her" maxlength="30" placeholder="Her name" autocomplete="off" />
+        </div>
+      </div>
+
+      <button class="btn coral" id="w-next">Next: our tastes <span data-icon="arrow"></span></button>
+      <button class="link-btn" id="w-import">Got a taste code? Import it</button>
+    </section>
+
+    <!-- ======================= B. OUR TASTES ======================= -->
+    <section id="screen-tastes" class="screen">
+      <span class="step-label" id="t-step">Step 2 of 2</span>
+      <h1 class="title">Our tastes</h1>
+      <p class="sub">Tap how each of you feels about these. Anything you skip counts as OK.</p>
+
+      <div class="person-toggle" id="person-toggle">
+        <button data-person="me"></button>
+        <button data-person="her"></button>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="t-name">Name</label>
+        <input type="text" id="t-name" maxlength="30" autocomplete="off" />
+      </div>
+
+      <p class="rate-key">Love = yes please · OK = fine · Meh = rather avoid · No = never ever</p>
+
+      <div class="tag-groups" id="tag-groups">
+        <!-- Filled in by the code below -->
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="t-notes">Allergies &amp; never-evers</label>
+        <textarea id="t-notes" placeholder="e.g. Peanut allergy, no raw fish, vegetarian"></textarea>
+      </div>
+
+      <div class="tastes-actions btn-stack">
+        <button class="btn coral" id="t-save"><span data-icon="check"></span> Save &amp; let's go!</button>
+        <button class="btn yellow" id="t-share"><span data-icon="share"></span> Share my tastes</button>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <h2 class="group-title"><span data-icon="globe"></span><span>Google connection</span></h2>
+        <p class="gc-text" id="gc-text">Checks that your key works and which details Google sends back.</p>
+        <button class="btn white" id="gc-btn">Check Google connection</button>
+      </div>
+
+      <button class="link-btn quiet" id="t-reset">Start over (erase everything)</button>
+    </section>
+
+    <!-- ======================= 1. HOME ======================= -->
+    <section id="screen-home" class="screen">
+      <div class="home-top">
+        <div>
+          <p class="greet">Hi you two!</p>
+          <h1 class="title">What are we up to?</h1>
+        </div>
+        <button class="dice-btn" id="h-dice" aria-label="Surprise us"><span data-icon="dice"></span></button>
+      </div>
+
+      <div class="home-grid">
+        <div>
+          <div class="card cat-card">
+            <div class="cat-photo small">Cat photo</div>
+            <div class="bubble">Pick a vibe and a budget. I'll sniff out the rest!</div>
+          </div>
+
+          <h2 class="section-title">Where?</h2>
+          <div class="where-tiles">
+            <button class="tile" data-where="in">
+              <span class="tile-icon" data-icon="sofa"></span>
+              <b>Stay in</b>
+              <small>Movie night, cooking, games</small>
+            </button>
+            <button class="tile" data-where="out">
+              <span class="tile-icon" data-icon="pin"></span>
+              <b>Go out</b>
+              <small>Food, cinema, classes, shows</small>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-title">Budget for two</h2>
+          <div class="card">
+            <div class="pills" id="budget-mode">
+              <button class="pill" data-mode="free">Free only</button>
+              <button class="pill" data-mode="budget">Set a budget</button>
+            </div>
+            <div id="budget-slider-box">
+              <div class="budget-amount">
+                <span>Up to</span>
+                <b id="budget-value">$60</b>
+              </div>
+              <input type="range" id="budget" min="10" max="200" step="10" aria-label="Budget for two" />
+              <div class="range-ends"><span>$10</span><span>$200+</span></div>
+            </div>
+            <p class="free-note" id="free-note">Only free stuff. Love that!</p>
+          </div>
+
+          <div class="btn-stack">
+            <button class="btn coral" id="h-find"><span data-icon="search"></span> Find something</button>
+            <button class="btn yellow" id="h-surprise"><span data-icon="dice"></span> Surprise us!</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 2. GOING OUT ======================= -->
+    <section id="screen-goout" class="screen">
+      <div class="topbar">
+        <button class="back-btn" id="g-back" aria-label="Back"><span data-icon="back"></span></button>
+        <h1 class="title">Going out!</h1>
+      </div>
+
+      <div class="summary-chips">
+        <button class="chip" id="chip-budget"><span data-icon="dollar"></span><span class="chip-text"></span></button>
+        <button class="chip" id="chip-distance"><span data-icon="pin"></span><span class="chip-text"></span></button>
+        <button class="chip" id="chip-open"><span data-icon="clock"></span><span class="chip-text"></span></button>
+      </div>
+
+      <div class="goout-top">
+      <div>
+      <!-- Where do we search around? Near me / a neighbourhood / a metro station -->
+      <h2 class="section-title" id="where-title">Where?</h2>
+      <div class="card" id="where-card">
+        <div class="pills" id="from-pills">
+          <button class="pill" data-from="me"><span data-icon="pin"></span> Near me</button>
+          <button class="pill" data-from="hood"><span data-icon="home"></span> A neighbourhood</button>
+          <button class="pill" data-from="station"><span data-icon="metro"></span> A metro station</button>
+        </div>
+
+        <!-- Neighbourhoods: filled in by the code below -->
+        <div class="hood-list" id="hood-list" hidden></div>
+
+        <!-- Metro stations: search box + list grouped by line -->
+        <div id="station-box" hidden>
+          <input type="text" id="station-search" placeholder="Type a station name…" aria-label="Search metro stations" autocomplete="off" />
+          <div class="station-list" id="station-list"></div>
+        </div>
+
+        <p class="from-note" id="from-note"></p>
+
+        <div class="budget-amount">
+          <span>How far from there</span>
+          <b id="distance-value">2 km</b>
+        </div>
+        <input type="range" id="distance" min="0" max="8" step="1" aria-label="How far from there" />
+        <div class="range-ends"><span>300 m</span><span>5 km</span></div>
+      </div>
+
+      </div>
+      <div>
+      <!-- Extra filters -->
+      <h2 class="section-title" id="extras-title">Extras</h2>
+      <div class="card" id="extras-card">
+        <div class="switch-row" style="margin-top:0">
+          <span>Open now only</span>
+          <label class="switch">
+            <input type="checkbox" id="open-now" aria-label="Open now only" />
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <span>Close to a metro<small class="switch-hint">We don't have a car!</small></span>
+          <label class="switch">
+            <input type="checkbox" id="metro-on" aria-label="Close to a metro" />
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="walk-box" id="walk-box" hidden>
+          <p class="walk-label">Walk to the station: at most</p>
+          <div class="walk-pills" id="walk-pills">
+            <button class="pill" data-mins="5">5 min</button>
+            <button class="pill" data-mins="10">10 min</button>
+            <button class="pill" data-mins="15">15 min</button>
+          </div>
+        </div>
+        <div class="switch-row">
+          <span>Show us something new<small class="switch-hint">Hides places we hearted or opened before</small></span>
+          <label class="switch">
+            <input type="checkbox" id="only-new" aria-label="Show us something new" />
+            <span class="track"></span>
+          </label>
+        </div>
+      </div>
+      </div>
+      </div>
+
+      <h2 class="section-title">What kind of thing? <small>Pick one or more</small></h2>
+      <div class="cat-grid" id="cat-grid">
+        <!-- Filled in by the code below -->
+      </div>
+
+      <div class="goout-bottom">
+        <div id="food-style-box" hidden>
+          <h2 class="section-title">Food style</h2>
+          <div class="pills" id="food-pills"></div>
+        </div>
+        <div>
+          <h2 class="section-title">Whose tastes?</h2>
+          <div class="pills" id="whose-pills"></div>
+        </div>
+      </div>
+
+      <div class="btn-stack" style="margin-top:24px">
+        <button class="btn coral" id="g-show"><span data-icon="sparkle"></span> Show me ideas</button>
+      </div>
+    </section>
+
+    <!-- ======================= FAVOURITES ======================= -->
+    <section id="screen-favs" class="screen">
+      <h1 class="title">Favourites</h1>
+      <p class="results-meta" id="f-meta" hidden></p>
+      <div class="results-list" id="f-list"></div>
+      <div class="card empty" id="f-empty">
+        <div class="cat-photo">Cat photo</div>
+        <h2>No favourites yet</h2>
+        <p>When you find a place you love, tap the heart and I'll keep it safe right here. Purr-omise!</p>
+        <button class="btn coral" id="f-find"><span data-icon="search"></span> Let's find some</button>
+      </div>
+    </section>
+
+    <!-- ======================= 3. RESULTS ======================= -->
+    <section id="screen-results" class="screen">
+      <div class="topbar results-head">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <div>
+          <p class="greet" id="r-kicker">Going out</p>
+          <h1 class="title">Ideas for you two</h1>
+        </div>
+      </div>
+      <p class="results-meta" id="r-meta"></p>
+      <div class="sort-pills" id="r-sorts"></div>
+      <div class="results-list" id="r-list"></div>
+
+      <div class="card empty" id="r-loading" hidden>
+        <div class="cat-photo sniff">Cat photo</div>
+        <h2>Scotchie is sniffing around…</h2>
+        <p id="r-loading-text">Looking for good spots near you.</p>
+      </div>
+
+      <div class="card empty" id="r-error" hidden>
+        <div class="cat-photo">Cat photo</div>
+        <h2>Uh-oh!</h2>
+        <p id="r-error-text"></p>
+        <div class="btn-stack">
+          <button class="btn coral" id="r-retry">Try again</button>
+          <button class="btn white" id="r-samples">Use sample places for now</button>
+        </div>
+      </div>
+
+      <p class="attrib" id="r-attrib" hidden>Place info from Google Maps</p>
+
+      <div class="card empty" id="r-empty" hidden>
+        <div class="cat-photo">Cat photo</div>
+        <h2>Hmm, nothing fits</h2>
+        <p>Try a bigger budget, a longer distance, more types, fewer extras, or switch whose tastes we use.</p>
+        <button class="btn coral" data-back><span data-icon="back"></span> Change our picks</button>
+      </div>
+
+      <div class="cat-strip" id="r-strip">
+        <div class="cat-photo small">Cat photo</div>
+        <p>Can't decide? Let me pick for you.</p>
+        <button class="btn yellow" id="r-pick">Pick one</button>
+      </div>
+    </section>
+
+    <!-- ======================= 4. DETAILS ======================= -->
+    <section id="screen-details" class="screen">
+      <div class="details-wrap">
+        <div class="gallery">
+          <!-- Swipeable photos: filled in by the code below -->
+          <div class="gallery-track" id="d-track" aria-label="Photos"></div>
+          <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+          <button class="heart-btn" id="d-heart" aria-label="Save to favourites"><span data-icon="heart"></span></button>
+        </div>
+        <div class="dots" id="d-dots"></div>
+        <p class="photo-nap" id="d-nap" hidden></p>
+
+        <h1 class="title" id="d-name"></h1>
+        <p class="sub" id="d-sub"></p>
+        <div class="d-metro" id="d-metro" hidden></div>
+
+        <div class="stat-boxes" id="d-stats"></div>
+
+        <div class="card">
+          <h2 class="group-title"><span data-icon="heart"></span><span id="d-why-title">Why it fits you both</span></h2>
+          <div class="fit-chips" id="d-why"></div>
+          <div id="d-heads-box">
+            <h3 class="mini-title">Heads-up</h3>
+            <div class="fit-chips" id="d-heads"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <ul class="info-list" id="d-info"></ul>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn coral" id="d-go"><span data-icon="pin"></span> Take us there</button>
+          <div class="btn-row-2" id="d-contact">
+            <button class="btn white" id="d-web"><span data-icon="globe"></span> Website</button>
+            <button class="btn white" id="d-call"><span data-icon="phone"></span> Call</button>
+          </div>
+          <button class="btn coral" id="d-ideas"><span data-icon="search"></span> Get ideas online</button>
+          <button class="btn white" id="d-next">Not feeling it — next idea <span data-icon="arrow"></span></button>
+        </div>
+        <p class="attrib" id="d-attrib" hidden>Place info from Google Maps</p>
+      </div>
+    </section>
+
+    <!-- ======================= 5. SURPRISE US ======================= -->
+    <section id="screen-surprise" class="screen surprise">
+      <div class="cat-photo big">Cat photo</div>
+      <p class="cat-line" id="s-line"></p>
+      <div class="pick-card" id="s-card">
+        <div class="pick-art art" id="s-art"></div>
+        <div class="pick-credit" id="s-credit" hidden></div>
+        <div class="pick-kicker" id="s-kicker"></div>
+        <div class="pick-name" id="s-name"></div>
+        <div class="pick-meta" id="s-meta"></div>
+      </div>
+      <div class="btn-stack" id="s-buttons">
+        <button class="btn coral" id="s-yes"><span data-icon="check"></span> Let's do it!</button>
+        <button class="btn white" id="s-again"><span data-icon="dice"></span> Nah, spin again</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= BOTTOM TABS ======================= -->
+  <nav class="tabbar">
+    <button data-tab="home"><span class="tab-icon" data-icon="home"></span>Home</button>
+    <button data-tab="favs"><span class="tab-icon" data-icon="heart"></span>Favourites</button>
+    <button data-tab="tastes"><span class="tab-icon" data-icon="sliders"></span>Our tastes</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Full-screen photo view (opens when you tap a photo on Details) -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photos" hidden>
+    <button class="viewer-close" id="v-close" aria-label="Close"><span data-icon="close"></span></button>
+    <div class="viewer-track" id="v-track"></div>
+    <div class="dots" id="v-dots"></div>
+  </div>
+
+  <!-- Your Google key lives in config.js (if that file is missing, sample places are used) -->
+  <script src="config.js"></script>
+  <script>
+    /* ============================================================
+       BEHAVIOUR (the code that makes things work)
+       ============================================================ */
+
+    // The cat's name
+    const CAT_NAME = "Scotchie";
+
+    // Names of the storage "drawers" on the phone (localStorage).
+    const KEYS = {
+      people:      "activityFinder.people",     // both people's tastes
+      plan:        "activityFinder.plan",       // home + going-out choices
+      setupDone:   "activityFinder.setupDone",  // "yes" once welcome + tastes are done
+      favs:        "activityFinder.favourites", // hearted ideas and places
+      seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
+      oldProfiles: "activityFinder.profiles",   // from the first version (read only)
+      oldFilters:  "activityFinder.filters"     // from the first version (read only)
+    };
+
+    // ---------- Line icons (small drawings made of lines) ----------
+    const ICONS = {
+      home:    '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+      heart:   '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',
+      sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+      dice:    '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/>',
+      sofa:    '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 17v2M19 17v2"/>',
+      pin:     '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      back:    '<path d="M15 18l-6-6 6-6"/>',
+      arrow:   '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      search:  '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+      share:   '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+      check:   '<path d="M5 12.5l4.5 4.5L19 7"/>',
+      sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/>',
+      dollar:  '<path d="M12 3v18"/><path d="M16 7.5c0-1.7-1.8-3-4-3s-4 1.1-4 3 1.8 2.6 4 3 4 1.1 4 3-1.8 3-4 3-4-1.3-4-3"/>',
+      clock:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      utensils:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3"/><path d="M17 21V3c-2 1-3.5 4-3.5 8H17"/>',
+      coffee:  '<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1a2.5 2.5 0 0 1 0 5h-1.5"/><path d="M8 3v3M12 3v3"/>',
+      glass:   '<path d="M5 4h14l-7 8z"/><path d="M12 12v8M8 20h8"/>',
+      film:    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+      pencil:  '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+      music:   '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+      museum:  '<path d="M3 9l9-5 9 5"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+      gamepad: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/>',
+      tree:    '<path d="M12 3l6 8h-3.5l4.5 6H5l4.5-6H6z"/><path d="M12 17v4"/>',
+      leaf:    '<path d="M5 20c0-9 5-15 15-15 0 9-5 15-13 15z"/><path d="M5 20l8-8"/>',
+      bolt:    '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+      smile:   '<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+      globe:   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/>',
+      phone:   '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+      bag:     '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+      tag:     '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
+      warn:    '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+      close:   '<path d="M6 6l12 12M18 6L6 18"/>',
+      bowling: '<path d="M7 3C5.8 3 5 4 5 5.2c0 1 .7 1.6.7 2.6S4 10.6 4 13.6C4 17.2 5 21 7 21s3-3.8 3-7.4c0-3-1.7-4.8-1.7-5.8S9 6.2 9 5.2C9 4 8.2 3 7 3z"/><circle cx="16.5" cy="15.5" r="5"/><path d="M15.5 13.5h.01M18 14h.01M16.6 16h.01"/>',
+      golf:    '<path d="M10 18V3l8 4-8 4"/><ellipse cx="10" cy="19" rx="6" ry="2"/>',
+      key:     '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/>',
+      mic:     '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
+      icecream:'<path d="M8 11l4 10 4-10"/><path d="M7 11a5 5 0 0 1 10 0z"/>',
+      cake:    '<path d="M4 21h16v-8H4z"/><path d="M4 16.5c2.6 1.6 5.3 1.6 8 0 2.7 1.6 5.4 1.6 8 0"/><path d="M12 13V9"/><path d="M12 3.5c1 1 1 2.2 0 3-1-.8-1-2 0-3z"/>',
+      beer:    '<path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M6 8a2.5 2.5 0 0 1 3-3.5 3 3 0 0 1 5 0A2.5 2.5 0 0 1 16 8"/><path d="M9.5 12v5M12.5 12v5"/>',
+      mask:    '<path d="M4 4h16v7a8 8 0 0 1-16 0z"/><path d="M8.5 9h.01M15.5 9h.01"/><path d="M9 14a4 4 0 0 0 6 0"/>',
+      palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><path d="M7.5 11h.01M10 7h.01M15 7h.01"/>',
+      mountain:'<path d="M3 20l6.5-12 4 7 2-3 5.5 8z"/>',
+      metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>'
+    };
+    function icon(name) {
+      return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+    }
+    // Put icons into every element marked with data-icon="..."
+    function fillIcons(root) {
+      root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+    }
+
+    // ---------- The lists from DESIGN.md ----------
+    const TAG_GROUPS = [
+      { title: "Food", icon: "utensils", tags: [
+        ["spicy", "Spicy"], ["fastfood", "Fast food"], ["healthy", "Healthy"],
+        ["sushi", "Sushi"], ["seafood", "Seafood"], ["sweets", "Sweet treats"] ] },
+      { title: "Energy", icon: "bolt", tags: [
+        ["chill", "Chill & cozy"], ["active", "A bit active"], ["sporty", "Sporty"] ] },
+      { title: "Vibe", icon: "sparkle", tags: [
+        ["quiet", "Quiet"], ["lively", "Lively"], ["fancy", "Fancy"] ] },
+      { title: "Kind of fun", icon: "smile", tags: [
+        ["creative", "Creative"], ["games", "Games"], ["shows", "Music & shows"], ["learning", "Learning stuff"] ] }
+    ];
+    // value saved, button label
+    const RATINGS = [["love", "Love"], ["ok", "OK"], ["avoid", "Meh"], ["never", "No"]];
+
+    const CATEGORIES = [
+      ["restaurants", "Restaurants", "utensils"],
+      ["cafes", "Cafés & desserts", "coffee"],
+      ["drinks", "Drinks", "glass"],
+      ["cinema", "Cinema", "film"],
+      ["classes", "Classes", "pencil"],
+      ["shows", "Concerts & shows", "music"],
+      ["museums", "Museums", "museum"],
+      ["games", "Games", "gamepad", "Bowling, arcade, escape room"],
+      ["outdoors", "Outdoors", "tree"],
+      ["spa", "Chill & spa", "leaf"]
+    ];
+    const FOOD_STYLES = [["fastfood", "Fast food"], ["healthy", "Healthy"], ["sitdown", "Sit-down"], ["any", "Any"]];
+
+    // Tag id -> readable name, e.g. "chill" -> "Chill & cozy"
+    const TAG_LABELS = Object.fromEntries(TAG_GROUPS.flatMap(g => g.tags));
+    const CATEGORY_ICON = Object.fromEntries(CATEGORIES.map(([id, , ic]) => [id, ic]));
+
+    // ---------- Stay in: our own list of at-home ideas ----------
+    // cost = rough cost for two in dollars (0 = free). food = involves eating.
+    const STAY_IN = [
+      { id: "movie",   name: "Themed movie night",      cost: 0,  icon: "film",     tags: ["chill", "shows"],
+        desc: "Pick a theme (90s, horror, rom-com…), match the snacks, dim the lights.",
+        need: "A streaming account, snacks, blankets" },
+      { id: "fridge",  name: "Fridge-challenge cooking", cost: 0,  icon: "utensils", tags: ["creative", "games"], food: true,
+        desc: `Raid the fridge and invent a dish from whatever's in there. ${CAT_NAME} judges.`,
+        need: "Whatever's in the fridge and a brave spirit" },
+      { id: "games",   name: "Game night",              cost: 0,  icon: "gamepad",  tags: ["games", "lively"],
+        desc: "Board games, cards or a 2-player video game. Loser does the dishes!",
+        need: "A board game, a deck of cards or a console" },
+      { id: "fort",    name: "Blanket fort",            cost: 0,  icon: "sofa",     tags: ["chill", "creative"],
+        desc: "Build the coziest fort ever, then hide in it with snacks and a show.",
+        need: "Blankets, pillows, chairs, fairy lights if you have them" },
+      { id: "karaoke", name: "YouTube karaoke",         cost: 0,  icon: "mic",   tags: ["shows", "lively"],
+        desc: "Search “karaoke” + any song and sing your hearts out. Hairbrush mics allowed.",
+        need: "A TV or laptop and zero shame" },
+      { id: "draw",    name: "Draw-the-cat contest",    cost: 0,  icon: "pencil",   tags: ["creative", "games"],
+        desc: `5 minutes to draw each other (or ${CAT_NAME}!). Swap, judge, laugh.`,
+        need: "Paper and pens" },
+      { id: "spa",     name: "At-home spa night",       cost: 0,  icon: "leaf",     tags: ["chill", "quiet", "healthy"],
+        desc: "Face masks, warm towels, calm music and no phones allowed.",
+        need: "Face masks (or a homemade one), towels, candles" },
+      { id: "puzzle",  name: "Puzzle night",            cost: 0,  icon: "smile",    tags: ["games", "quiet", "chill"],
+        desc: "Make some tea and tackle a jigsaw together, one corner each.",
+        need: "A jigsaw puzzle and tea" },
+      { id: "takeout", name: "Takeout from a new cuisine", cost: 50, icon: "utensils", tags: ["chill", "learning"], food: true,
+        desc: "Order from a cuisine neither of you has ever tried. Rate every dish.",
+        need: "A delivery app and an open mind" },
+      { id: "recipe",  name: "Cook a new recipe",       cost: 20, icon: "utensils", tags: ["creative", "healthy", "learning"], food: true,
+        desc: "Pick a recipe you've never made, shop together, cook together.",
+        need: "A recipe, the ingredients, an apron" },
+      { id: "bake",    name: "Bake a dessert",          cost: 20, icon: "cake",     tags: ["sweets", "creative"], food: true,
+        desc: "Cookies, brownies or a wobbly cake. Taste-testing is mandatory.",
+        need: "Flour, sugar, butter, eggs… and patience" },
+      { id: "kit",     name: "Craft kit night",         cost: 50, icon: "pencil",   tags: ["creative", "chill", "quiet"],
+        desc: "Paint-by-numbers, candle-making or a LEGO kit. Music on, build away.",
+        need: "One craft kit from a craft or toy store" },
+      { id: "escape",  name: "Escape room in a box",    cost: 50, icon: "key",      tags: ["games", "learning"],
+        desc: "Solve clues and crack codes together on the coffee table.",
+        need: "An escape-room game box" },
+      { id: "tasting", name: "Tasting night",           cost: 50, icon: "glass",    tags: ["fancy", "sweets"], food: true,
+        desc: "Wine, cheese or chocolate: buy 3–4 kinds, taste them blind, rank them.",
+        need: "3–4 kinds of one treat, small plates, a notepad" },
+      { id: "rent",    name: "Rent a new movie",        cost: 20, icon: "film",     tags: ["chill", "shows"],
+        desc: "Rent something brand new, make popcorn, put the phones away.",
+        need: "A movie rental and popcorn" },
+      { id: "class",   name: "Online class together",   cost: 20, icon: "museum",   tags: ["learning", "creative"],
+        desc: "Dance, drawing, a new language… follow an online class side by side.",
+        need: "A laptop and a little courage" }
+    ].map(i => ({ ...i, kind: "in", key: "in:" + i.id }));
+
+    // ---------- Go out: SAMPLE places (fake!) until Google is connected ----------
+    // price: 0 = free, 1 = $, 2 = $$, 3 = $$$, 4 = $$$$
+    const SAMPLE_ADDRESS = "Fake address (sample place)";
+    // Made-up spots in each sample's neighbourhood (so metro walks can be tested without Google)
+    const SAMPLE_SPOTS = {
+      ramen: [45.5228, -73.5790], sichuan: [45.5075, -73.5605], burger: [45.5250, -73.5995],
+      sushi: [45.5070, -73.5560], poke: [45.5005, -73.5710], dessert: [45.5260, -73.5850],
+      cocktail: [45.4930, -73.5600], bowling: [45.5435, -73.5880], cinema: [45.5030, -73.5720],
+      pottery: [45.5450, -73.6250], lookout: [45.5040, -73.5875], museum: [45.5050, -73.5520],
+      jazz: [45.5085, -73.5660], spa: [45.4990, -73.5510]
+    };
+    const PLACES = [
+      { id: "ramen",   name: "[Sample] Ramen spot",       cat: "restaurants", food: "sitdown",  type: "Ramen",            area: "Plateau",
+        km: 1.2, rating: 4.6, reviews: 1240, price: 2, open: true,  closes: "10 pm",    hours: "Every day, 11:30 am – 10 pm",
+        tags: ["chill"], headsUp: ["Busy at dinner time"] },
+      { id: "sichuan", name: "[Sample] Sichuan kitchen",  cat: "restaurants", food: "sitdown",  type: "Sichuan",          area: "Chinatown",
+        km: 3.4, rating: 4.4, reviews: 860, price: 2, open: true,  closes: "11 pm",    hours: "Every day, noon – 11 pm",
+        tags: ["spicy", "lively"], headsUp: ["Spicy-heavy menu"] },
+      { id: "burger",  name: "[Sample] Burger joint",     cat: "restaurants", food: "fastfood", type: "Burgers",          area: "Mile End",
+        km: 0.8, rating: 4.2, reviews: 2100, price: 1, open: true,  closes: "midnight", hours: "Every day, 11 am – midnight",
+        tags: ["fastfood", "lively"], headsUp: [] },
+      { id: "sushi",   name: "[Sample] Sushi bar",        cat: "restaurants", food: "sitdown",  type: "Sushi",            area: "Old Montreal",
+        km: 2.5, rating: 4.7, reviews: 640, price: 3, open: false, opens: "5 pm",     hours: "Tue–Sun, 5 pm – 10:30 pm",
+        tags: ["sushi", "seafood", "fancy", "quiet"], headsUp: ["Book a table ahead"] },
+      { id: "poke",    name: "[Sample] Poke bowl bar",    cat: "restaurants", food: "healthy",  type: "Poke & salads",    area: "Downtown",
+        km: 1.9, rating: 4.3, reviews: 410, price: 1, open: true,  closes: "8 pm",     hours: "Mon–Sat, 11 am – 8 pm",
+        tags: ["healthy", "seafood"], headsUp: [] },
+      { id: "dessert", name: "[Sample] Dessert café",     cat: "cafes",       type: "Café & desserts",  area: "Plateau",
+        km: 0.6, rating: 4.8, reviews: 930, price: 1, open: true,  closes: "11 pm",    hours: "Every day, 9 am – 11 pm",
+        tags: ["sweets", "chill", "quiet"], headsUp: [] },
+      { id: "cocktail",name: "[Sample] Cocktail bar",     cat: "drinks",      type: "Cocktail bar",     area: "Griffintown",
+        km: 2.1, rating: 4.5, reviews: 520, price: 3, open: true,  closes: "2 am",     hours: "Every day, 5 pm – 2 am",
+        tags: ["lively", "fancy"], headsUp: ["Can get loud after 10 pm"] },
+      { id: "bowling", name: "[Sample] Bowling & arcade", cat: "games",       type: "Bowling & arcade", area: "Rosemont",
+        km: 4.8, rating: 4.1, reviews: 1500, price: 2, open: true,  closes: "midnight", hours: "Every day, 11 am – midnight",
+        tags: ["games", "active", "lively"], headsUp: [] },
+      { id: "cinema",  name: "[Sample] Indie cinema",     cat: "cinema",      type: "Cinema",           area: "Downtown",
+        km: 1.5, rating: 4.6, reviews: 780, price: 1, open: true,  closes: "11 pm",    hours: "Shows every day, 1 pm – 11 pm",
+        tags: ["shows", "chill", "quiet"], headsUp: [] },
+      { id: "pottery", name: "[Sample] Pottery class",    cat: "classes",     type: "Pottery class",    area: "Villeray",
+        km: 6.2, rating: 4.9, reviews: 210, price: 3, open: false, opens: "Sat 10 am", hours: "Classes Sat & Sun, 10 am – 4 pm",
+        tags: ["creative", "learning", "chill"], headsUp: ["Book a spot ahead", "Wear clothes that can get messy"] },
+      { id: "lookout", name: "[Sample] Mountain lookout walk", cat: "outdoors", type: "Walk & view",     area: "Mount Royal",
+        km: 2.8, rating: 4.8, reviews: 5400, price: 0, open: true,  closes: "midnight", hours: "Every day, 6 am – midnight",
+        tags: ["active", "quiet"], headsUp: ["Lots of stairs"] },
+      { id: "museum",  name: "[Sample] Science museum",   cat: "museums",     type: "Museum",           area: "Old Port",
+        km: 3.0, rating: 4.5, reviews: 3100, price: 2, open: false, opens: "10 am",    hours: "Every day, 10 am – 5 pm",
+        tags: ["learning", "quiet"], headsUp: [] },
+      { id: "jazz",    name: "[Sample] Jazz club",        cat: "shows",       type: "Live music",       area: "Downtown",
+        km: 1.7, rating: 4.4, reviews: 690, price: 2, open: true,  closes: "1 am",     hours: "Wed–Sun, 7 pm – 1 am",
+        tags: ["shows", "lively", "fancy"], headsUp: ["Cover charge at the door"] },
+      { id: "spa",     name: "[Sample] Nordic spa",       cat: "spa",         type: "Spa",              area: "Old Port",
+        km: 9.5, rating: 4.7, reviews: 2600, price: 4, open: true,  closes: "10 pm",    hours: "Every day, 9 am – 10 pm",
+        tags: ["chill", "quiet", "fancy"], headsUp: ["Bring a swimsuit", "Book ahead on weekends"] }
+    ].map(p => ({ ...p, kind: "out", key: "out:" + p.id, sample: true, address: SAMPLE_ADDRESS, phone: null, hours: [p.hours],
+                  lat: SAMPLE_SPOTS[p.id][0], lng: SAMPLE_SPOTS[p.id][1] }));
+
+    // Rough cost for two people, by price level
+    const PRICE_FOR_TWO = [0, 30, 60, 120, 200];
+
+    // ============================================================
+    // METRO STATIONS AND NEIGHBOURHOODS (built in: no Google calls)
+    // ============================================================
+    // Station coordinates and which line(s) stop there come from the STM's official
+    // open data (GTFS file gtfs_stm.zip from stm.info, version 20261029, valid
+    // 2026-08-24 to 2027-01-03): stops.txt for the coordinates, and
+    // routes.txt + trips.txt + stop_times.txt for the lines and their order.
+    // Line colours are the STM's own colours from routes.txt.
+    const METRO_LINES = {
+      green:  { name: "Green line",  colour: "#00B300" },
+      orange: { name: "Orange line", colour: "#D95700" },
+      yellow: { name: "Yellow line", colour: "#FFD900" },
+      blue:   { name: "Blue line",   colour: "#0095E6" }
+    };
+    const METRO_STATIONS = {
+      "Angrignon": [45.446397, -73.603293],
+      "Monk": [45.451166, -73.593265],
+      "Jolicoeur": [45.456783, -73.581991],
+      "Verdun": [45.459432, -73.571654],
+      "De l'Église": [45.461911, -73.567107],
+      "LaSalle": [45.470631, -73.566281],
+      "Charlevoix": [45.478467, -73.569366],
+      "Lionel-Groulx": [45.482818, -73.579721],
+      "Atwater": [45.490038, -73.585731],
+      "Guy-Concordia": [45.495692, -73.57925],
+      "Peel": [45.500895, -73.57471],
+      "McGill": [45.504137, -73.571793],
+      "Place-des-Arts": [45.508173, -73.568313],
+      "Saint-Laurent": [45.51059, -73.56534],
+      "Berri-UQAM": [45.514852, -73.560106],
+      "Beaudry": [45.518971, -73.55591],
+      "Papineau": [45.523717, -73.552073],
+      "Frontenac": [45.533133, -73.552158],
+      "Préfontaine": [45.54177, -73.554543],
+      "Joliette": [45.546819, -73.551427],
+      "Pie-IX": [45.553658, -73.551696],
+      "Viau": [45.560976, -73.54703],
+      "Assomption": [45.569167, -73.546845],
+      "Cadillac": [45.576859, -73.54669],
+      "Langelier": [45.582784, -73.543101],
+      "Radisson": [45.589614, -73.539753],
+      "Honoré-Beaugrand": [45.596495, -73.535053],
+      "Côte-Vertu": [45.514244, -73.682766],
+      "Du Collège": [45.508356, -73.673282],
+      "De la Savane": [45.50033, -73.661537],
+      "Namur": [45.494637, -73.652755],
+      "Plamondon": [45.494609, -73.638166],
+      "Côte-Sainte-Catherine": [45.49236, -73.633146],
+      "Snowdon": [45.485244, -73.627806],
+      "Villa-Maria": [45.479559, -73.61979],
+      "Vendôme": [45.473861, -73.603865],
+      "Place-Saint-Henri": [45.477363, -73.586418],
+      "Georges-Vanier": [45.488962, -73.576435],
+      "Lucien-L'Allier": [45.494814, -73.571215],
+      "Bonaventure": [45.498053, -73.567129],
+      "Square-Victoria–OACI": [45.501874, -73.563188],
+      "Place-d'Armes": [45.506277, -73.559505],
+      "Champ-de-Mars": [45.510031, -73.556462],
+      "Sherbrooke": [45.518407, -73.568263],
+      "Mont-Royal": [45.524716, -73.582234],
+      "Laurier": [45.527388, -73.586858],
+      "Rosemont": [45.531023, -73.598493],
+      "Beaubien": [45.535236, -73.6044],
+      "Jean-Talon": [45.539074, -73.613814],
+      "Jarry": [45.543438, -73.628674],
+      "Crémazie": [45.545972, -73.63887],
+      "Sauvé": [45.550819, -73.65593],
+      "Henri-Bourassa": [45.55522, -73.668199],
+      "Cartier": [45.560398, -73.681719],
+      "De la Concorde": [45.560544, -73.709337],
+      "Montmorency": [45.558434, -73.722423],
+      "Jean-Drapeau": [45.512335, -73.532703],
+      "Longueuil-Université de Sherbrooke": [45.524574, -73.522036],
+      "Côte-des-Neiges": [45.496808, -73.62339],
+      "Université-de-Montréal": [45.503671, -73.618478],
+      "Édouard-Montpetit": [45.51022, -73.612344],
+      "Outremont": [45.520363, -73.615012],
+      "Acadie": [45.523467, -73.623211],
+      "Parc": [45.530197, -73.624583],
+      "De Castelnau": [45.535483, -73.619871],
+      "Fabre": [45.547921, -73.607055],
+      "D'Iberville": [45.553612, -73.602038],
+      "Saint-Michel": [45.559708, -73.600167]
+    };
+    const METRO_LINE_STOPS = {
+      green: ["Angrignon", "Monk", "Jolicoeur", "Verdun", "De l'Église", "LaSalle", "Charlevoix", "Lionel-Groulx", "Atwater", "Guy-Concordia", "Peel", "McGill", "Place-des-Arts", "Saint-Laurent", "Berri-UQAM", "Beaudry", "Papineau", "Frontenac", "Préfontaine", "Joliette", "Pie-IX", "Viau", "Assomption", "Cadillac", "Langelier", "Radisson", "Honoré-Beaugrand"],
+      orange: ["Côte-Vertu", "Du Collège", "De la Savane", "Namur", "Plamondon", "Côte-Sainte-Catherine", "Snowdon", "Villa-Maria", "Vendôme", "Place-Saint-Henri", "Lionel-Groulx", "Georges-Vanier", "Lucien-L'Allier", "Bonaventure", "Square-Victoria–OACI", "Place-d'Armes", "Champ-de-Mars", "Berri-UQAM", "Sherbrooke", "Mont-Royal", "Laurier", "Rosemont", "Beaubien", "Jean-Talon", "Jarry", "Crémazie", "Sauvé", "Henri-Bourassa", "Cartier", "De la Concorde", "Montmorency"],
+      yellow: ["Berri-UQAM", "Jean-Drapeau", "Longueuil-Université de Sherbrooke"],
+      blue: ["Snowdon", "Côte-des-Neiges", "Université-de-Montréal", "Édouard-Montpetit", "Outremont", "Acadie", "Parc", "De Castelnau", "Jean-Talon", "Fabre", "D'Iberville", "Saint-Michel"]
+    };
+    // Which line(s) each station is on, e.g. "Berri-UQAM" -> ["green", "orange", "yellow"]
+    const STATION_LINES = {};
+    Object.entries(METRO_LINE_STOPS).forEach(([line, names]) =>
+      names.forEach(n => (STATION_LINES[n] = STATION_LINES[n] || []).push(line)));
+
+    // Popular neighbourhoods and a centre point for each.
+    // These centres are approximate, picked by hand (not official data).
+    const NEIGHBOURHOODS = {
+      "Plateau": [45.5240, -73.5810], "Mile End": [45.5245, -73.6000], "Old Montreal": [45.5075, -73.5545],
+      "Downtown": [45.5019, -73.5674], "Little Italy": [45.5335, -73.6140], "Chinatown": [45.5077, -73.5607],
+      "Villeray": [45.5440, -73.6230], "Rosemont": [45.5430, -73.5850], "Verdun": [45.4580, -73.5700],
+      "Saint-Henri": [45.4775, -73.5850], "NDG": [45.4740, -73.6170], "Hochelaga": [45.5460, -73.5450],
+      "Outremont": [45.5205, -73.6075], "Westmount": [45.4850, -73.5960], "Griffintown": [45.4925, -73.5590],
+      "Quartier Latin": [45.5150, -73.5620], "Côte-des-Neiges": [45.4960, -73.6240],
+      "Saint-Laurent": [45.5080, -73.6850], "Longueuil": [45.5310, -73.5160]
+    };
+
+    // How far we can search from the spot: 300 m to 5 km (slider steps)
+    const RADII = [300, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000];
+    const WALK_M_PER_MIN = 80;   // about 80 metres per minute of walking
+
+    // Nearest station to a place, and how many minutes' walk (straight line, rounded up)
+    const metroMemory = new Map();
+    function nearestMetro(item) {
+      if (!item || item.lat == null || item.lng == null) return null;
+      const memo = item.lat + "," + item.lng;
+      if (metroMemory.has(memo)) return metroMemory.get(memo);
+      let best = null;
+      for (const [name, [lat, lng]] of Object.entries(METRO_STATIONS)) {
+        const m = kmBetween({ lat: item.lat, lng: item.lng }, { lat, lng }) * 1000;
+        if (!best || m < best.m) best = { name, m };
+      }
+      best.mins = Math.max(1, Math.ceil(best.m / WALK_M_PER_MIN));
+      best.lines = STATION_LINES[best.name];
+      metroMemory.set(memo, best);
+      return best;
+    }
+    // Coloured dots for a station's line(s)
+    const lineDots = lines => `<span class="line-dots" aria-hidden="true">${lines
+      .map(l => `<span class="line-dot" style="background:${METRO_LINES[l].colour}"></span>`).join("")}</span>`;
+    // Little chip: "4 min walk from Mont-Royal" with the line colour(s). Empty if we don't know where it is.
+    function metroChipHTML(item) {
+      const near = item.kind === "out" ? nearestMetro(item) : null;
+      if (!near) return "";
+      const lineNames = near.lines.map(l => METRO_LINES[l].name.toLowerCase()).join(" and ");
+      if (near.mins > 30) return `<span class="metro-chip">${icon("metro")}<span>Far from the metro</span></span>`;
+      return `<span class="metro-chip" title="${esc(near.name)}: ${lineNames}">${lineDots(near.lines)}` +
+        `<span>${near.mins} min walk from ${esc(near.name)}</span></span>`;
+    }
+
+    // "350 m" or "1.2 km"
+    const metresText = m => m < 1000 ? Math.round(m) + " m" : Math.round(m / 100) / 10 + " km";
+    const kmText = km => metresText(km < 1 ? Math.round(km * 100) * 10 : km * 1000);
+
+    // The spot we search around: { lat, lng }, or null for "near me" (the phone's location)
+    function chosenSpot() {
+      const from = plan.from;
+      if (from.type === "hood" && NEIGHBOURHOODS[from.name]) {
+        const [lat, lng] = NEIGHBOURHOODS[from.name]; return { lat, lng };
+      }
+      if (from.type === "station" && METRO_STATIONS[from.name]) {
+        const [lat, lng] = METRO_STATIONS[from.name]; return { lat, lng };
+      }
+      return null;
+    }
+    // Words for the spot: "near you", "around Mile End", "around Mont-Royal metro"
+    function placeText() {
+      const from = plan.from;
+      if (from.type === "hood" && NEIGHBOURHOODS[from.name]) return "around " + from.name;
+      if (from.type === "station" && METRO_STATIONS[from.name]) return "around " + from.name + " metro";
+      return usingDowntown ? "near downtown Montreal" : "near you";
+    }
+    const placeShort = () => plan.from.type === "me" || !chosenSpot() ? "you" : plan.from.name;
+
+    // ---------- Small text helpers ----------
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    // Rough cost for two (null = Google didn't say)
+    const costOf = item => item.kind === "in" ? item.cost : item.price == null ? null : PRICE_FOR_TWO[item.price];
+    const costText = item => {
+      if (item.kind === "in") return item.cost === 0 ? "Free" : "~$" + item.cost;
+      if (item.price == null) return "Price unknown";
+      return item.price === 0 ? "Free" : "$".repeat(item.price);
+    };
+    const openText = p =>
+      p.open === true  ? (p.closes ? "Open · closes " + p.closes : "Open now") :
+      p.open === false ? (p.opens ? "Closed · opens " + p.opens : "Closed now") :
+      "Hours unknown";
+    const typeText = item => item.kind === "in"
+      ? "Stay in · at home"
+      : item.type + (item.km != null ? " · " + kmText(item.km) : "");
+    const cleanName = name => name.replace(/^\[Sample\]\s*/, "");
+    // Simplify text for matching: lower case, no accents, only letters and digits,
+    // with a space at each end. "Café Olimpico" -> " cafe olimpico "
+    const plain = s => " " + String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim() + " ";
+    // Turns any text into a steady number (used to pick "random" things that don't jump around)
+    const hashOf = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+    // ---------- Small icons that match what a place really is ----------
+    // Checked in order: first the place's main Google type, then its name, then all its types.
+    const ICON_RULES = [
+      [/\b(bowling|quilles)\b/, "bowling"],
+      [/golf/, "golf"],
+      [/\b(movie theater|cinema|cineplex|cinemas)\b/, "film"],
+      [/\bescape\b/, "key"],
+      [/\bkaraoke\b/, "mic"],
+      [/\b(amusement|arcade|video arcade|billiards?|billard|laser|games?|jeux)\b/, "gamepad"],
+      [/\b(climbing|escalade|gym|fitness|skating|patin\w*|trampoline|kayak|sports? (club|complex|center|centre))\b/, "bolt"],
+      [/\b(ice cream|gelato|glacier|creme glacee|creamery|frozen yogurt)\b/, "icecream"],
+      [/\b(bakery|boulangerie|patisserie|pastry|desserts?|donuts?|beignes?|cakes?|gateaux?|chocolate\w*|chocolat\w*|confectionery|candy|crepe\w*|waffles?)\b/, "cake"],
+      [/\b(cafe|coffee|coffee shop|tea house|espresso|cafes)\b/, "coffee"],
+      [/\b(restaurant|resto|grill|diner|bistro|brunch|breakfast|food|meal|kitchen|cuisine|eatery|pizz\w*|burgers?|sushi|ramen|noodles?|pho|tacos?|poke|bbq|steak\w*|sandwich\w*|deli|shawarma|poutine\w*|rotisserie|cantine|dumplings?)\b/, "utensils"],
+      [/\b(pub|brewery|brasserie|microbrasserie|beer|biere|taproom|tavern|taverne)\b/, "beer"],
+      [/\b(bar|bars|wine|vin|cocktails?|night club|nightclub|lounge|speakeasy)\b/, "glass"],
+      [/\b(comedy|comedie|humour)\b/, "smile"],
+      [/\b(performing arts|theater|theatre|opera)\b/, "mask"],
+      [/\b(concert|music|musique|jazz|live music|venue|show|shows)\b/, "music"],
+      [/\b(museum|musee)\b/, "museum"],
+      [/\b(art gallery|gallery|galerie|art studio)\b/, "palette"],
+      [/\b(hiking|hiking area|trail|sentier|mont|mountain|lookout|belvedere)\b/, "mountain"],
+      [/\b(park|parc|garden|jardin|beach|plage|nature)\b/, "tree"],
+      [/\b(spa|sauna|massage|nordic|thermal|bains?)\b/, "leaf"],
+      [/\b(class|classes|cours|workshop|atelier|school|ecole|pottery|poterie|ceramic\w*|painting|peinture)\b/, "pencil"]
+    ];
+    const iconCache = new Map();
+    function placeIcon(item) {
+      if (iconCache.has(item.key)) return iconCache.get(item.key);
+      const match = text => (ICON_RULES.find(([re]) => re.test(text)) || [])[1] || null;
+      const fromMain = match(plain(item.primaryType));
+      const fromName = match(plain(cleanName(item.name) + " " + (item.sample ? item.type : "")));
+      const fromTypes = match(plain((item.types || []).join(" ")));
+      // A clear activity in the name wins over a vague main type
+      // (an escape room that Google calls an "amusement center" still gets the key)
+      const ACTIVITY = ["bowling", "golf", "film", "key", "mic"];
+      const found = (ACTIVITY.includes(fromName) && !ACTIVITY.includes(fromMain) ? fromName : null) ||
+        fromMain || fromName || fromTypes || CATEGORY_ICON[item.cat] || "sparkle";
+      iconCache.set(item.key, found);
+      return found;
+    }
+    const iconFor = item => item.kind === "in" ? item.icon : placeIcon(item);
+
+    // ---------- Fast food, chains and store cafeterias ----------
+    const FAST_FOOD_CHAINS = /\b(mcdonald s|mcdonalds|mcdo|tim hortons?|subway|burger king|wendy s|kfc|poulet frit kentucky|popeyes|harvey s|dairy queen|taco bell|pizza hut|domino s|little caesars|pizza pizza|five guys|chick fil a|mary brown s|arby s|carl s jr|chipotle|starbucks|second cup|dunkin|belle province|lafleur|valentine|ashton|benny co|st hubert express|mr sub|quiznos|pita pit|thai express|manchu wok|sushi shop|jugo juice|booster juice|freshii|panera|osmow s|mucho burrito|qdoba|basha|villa madina|cafe depot|presse cafe|copper branch|chungchun|nando s|new york fries|smoke s poutinerie)\b|^ a w\b/;
+    function isFastFood(item) {
+      if (item.kind !== "out") return false;
+      if (item.food === "fastfood") return true;   // sample places
+      if (item.primaryType === "fast_food_restaurant" || (item.types || []).includes("fast_food_restaurant")) return true;
+      return FAST_FOOD_CHAINS.test(plain(cleanName(item.name)));
+    }
+    // Fast food only stays at the top when "Fast food" is the chosen Food style
+    const wantsFastFood = () => plan.foodStyle === "fastfood" && plan.categories.includes("restaurants");
+
+    // Restaurants inside big stores (IKEA Restaurant, Costco food court…) are skipped
+    const STORE_FOOD = /\b(ikea|costco|walmart|canadian tire|home depot|food court|aire de restauration|cafeteria|la baie|hudson s bay)\b/;
+    const STORE_TYPES = ["department_store", "furniture_store", "home_goods_store", "warehouse_store",
+                         "discount_store", "hardware_store", "home_improvement_store", "cafeteria"];
+    const isStoreFood = (name, types) => STORE_FOOD.test(plain(name)) || types.some(t => STORE_TYPES.includes(t));
+
+    // Same name = same chain: "Tim Hortons - Peel" and "Tim Hortons" are one chain
+    function chainKey(name) {
+      const firstPart = cleanName(name).split(/\s[-–—|:]\s|\(/)[0];
+      return plain(firstPart).replace(/^ (restaurant|resto) /, " ").replace(/ /g, "") || name;
+    }
+    // Keep only the closest place of each chain
+    function onePerChain(items) {
+      const closest = new Map();
+      items.forEach(p => {
+        const k = chainKey(p.name), current = closest.get(k);
+        if (!current || (p.km ?? Infinity) < (current.km ?? Infinity)) closest.set(k, p);
+      });
+      return items.filter(p => closest.get(chainKey(p.name)) === p);
+    }
+
+    // ============================================================
+    // DRAWINGS (the illustrations in images/illustrations)
+    // keywords.json says which words point to which drawing:
+    //   "families": a drawing and its variations, e.g. burger -> burger_chicken, burger_double…
+    //   "keywords": English/French words for each drawing
+    //   "labels":   a readable name for each drawing
+    // If the folder is missing, the app shows line icons instead.
+    // ============================================================
+    const ART_DIR = "images/illustrations/";
+    const TINTS = ["#FDE3E7", "#FFF0C2", "#E4F3EA", "#E6E9FB", "#FFE3CF"];
+    const tintAt = i => TINTS[((i % TINTS.length) + TINTS.length) % TINTS.length];
+    const ART = {
+      ready: false,
+      drawings: [],    // every drawing's name
+      family: {},      // drawing -> its family's base drawing
+      members: {},     // base drawing -> all drawings in the family (base first)
+      labels: {},      // drawing -> readable name
+      files: {},       // drawing -> file name, when keywords.json gives one
+      rules: [],       // { name, word, re }: a keyword and the drawing it points to
+      world: new Set(),// world-cuisine drawings
+      typeFallbacks: {},// Google type -> list like ["beer", "ramen:pho", "world:thai"]
+      ext: "png"       // file type of the drawings (found automatically)
+    };
+
+    // How the picker chooses (the "_howTo" in keywords.json):
+    //   1. The most specific keyword found in the place's name wins.
+    //   2. Otherwise "typeFallbacks" for the place's Google type. In those lists a plain name
+    //      is a family (we rotate through its variations), "family:drawing" is one exact
+    //      drawing and "world:x" is a world-cuisine drawing.
+    //   3. Only if nothing matches: the "restaurant" family.
+    // Neighbouring cards (above, below and side by side) never show the same drawing.
+    //
+    // Our own additions use the same spelling. keywords.json always wins over these.
+    // Google types that typeFallbacks doesn't list (mostly activities and specific shops):
+    const EXTRA_TYPE_ART = {
+      movie_theater: ["popcorn"], bowling_alley: ["bowling"], amusement_center: ["arcade"], video_arcade: ["arcade"],
+      golf_course: ["golf"], miniature_golf_course: ["golf"], museum: ["museum"], art_gallery: ["museum", "painting"],
+      park: ["park"], hiking_area: ["park"], national_park: ["park"], garden: ["park"], botanical_garden: ["park"],
+      spa: ["spa"], sauna: ["spa"], massage: ["spa"], ice_skating_rink: ["skate"],
+      performing_arts_theater: ["music", "comedy"], concert_hall: ["music"], comedy_club: ["comedy"],
+      art_studio: ["painting", "pottery"], cooking_school: ["cooking"],
+      hamburger_restaurant: ["burger"], pizza_restaurant: ["pizza"], sushi_restaurant: ["sushi"],
+      ramen_restaurant: ["ramen"], chicken_restaurant: ["chicken"], seafood_restaurant: ["sushi:poke", "restaurant"],
+      donut_shop: ["donut"], bagel_shop: ["croissant:bagel"], confectionery: ["donut"], chocolate_shop: ["donut"],
+      dessert_restaurant: ["donut"], tea_house: ["bubbletea"], juice_shop: ["salad:smoothie"],
+      sandwich_shop: ["salad:wrap", "croissant:baguette"], cocktail_bar: ["cocktail"], sports_bar: ["beer"],
+      brewery: ["beer"], bar_and_grill: ["restaurant:steak", "beer"], diner: ["fries:onion_rings", "fries"]
+    };
+    // When no type matches, a non-restaurant category still gets a fitting drawing
+    // (a bowling alley should never get a restaurant drawing)
+    const CATEGORY_ART = {
+      cafes: ["coffee"], drinks: ["beer", "cocktail", "wine"], cinema: ["popcorn"], classes: ["painting", "pottery", "cooking"],
+      shows: ["music", "comedy"], museums: ["museum"], games: ["arcade", "bowling"], outdoors: ["park"], spa: ["spa"]
+    };
+    // Stay in ideas: which drawings fit each one
+    const STAY_IN_ART = {
+      movie: ["popcorn"], fridge: ["cooking"], games: ["boardgame"], fort: ["popcorn"], karaoke: ["music"],
+      draw: ["painting"], spa: ["spa"], puzzle: ["boardgame"], takeout: ["ramen:takeout", "ramen:dumplings"],
+      recipe: ["cooking"], bake: ["donut:cake", "donut:cupcake"], kit: ["pottery", "painting"], escape: ["boardgame"],
+      tasting: ["wine"], rent: ["popcorn"], class: ["painting"]
+    };
+    // Google types that say nothing about the food: tried last
+    const GENERIC_TYPES = ["restaurant", "food", "point_of_interest", "establishment", "store", "family_restaurant"];
+
+    async function loadArt() {
+      try {
+        const res = await fetch(ART_DIR + "keywords.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error("keywords.json not found (" + res.status + ")");
+        setUpArt(await res.json());
+        const probe = ART.drawings.find(n => !ART.files[n]);
+        ART.ext = probe ? await findImageType(probe) : "png";
+        ART.ready = ART.drawings.length > 0 && ART.ext !== null;
+      } catch (err) {
+        console.info("Drawings not available, using icons instead:", err.message);
+      }
+      if (ART.ready && RENDER[currentScreen]) RENDER[currentScreen]();
+    }
+
+    function setUpArt(data) {
+      // "burger.png" -> "burger" (and remember the real file name)
+      const nameOf = raw => {
+        const m = String(raw).match(/^(.*)\.(png|svg|webp|jpe?g|gif)$/i);
+        if (m) { ART.files[m[1]] = String(raw); return m[1]; }
+        return String(raw);
+      };
+      const all = new Set();
+      const listOf = v => Array.isArray(v) ? v : typeof v === "string" ? v.split(/[,;]/) : [];
+      Object.entries(data.keywords || {}).forEach(([raw, words]) => {
+        const name = nameOf(raw);
+        all.add(name);
+        listOf(words).map(w => plain(w).trim()).filter(Boolean).forEach(word => {
+          // Short words match whole words (and plurals): "bar", "bars". Words of 5+ letters
+          // also match longer words they start: "tandoor" finds "Tandoori", "grill" finds "Grillades".
+          const re = new RegExp(" " + word + (word.length >= 5 ? "[a-z0-9]*" : "(s|es|x)?") + " ");
+          ART.rules.push({ name, word, re });
+        });
+      });
+      const world = data.world || [];
+      (Array.isArray(world) ? world : Object.keys(world)).forEach(raw => { const n = nameOf(raw); all.add(n); ART.world.add(n); });
+      ART.typeFallbacks = { ...EXTRA_TYPE_ART, ...(data.typeFallbacks || {}) };
+      Object.entries(data.labels || {}).forEach(([raw, label]) => {
+        const name = nameOf(raw);
+        all.add(name);
+        ART.labels[name] = String(label);
+      });
+      Object.entries(data.files || {}).forEach(([name, file]) => { ART.files[name] = String(file); });
+      const fams = data.families || {};
+      const famList = Array.isArray(fams) ? fams.map(list => [list[0], list]) : Object.entries(fams);
+      famList.forEach(([rawKey, list]) => {
+        const key = nameOf(rawKey);
+        const members = listOf(list).map(nameOf);
+        const base = members.includes(key) || all.has(key) ? key : members[0];
+        const group = [...new Set([base, ...members])].filter(Boolean);
+        group.forEach(n => { all.add(n); ART.family[n] = base; });
+        ART.members[base] = group;
+      });
+      all.forEach(n => { if (!ART.family[n]) { ART.family[n] = n; ART.members[n] = [n]; } });
+      ART.drawings = [...all];
+    }
+
+    // Tries png, webp, svg and jpg until one loads
+    function findImageType(name) {
+      const exts = ["png", "webp", "svg", "jpg"];
+      return new Promise(resolve => {
+        const attempt = i => {
+          if (i >= exts.length) return resolve(null);
+          const img = new Image();
+          img.onload = () => resolve(exts[i]);
+          img.onerror = () => attempt(i + 1);
+          img.src = ART_DIR + encodeURIComponent(name) + "." + exts[i];
+        };
+        attempt(0);
+      });
+    }
+    const artUrl = name => ART_DIR + encodeURIComponent(ART.files[name] || name + "." + ART.ext);
+
+    // Step 1: the most specific keyword in the name. Longest keyword wins; on a tie a
+    // world cuisine beats a variation, which beats a family's main drawing
+    // ("Thai Express" -> thai, not the Chinese takeout box).
+    function nameMatch(text) {
+      const rank = name => ART.world.has(name) ? 2 : ART.family[name] !== name ? 1 : 0;
+      let best = null;
+      for (const rule of ART.rules) {
+        if (!rule.re.test(text)) continue;
+        if (!best || rule.word.length > best.word.length ||
+            (rule.word.length === best.word.length && rank(rule.name) > rank(best.name))) best = rule;
+      }
+      return best && best.name;
+    }
+
+    // Turns a list like ["beer", "ramen:pho", "world:thai"] into drawings, taking turns
+    // between the entries: beer, pho, thai, stout, beer_bottle…
+    function expandArt(specs) {
+      const lists = (specs || []).map(spec => {
+        const [prefix, exact] = String(spec).includes(":") ? String(spec).split(":") : [null, String(spec)];
+        if (prefix) return ART.family[exact] ? [exact] : [];          // one exact drawing
+        return ART.members[exact] || (ART.family[exact] ? [exact] : []); // a whole family
+      }).filter(list => list.length);
+      const out = [];
+      for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => { if (i < l.length) out.push(l[i]); });
+      return [...new Set(out)];
+    }
+
+    // Step 2: the place's Google types (specific ones first, "restaurant" and co. last)
+    function typeMatch(item) {
+      const all = [...new Set([item.primaryType, ...(item.types || [])].filter(Boolean))];
+      // A restaurant or café that Google also tags "bar" shouldn't get a beer, unless that's its main type
+      const foodPlace = item.cat === "restaurants" || item.cat === "cafes";
+      const usable = all.filter(t => t === item.primaryType || !(foodPlace && /bar|pub|night_club|liquor/.test(t)));
+      const ordered = [...usable.filter(t => !GENERIC_TYPES.includes(t)), ...usable.filter(t => GENERIC_TYPES.includes(t))];
+      for (const t of ordered) {
+        const options = expandArt(ART.typeFallbacks[t]);
+        if (options.length) return options;
+      }
+      return null;
+    }
+
+    // Start a rotating list at a steady "random" spot, so different places don't all begin the same
+    const turn = (list, key) => list.slice(hashOf(key) % list.length).concat(list.slice(0, hashOf(key) % list.length));
+
+    // What an item may show: { mode, options }
+    //   "exact"  = options[0] is the drawing; the rest are only used if a neighbour has it
+    //   "rotate" = take turns through the options
+    const artMatchCache = new Map();
+    function artMatch(item) {
+      if (!ART.ready) return null;
+      if (artMatchCache.has(item.key)) return artMatchCache.get(item.key);
+      let result;
+      const backup = () => expandArt(["restaurant"]).length ? expandArt(["restaurant"]) : ART.drawings;
+      if (item.kind === "in") {
+        const options = expandArt(STAY_IN_ART[item.id]);
+        result = { mode: "rotate", options: options.length ? options : backup() };
+      } else {
+        let name = nameMatch(plain(cleanName(item.name) + (item.sample ? " " + item.type : "")));
+        const byType = typeMatch(item) || expandArt(CATEGORY_ART[item.cat]);
+        // "Restaurant…", "Bistro…", "Resto…" are in so many names that they say nothing about
+        // the food: if the Google type knows more ("Restaurant Il Focolaio" is Italian), use the type
+        const genericOnly = name === "restaurant" && ART.family[name] === "restaurant";
+        if (genericOnly && byType && byType.length && !byType.every(n => ART.family[n] === "restaurant")) name = null;
+        if (name) {
+          // A family's main drawing (e.g. "Poulet Rouge" -> chicken) starts there and can vary;
+          // an exact drawing (steak, indian…) stays unless a neighbour already has it
+          const family = ART.members[ART.family[name]] || [name];
+          result = { mode: "exact", options: [...new Set([name, ...family, ...(byType || [])])] };
+        } else if (byType && byType.length) {
+          result = { mode: "rotate", options: turn(byType, item.key) };
+        } else {
+          result = { mode: "rotate", options: turn(backup(), item.key) };   // step 3
+        }
+      }
+      artMatchCache.set(item.key, result);
+      return result;
+    }
+
+    // The drawing to show for an item.
+    // avoid = drawings on the neighbouring cards; used = how often each drawing appeared so far.
+    function artFor(item, avoid = [], used = null) {
+      const m = artMatch(item);
+      if (!m) return null;                       // drawings not loaded: the icon is shown instead
+      const free = m.options.filter(n => !avoid.includes(n));
+      if (!free.length) return m.options[0];
+      if (m.mode === "exact") return free[0];
+      const count = n => (used && used.get(n)) || 0;
+      return free.reduce((best, n) => count(n) < count(best) ? n : best);   // least used so far
+    }
+    // The picture itself (or the line icon when there's no drawing)
+    function artHTML(name, fallbackIcon, alt = "") {
+      if (!name) return icon(fallbackIcon);
+      return `<img src="${artUrl(name)}" alt="${esc(alt)}" loading="lazy" decoding="async" data-fallback="${fallbackIcon}">`;
+    }
+    // If a drawing file can't load, show the icon instead
+    document.addEventListener("error", e => {
+      const img = e.target;
+      if (img.tagName === "IMG" && img.dataset.fallback) img.outerHTML = icon(img.dataset.fallback);
+    }, true);
+
+    // ---------- Reading and writing the phone's storage ----------
+    function readJSON(key) {
+      try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+    }
+    function writeJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    const isSetupDone = () => localStorage.getItem(KEYS.setupDone) === "yes";
+
+    // ---------- People and their tastes ----------
+    function blankPerson(name) { return { name, ratings: {}, notes: "" }; }
+
+    // Words from the first version that match one of the new tags
+    const OLD_WORDS = {
+      spicy: ["spicy", "spicy food"], fastfood: ["fast food", "fastfood", "burgers", "burger"],
+      healthy: ["healthy", "salad", "salads"], sushi: ["sushi"], seafood: ["seafood", "fish"],
+      sweets: ["sweet treats", "sweets", "sweet", "dessert", "desserts"],
+      chill: ["chill", "cozy", "chill & cozy"], active: ["active", "a bit active"],
+      sporty: ["sport", "sports", "sporty"], quiet: ["quiet"], lively: ["lively"], fancy: ["fancy"],
+      creative: ["creative", "art", "crafts"], games: ["games", "board games", "video games"],
+      shows: ["music", "shows", "concerts", "music & shows"], learning: ["learning", "learning stuff"]
+    };
+    function matchOldWord(word) {
+      const w = word.trim().toLowerCase();
+      return Object.keys(OLD_WORDS).find(tag => OLD_WORDS[tag].includes(w));
+    }
+
+    // Turn a profile from the first version into the new format, losing nothing
+    function migrateOldPerson(old, person) {
+      if (old.name) person.name = old.name;
+      const otherLikes = [], otherAvoid = [];
+      (old.likes || []).forEach(w => { const t = matchOldWord(w); t ? person.ratings[t] = "love"  : otherLikes.push(w); });
+      (old.dislikes || []).forEach(w => { const t = matchOldWord(w); t ? person.ratings[t] = "avoid" : otherAvoid.push(w); });
+      const lines = [];
+      if (old.dietary) lines.push(old.dietary);
+      if (otherLikes.length) lines.push("Also likes: " + otherLikes.join(", "));
+      if (otherAvoid.length) lines.push("Avoid: " + otherAvoid.join(", "));
+      person.notes = lines.join("\n");
+    }
+
+    function loadPeople() {
+      const saved = readJSON(KEYS.people);
+      const people = { me: blankPerson("Me"), her: blankPerson("Her") };
+      if (saved) {
+        ["me", "her"].forEach(id => Object.assign(people[id], saved[id] || {}));
+        return people;
+      }
+      const old = readJSON(KEYS.oldProfiles);
+      if (old) ["me", "her"].forEach(id => { if (old[id]) migrateOldPerson(old[id], people[id]); });
+      return people;
+    }
+
+    // ---------- Plan (home + going-out choices) ----------
+    const DEFAULT_PLAN = {
+      where: null, budgetMode: "budget", budget: 60,
+      openNow: false,
+      categories: [], foodStyle: "any", whose: "both",
+      from: { type: "me", name: null },   // where we search around: "me", "hood" or "station"
+      radius: 2000,                       // metres from there (300 to 5000)
+      metroOn: false, metroMins: 10,      // "Close to a metro" (5 / 10 / 15 min walk)
+      onlyNew: false                      // "Show us something new"
+    };
+    // Old versions saved "distance" in km (1 to 20): turn it into the nearest step up to 5 km
+    const toRadius = km => [...RADII].reverse().find(r => r <= km * 1000) || RADII[0];
+    function loadPlan() {
+      const saved = readJSON(KEYS.plan);
+      if (saved) {
+        const plan = { ...DEFAULT_PLAN, ...saved };
+        if (saved.radius == null && typeof saved.distance === "number") plan.radius = toRadius(saved.distance);
+        if (!RADII.includes(plan.radius)) plan.radius = DEFAULT_PLAN.radius;
+        delete plan.distance;
+        return plan;
+      }
+      const plan = { ...DEFAULT_PLAN, categories: [] };
+      const old = readJSON(KEYS.oldFilters);     // bring over the first version's filters
+      if (old) {
+        if (typeof old.distance === "number") plan.radius = toRadius(old.distance);
+        if (typeof old.openNow === "boolean") plan.openNow = old.openNow;
+        if (["me", "her", "both"].includes(old.whose)) plan.whose = old.whose;
+        if (old.type === "restaurant") plan.categories = ["restaurants"];
+        if (old.type === "drinks") plan.categories = ["drinks"];
+      }
+      return plan;
+    }
+
+    let people = loadPeople();
+    let plan = loadPlan();
+    const savePeople = () => writeJSON(KEYS.people, people);
+    const savePlan = () => writeJSON(KEYS.plan, plan);
+
+    // ---------- Small pop-up message ----------
+    const toastEl = document.getElementById("toast");
+    let toastTimer;
+    function toast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+    const comingSoon = () => toast("Coming soon!");
+
+    // Helper: mark the right button in a group as "on"
+    function markOn(buttons, isOn) {
+      buttons.forEach(b => {
+        const on = isOn(b);
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+      });
+    }
+
+    // ============================================================
+    // A. WELCOME
+    // ============================================================
+    document.querySelector(".cat-name").textContent = CAT_NAME;
+    const wMe = document.getElementById("w-me");
+    const wHer = document.getElementById("w-her");
+
+    function renderWelcome() {
+      // Pre-fill names if they were already set before
+      wMe.value  = people.me.name  === "Me"  ? "" : people.me.name;
+      wHer.value = people.her.name === "Her" ? "" : people.her.name;
+    }
+    document.getElementById("w-next").addEventListener("click", () => {
+      people.me.name  = wMe.value.trim()  || "Me";
+      people.her.name = wHer.value.trim() || "Her";
+      savePeople();
+      tastesPerson = "me";
+      go("tastes");
+    });
+    document.getElementById("w-import").addEventListener("click", comingSoon);
+
+    // ============================================================
+    // B. OUR TASTES
+    // ============================================================
+    let tastesPerson = "me";
+    const tagGroupsEl = document.getElementById("tag-groups");
+    const tName = document.getElementById("t-name");
+    const tNotes = document.getElementById("t-notes");
+
+    // Build the tag cards once
+    TAG_GROUPS.forEach(group => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h2 class="group-title">${icon(group.icon)}<span>${group.title}</span></h2>`;
+      group.tags.forEach(([id, label]) => {
+        const row = document.createElement("div");
+        row.className = "tag-row";
+        row.dataset.tag = id;
+        row.innerHTML = `
+          <div class="tag-name">${label}</div>
+          <div class="rate" role="group" aria-label="${label}">
+            ${RATINGS.map(([v, text]) =>
+              `<button data-v="${v}">${v === "love" ? icon("heart") : ""}${text}</button>`).join("")}
+          </div>`;
+        card.append(row);
+      });
+      tagGroupsEl.append(card);
+    });
+
+    // Tapping a Love / OK / Meh / No button
+    tagGroupsEl.addEventListener("click", e => {
+      const btn = e.target.closest(".rate button");
+      if (!btn) return;
+      const tag = btn.closest(".tag-row").dataset.tag;
+      const ratings = people[tastesPerson].ratings;
+      // Tapping the already-chosen one sets it back to OK
+      const value = ratings[tag] === btn.dataset.v ? "ok" : btn.dataset.v;
+      if (value === "ok") delete ratings[tag]; else ratings[tag] = value;
+      savePeople();
+      renderTastes();
+    });
+
+    function renderTastes() {
+      const p = people[tastesPerson];
+      document.getElementById("t-step").hidden = isSetupDone();
+      document.querySelectorAll("#person-toggle button").forEach(b => {
+        b.textContent = people[b.dataset.person].name;
+      });
+      markOn(document.querySelectorAll("#person-toggle button"), b => b.dataset.person === tastesPerson);
+      tName.value = p.name;
+      tNotes.value = p.notes;
+      document.querySelectorAll("#tag-groups .tag-row").forEach(row => {
+        const current = p.ratings[row.dataset.tag] || "ok";
+        markOn(row.querySelectorAll("button"), b => b.dataset.v === current);
+      });
+    }
+
+    document.getElementById("person-toggle").addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      tastesPerson = btn.dataset.person;
+      renderTastes();
+    });
+
+    tName.addEventListener("input", () => {
+      people[tastesPerson].name = tName.value.trim() || (tastesPerson === "me" ? "Me" : "Her");
+      savePeople();
+      document.querySelector(`#person-toggle [data-person="${tastesPerson}"]`).textContent = people[tastesPerson].name;
+    });
+    tName.addEventListener("change", () => { tName.value = people[tastesPerson].name; });
+
+    tNotes.addEventListener("input", () => {
+      people[tastesPerson].notes = tNotes.value;
+      savePeople();
+    });
+
+    document.getElementById("t-save").addEventListener("click", () => {
+      savePeople();
+      const firstTime = !isSetupDone();
+      localStorage.setItem(KEYS.setupDone, "yes");
+      toast(firstTime ? "All set! Welcome home" : "Saved!");
+      go("home", firstTime);
+    });
+    document.getElementById("t-share").addEventListener("click", comingSoon);
+
+    document.getElementById("t-reset").addEventListener("click", () => {
+      if (!confirm("Erase both people's tastes and all choices, and start again from the Welcome screen?")) return;
+      Object.keys(localStorage)
+        .filter(k => k.startsWith("activityFinder."))
+        .forEach(k => localStorage.removeItem(k));
+      history.replaceState(null, "", location.pathname + location.search);
+      location.reload();
+    });
+
+    // ============================================================
+    // 1. HOME
+    // ============================================================
+    const budgetSlider = document.getElementById("budget");
+    const moneyText = v => (v >= 200 ? "$200+" : "$" + v);
+    const budgetText = () => plan.budgetMode === "free" ? "Free only" : "Up to " + moneyText(plan.budget);
+
+    function renderHome() {
+      markOn(document.querySelectorAll(".where-tiles .tile"), b => b.dataset.where === plan.where);
+      markOn(document.querySelectorAll("#budget-mode .pill"), b => b.dataset.mode === plan.budgetMode);
+      const free = plan.budgetMode === "free";
+      document.getElementById("budget-slider-box").hidden = free;
+      document.getElementById("free-note").hidden = !free;
+      budgetSlider.value = plan.budget;
+      document.getElementById("budget-value").textContent = moneyText(plan.budget);
+    }
+
+    document.querySelectorAll(".where-tiles .tile").forEach(tile => tile.addEventListener("click", () => {
+      plan.where = tile.dataset.where;
+      savePlan();
+      renderHome();
+      if (plan.where === "out") go("goout");
+      else openResults("in");
+    }));
+
+    document.querySelectorAll("#budget-mode .pill").forEach(pill => pill.addEventListener("click", () => {
+      plan.budgetMode = pill.dataset.mode;
+      savePlan();
+      renderHome();
+    }));
+
+    budgetSlider.addEventListener("input", () => {
+      plan.budget = Number(budgetSlider.value);
+      document.getElementById("budget-value").textContent = moneyText(plan.budget);
+      savePlan();
+    });
+
+    document.getElementById("h-find").addEventListener("click", () => {
+      if (plan.where === "in") openResults("in");
+      else if (plan.where === "out") go("goout");
+      else toast("Pick Stay in or Go out first");
+    });
+    document.getElementById("h-surprise").addEventListener("click", surpriseFromHome);
+    document.getElementById("h-dice").addEventListener("click", surpriseFromHome);
+
+    // ============================================================
+    // 2. GOING OUT
+    // ============================================================
+    const catGrid = document.getElementById("cat-grid");
+    CATEGORIES.forEach(([id, label, ic, extra]) => {
+      const tile = document.createElement("button");
+      tile.className = "tile";
+      tile.dataset.cat = id;
+      tile.innerHTML = `<span class="tile-icon">${icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}`;
+      catGrid.append(tile);
+    });
+    catGrid.addEventListener("click", e => {
+      const tile = e.target.closest(".tile");
+      if (!tile) return;
+      const id = tile.dataset.cat;
+      plan.categories = plan.categories.includes(id)
+        ? plan.categories.filter(c => c !== id)
+        : [...plan.categories, id];
+      savePlan();
+      renderGoOut();
+    });
+
+    const foodPills = document.getElementById("food-pills");
+    FOOD_STYLES.forEach(([id, label]) => {
+      foodPills.insertAdjacentHTML("beforeend", `<button class="pill" data-food="${id}">${label}</button>`);
+    });
+    foodPills.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      plan.foodStyle = pill.dataset.food;
+      savePlan();
+      renderGoOut();
+    });
+
+    const whosePills = document.getElementById("whose-pills");
+    ["me", "her", "both"].forEach(id => {
+      whosePills.insertAdjacentHTML("beforeend", `<button class="pill" data-whose="${id}"></button>`);
+    });
+    whosePills.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      plan.whose = pill.dataset.whose;
+      savePlan();
+      renderGoOut();
+    });
+
+    const distanceSlider = document.getElementById("distance");
+    const openNowSwitch = document.getElementById("open-now");
+    const metroSwitch = document.getElementById("metro-on");
+    const newSwitch = document.getElementById("only-new");
+    const fromPills = document.getElementById("from-pills");
+    const hoodList = document.getElementById("hood-list");
+    const stationBox = document.getElementById("station-box");
+    const stationSearch = document.getElementById("station-search");
+    const stationList = document.getElementById("station-list");
+    const walkPills = document.getElementById("walk-pills");
+
+    // Neighbourhood buttons
+    Object.keys(NEIGHBOURHOODS).forEach(name => {
+      const b = document.createElement("button");
+      b.className = "pill";
+      b.dataset.hood = name;
+      b.textContent = name;
+      hoodList.append(b);
+    });
+
+    // Station list: grouped by line (in the order the train goes), or a flat list while typing
+    function stationButton(name) {
+      const on = plan.from.type === "station" && plan.from.name === name;
+      return `<button class="station-btn ${on ? "on" : ""}" data-station="${esc(name)}" aria-pressed="${on}">` +
+        `${lineDots(STATION_LINES[name])}<span>${esc(name)}</span></button>`;
+    }
+    function renderStations() {
+      const words = plain(stationSearch.value).trim();
+      if (words) {
+        const hits = Object.keys(METRO_STATIONS).filter(n => plain(n).includes(words))
+          .sort((a, b) => a.localeCompare(b, "fr"));
+        stationList.innerHTML = hits.length
+          ? hits.map(stationButton).join("")
+          : `<p class="station-empty">No station called that. Try another spelling?</p>`;
+        return;
+      }
+      stationList.innerHTML = Object.entries(METRO_LINE_STOPS).map(([line, names]) =>
+        `<div class="line-head">${lineDots([line])}${METRO_LINES[line].name}</div>` +
+        names.map(stationButton).join("")).join("");
+    }
+    stationSearch.addEventListener("input", renderStations);
+
+    function renderGoOut() {
+      document.querySelector("#chip-budget .chip-text").textContent = budgetText();
+      document.querySelector("#chip-distance .chip-text").textContent =
+        "Within " + metresText(plan.radius) + " of " + placeShort();
+      document.querySelector("#chip-open .chip-text").textContent = plan.openNow ? "Open now" : "Any time";
+      distanceSlider.value = RADII.indexOf(plan.radius);
+      document.getElementById("distance-value").textContent = metresText(plan.radius);
+      openNowSwitch.checked = plan.openNow;
+      metroSwitch.checked = plan.metroOn;
+      newSwitch.checked = plan.onlyNew;
+      document.getElementById("walk-box").hidden = !plan.metroOn;
+      markOn(walkPills.querySelectorAll(".pill"), p => Number(p.dataset.mins) === plan.metroMins);
+
+      // "Where?" picker. pickingFrom = which list is open (it can be open before anything is picked)
+      const from = plan.from;
+      const open = pickingFrom || from.type;
+      markOn(fromPills.querySelectorAll(".pill"), p => p.dataset.from === open);
+      hoodList.hidden = open !== "hood";
+      markOn(hoodList.querySelectorAll(".pill"), p => from.type === "hood" && p.dataset.hood === from.name);
+      stationBox.hidden = open !== "station";
+      if (open === "station") renderStations();
+      const note = document.getElementById("from-note");
+      if (open !== from.type) note.textContent = open === "hood" ? "Pick a neighbourhood above." : "Pick a station above.";
+      else if (from.type === "station") note.textContent = `Searching around ${from.name} metro.`;
+      else if (from.type === "hood") note.textContent = `Searching around ${from.name}.`;
+      else note.textContent = "";
+
+      markOn(catGrid.querySelectorAll(".tile"), t => plan.categories.includes(t.dataset.cat));
+      document.getElementById("food-style-box").hidden = !plan.categories.includes("restaurants");
+      markOn(foodPills.querySelectorAll(".pill"), p => p.dataset.food === plan.foodStyle);
+
+      whosePills.querySelector('[data-whose="me"]').textContent = people.me.name;
+      whosePills.querySelector('[data-whose="her"]').textContent = people.her.name;
+      whosePills.querySelector('[data-whose="both"]').textContent = "Both of us";
+      markOn(whosePills.querySelectorAll(".pill"), p => p.dataset.whose === plan.whose);
+    }
+
+    document.getElementById("chip-budget").addEventListener("click", () => go("home"));
+    const scrollToEl = id => document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("chip-distance").addEventListener("click", () => scrollToEl("where-title"));
+    document.getElementById("chip-open").addEventListener("click", () => scrollToEl("extras-title"));
+
+    // Which list is open in the "Where?" picker before a neighbourhood or station is chosen
+    let pickingFrom = null;
+    fromPills.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      const type = pill.dataset.from;
+      if (type === "me") {
+        plan.from = { type: "me", name: null };
+        pickingFrom = null;
+        savePlan();
+      } else {
+        pickingFrom = type;                                // open the list; the choice is saved when you tap one
+        if (type === "station") stationSearch.value = "";
+      }
+      renderGoOut();
+    });
+    hoodList.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      plan.from = { type: "hood", name: pill.dataset.hood };
+      pickingFrom = null;
+      savePlan();
+      renderGoOut();
+    });
+    stationList.addEventListener("click", e => {
+      const btn = e.target.closest(".station-btn");
+      if (!btn) return;
+      plan.from = { type: "station", name: btn.dataset.station };
+      pickingFrom = null;
+      savePlan();
+      renderGoOut();
+    });
+
+    distanceSlider.addEventListener("input", () => {
+      plan.radius = RADII[Number(distanceSlider.value)] || DEFAULT_PLAN.radius;
+      savePlan();
+      renderGoOut();
+    });
+    openNowSwitch.addEventListener("change", () => {
+      plan.openNow = openNowSwitch.checked;
+      savePlan();
+      renderGoOut();
+    });
+    metroSwitch.addEventListener("change", () => {
+      plan.metroOn = metroSwitch.checked;
+      savePlan();
+      renderGoOut();
+    });
+    walkPills.addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      plan.metroMins = Number(pill.dataset.mins);
+      savePlan();
+      renderGoOut();
+    });
+    newSwitch.addEventListener("change", () => {
+      plan.onlyNew = newSwitch.checked;
+      savePlan();
+      renderGoOut();
+    });
+
+    document.getElementById("g-back").addEventListener("click", () => go("home"));
+    document.getElementById("g-show").addEventListener("click", () => {
+      if (plan.categories.length === 0) { toast("Pick at least one kind of thing first"); return; }
+      if (pickingFrom) { toast(pickingFrom === "hood" ? "Pick a neighbourhood first" : "Pick a metro station first"); return; }
+      openResults("out");
+    });
+
+    // ============================================================
+    // MATCHING: budget, filters and "How tastes are used"
+    // ============================================================
+    // The most we can spend (Infinity = no limit)
+    function budgetLimit() {
+      if (plan.budgetMode === "free") return 0;
+      return plan.budget >= 200 ? Infinity : plan.budget;
+    }
+    // Which people's tastes count right now
+    const whoIds = () => plan.whose === "both" ? ["me", "her"] : [plan.whose];
+
+    // Taste score: Love +2, OK +1, Meh -2 per matching tag.
+    // Returns null if anyone said "No" (Never) to one of its tags: that hides it.
+    function tasteScore(item) {
+      let score = 0;
+      for (const id of whoIds()) {
+        for (const tag of item.tags) {
+          const r = people[id].ratings[tag] || "ok";
+          if (r === "never") return null;
+          score += r === "love" ? 2 : r === "avoid" ? -2 : 1;
+        }
+      }
+      return score;
+    }
+    function withScores(items) {
+      return items
+        .map(item => ({ item, score: tasteScore(item) }))
+        .filter(m => m.score !== null);
+    }
+
+    function stayInMatches() {
+      return withScores(STAY_IN.filter(i => costOf(i) <= budgetLimit()));
+    }
+
+    // Kinds of places used when nothing specific is picked (e.g. "Surprise us")
+    const ANY_CATS = ["restaurants", "cafes", "drinks", "games", "outdoors"];
+
+    // Places (real Google ones, or the samples) for these kinds of things
+    function fetchPlaces(cats) {
+      if (useSamples) {
+        // Samples: "Near me" keeps their made-up distances; a chosen spot measures from there
+        const spot = chosenSpot();
+        return Promise.resolve(PLACES.filter(p => cats.includes(p.cat)).map(p => spot
+          ? { ...p, km: Math.round(kmBetween(spot, p) * 100) / 100 }
+          : p));
+      }
+      return fetchGooglePlaces(cats);
+    }
+    // Apply the filters. Missing info (price, hours, distance, location) never hides a place.
+    function filterPlaces(items) {
+      const seenKeys = plan.onlyNew ? new Set([...seen, ...favs.map(f => f.key)]) : null;
+      return items.filter(p => {
+        const walk = plan.metroOn ? nearestMetro(p) : null;
+        return (p.cat !== "restaurants" || plan.foodStyle === "any" || !p.sample || p.food === plan.foodStyle) &&
+          (p.km == null || p.km * 1000 <= plan.radius) &&
+          (!plan.openNow || p.open !== false) &&
+          (p.price == null || costOf(p) <= budgetLimit()) &&
+          (!walk || walk.mins <= plan.metroMins) &&
+          (!seenKeys || !seenKeys.has(p.key));
+      });
+    }
+    // cats = which kinds of places (empty list = a mix of everything)
+    async function goOutMatches(cats = plan.categories) {
+      const list = cats.length ? cats : ANY_CATS;
+      return withScores(onePerChain(filterPlaces(await fetchPlaces(list))));
+    }
+
+    const sortCost = item => costOf(item) ?? 9999;   // unknown prices go last
+    const SORTS = {
+      match:    (a, b) => b.score - a.score || (b.item.rating ?? 0) - (a.item.rating ?? 0),
+      rating:   (a, b) => (b.item.rating ?? -1) - (a.item.rating ?? -1),
+      closest:  (a, b) => (a.item.km ?? 9999) - (b.item.km ?? 9999),
+      cheapest: (a, b) => sortCost(a.item) - sortCost(b.item) || b.score - a.score
+    };
+    // Sort a list of matches. Fast food goes to the bottom unless "Fast food" was picked.
+    function sortMatches(matches, how) {
+      const fastLast = !wantsFastFood();
+      return [...matches].sort((a, b) =>
+        (fastLast ? isFastFood(a.item) - isFastFood(b.item) : 0) || SORTS[how](a, b));
+    }
+
+    // ============================================================
+    // GOOGLE PLACES (real places)
+    // ============================================================
+    const KEY = typeof GOOGLE_KEY === "string" ? GOOGLE_KEY.trim() : "";
+    const GOOGLE_ON = KEY !== "" && KEY !== "PASTE_KEY_HERE";
+    let useSamples = !GOOGLE_ON;                       // also switched on by "Use sample places"
+    const DOWNTOWN = { lat: 45.5019, lng: -73.5674 };  // downtown Montreal
+
+    function updateModeBadge() {
+      document.getElementById("mode-badge").hidden = !useSamples;
+    }
+
+    // Google calls this if it refuses the key
+    let googleAuthFailed = false;
+    window.gm_authFailure = () => { googleAuthFailed = true; };
+
+    // Load Google's Maps code the first time we need it (loader copied from Google's docs)
+    let placesLibrary = null;
+    async function loadPlaces() {
+      if (placesLibrary) return placesLibrary;
+      if (!(window.google && google.maps && google.maps.importLibrary)) {
+        // prettier-ignore
+        (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+          key: KEY, v: "weekly", language: "en", region: "CA"
+        });
+      }
+      placesLibrary = await google.maps.importLibrary("places");
+      return placesLibrary;
+    }
+
+    // Ask the phone where we are (once). If refused or too slow: downtown Montreal.
+    let locationPromise = null;
+    let usingDowntown = false;
+    function getLocation() {
+      if (!locationPromise) {
+        locationPromise = new Promise(resolve => {
+          const fallback = () => { usingDowntown = true; resolve(DOWNTOWN); };
+          if (!navigator.geolocation) return fallback();
+          navigator.geolocation.getCurrentPosition(
+            pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            fallback,
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 }
+          );
+        });
+      }
+      return locationPromise;
+    }
+
+    // Distance in km between two points on Earth
+    function kmBetween(a, b) {
+      const rad = d => d * Math.PI / 180;
+      const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * 6371 * Math.asin(Math.sqrt(h));
+    }
+
+    // What to ask Google for each category tile.
+    // types = Google place types (nearby search), query = search words (text search)
+    const SEARCHES = {
+      cafes:    [{ types: ["cafe", "coffee_shop", "bakery", "ice_cream_shop"] }, { query: "dessert shop" }],
+      drinks:   [{ types: ["bar", "night_club"] }, { query: "cocktail bar" }],
+      cinema:   [{ types: ["movie_theater"] }],
+      classes:  [{ query: "pottery class" }, { query: "cooking class" }, { query: "painting class" }, { query: "dance class" }],
+      shows:    [{ types: ["performing_arts_theater"] }, { query: "live music venue" }, { query: "comedy club" }],
+      museums:  [{ types: ["museum", "art_gallery"] }],
+      games:    [{ types: ["bowling_alley", "amusement_center"] }, { query: "escape room" }, { query: "arcade" }],
+      outdoors: [{ types: ["park", "hiking_area"] }, { query: "scenic lookout" }],
+      spa:      [{ types: ["spa"] }, { query: "nordic spa" }]
+    };
+    // Restaurants depend on the Food style
+    const FOOD_SEARCHES = {
+      any:      [{ types: ["restaurant"] }],
+      fastfood: [{ types: ["fast_food_restaurant", "hamburger_restaurant", "pizza_restaurant", "sandwich_shop"] }],
+      healthy:  [{ types: ["vegan_restaurant", "vegetarian_restaurant"] }, { query: "healthy salad and bowl restaurant" }],
+      sitdown:  [{ types: ["restaurant"],
+                   excludePrimary: ["fast_food_restaurant", "hamburger_restaurant", "sandwich_shop", "meal_takeaway", "coffee_shop", "cafe", "bakery"] }]
+    };
+
+    // The details we ask Google for. If the key refuses some, we retry with just the basics.
+    const FULL_FIELDS = [
+      "id", "displayName", "formattedAddress", "location", "types", "primaryType",
+      "primaryTypeDisplayName", "googleMapsURI", "businessStatus",
+      "rating", "userRatingCount", "priceLevel", "regularOpeningHours", "utcOffsetMinutes",
+      "nationalPhoneNumber", "websiteURI",
+      "photos"   // photo references come free with the search; only loading an actual picture counts
+    ];
+    const BASIC_FIELDS = FULL_FIELDS.slice(0, 9);
+    let fieldList = FULL_FIELDS;
+
+    async function runSearch(Place, recipe, center, radius) {
+      const base = { fields: fieldList, language: "en", region: "ca" };
+      if (recipe.types) {
+        const request = { ...base, locationRestriction: { center, radius }, includedTypes: recipe.types, maxResultCount: 20 };
+        if (recipe.excludePrimary) request.excludedPrimaryTypes = recipe.excludePrimary;
+        return (await Place.searchNearby(request)).places || [];
+      }
+      const request = { ...base, textQuery: recipe.query, locationBias: { center, radius }, maxResultCount: 15 };
+      return (await Place.searchByText(request)).places || [];
+    }
+    async function safeSearch(searchFn) {
+      try {
+        return await searchFn();
+      } catch (err) {
+        // Maybe the key doesn't allow some details: try again with only the basics
+        if (fieldList === FULL_FIELDS && !googleAuthFailed && /field|INVALID_ARGUMENT|PERMISSION/i.test(String(err && err.message))) {
+          fieldList = BASIC_FIELDS;
+          return await searchFn();
+        }
+        throw err;
+      }
+    }
+
+    // Remember searches so switching sort or going back doesn't ask Google again
+    const searchCache = new Map();
+    async function fetchGooglePlaces(cats) {
+      const center = chosenSpot() || await getLocation();
+      const radius = plan.radius;
+      const cacheKey = JSON.stringify([cats, plan.foodStyle, radius, center.lat.toFixed(3), center.lng.toFixed(3)]);
+      if (searchCache.has(cacheKey)) return searchCache.get(cacheKey);
+
+      const job = (async () => {
+        const { Place } = await loadPlaces();
+        const jobs = cats.flatMap(cat =>
+          (cat === "restaurants" ? FOOD_SEARCHES[plan.foodStyle] : SEARCHES[cat]).map(recipe => ({ cat, recipe })));
+        const settled = await Promise.allSettled(jobs.map(({ cat, recipe }) =>
+          safeSearch(() => runSearch(Place, recipe, center, radius))
+            .then(places => places.map(p => placeToItem(p, cat, center)))));
+        if (googleAuthFailed) throw new Error("API key not accepted");
+        const worked = settled.filter(s => s.status === "fulfilled");
+        settled.filter(s => s.status === "rejected").forEach(s => console.warn("A Google search failed:", s.reason));
+        if (worked.length === 0) throw settled[0].reason;
+        const unique = new Map();
+        worked.flatMap(s => s.value).forEach(item => { if (item && !unique.has(item.key)) unique.set(item.key, item); });
+        return [...unique.values()];
+      })();
+      searchCache.set(cacheKey, job);
+      job.catch(() => searchCache.delete(cacheKey));   // don't remember failures
+      return job;
+    }
+
+    // ---------- Turning a Google place into one of our items ----------
+    const PRICE_WORDS = { FREE: 0, INEXPENSIVE: 1, MODERATE: 2, EXPENSIVE: 3, VERYEXPENSIVE: 4 };
+    function toPriceLevel(value) {
+      if (value === null || value === undefined) return null;
+      const word = String(value).toUpperCase().replace(/[^A-Z]/g, "").replace(/^PRICELEVEL/, "");
+      return word in PRICE_WORDS ? PRICE_WORDS[word] : null;
+    }
+    const prettyType = t => t ? t.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase()) : null;
+    const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map(([id, label]) => [id, label]));
+
+    // "10 pm", "11:30 am", "midnight", "noon"
+    function formatTime(point) {
+      const { hour = 0, minute = 0 } = point;
+      if (minute === 0 && hour === 0) return "midnight";
+      if (minute === 0 && hour === 12) return "noon";
+      const h12 = hour % 12 || 12;
+      return h12 + (minute ? ":" + String(minute).padStart(2, "0") : "") + (hour < 12 ? " am" : " pm");
+    }
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    // Is it open right now? When does it close / open? (worked out from the weekly hours)
+    function openInfo(hours, utcOffsetMinutes) {
+      const periods = hours && hours.periods;
+      if (!periods || periods.length === 0) return { open: undefined };
+      if (periods.length === 1 && periods[0].open && !periods[0].close) return { open: true, closes: null }; // 24/7
+      const offset = typeof utcOffsetMinutes === "number" ? utcOffsetMinutes : -new Date().getTimezoneOffset();
+      const local = new Date(Date.now() + offset * 60000);
+      const WEEK = 7 * 1440;
+      const now = local.getUTCDay() * 1440 + local.getUTCHours() * 60 + local.getUTCMinutes();
+      const toMin = pt => pt.day * 1440 + (pt.hour || 0) * 60 + (pt.minute || 0);
+      let next = null;
+      for (const period of periods) {
+        if (!period.open) continue;
+        const start = toMin(period.open);
+        let end = period.close ? toMin(period.close) : start + 1440;
+        if (end <= start) end += WEEK;
+        if ((now >= start && now < end) || (now + WEEK >= start && now + WEEK < end)) {
+          return { open: true, closes: period.close ? formatTime(period.close) : null };
+        }
+        const wait = (start - now + WEEK) % WEEK;
+        if (!next || wait < next.wait) next = { wait, point: period.open };
+      }
+      if (!next) return { open: false };
+      const sameDay = next.wait < 1440 && next.point.day === local.getUTCDay();
+      return { open: false, opens: (sameDay ? "" : DAY_NAMES[next.point.day] + " ") + formatTime(next.point) };
+    }
+
+    // Auto tags (DESIGN.md: "Places get tags from simple rules")
+    const TYPE_TAGS = {
+      spicy:    ["thai_restaurant", "indian_restaurant", "korean_restaurant", "mexican_restaurant", "indonesian_restaurant"],
+      fastfood: ["fast_food_restaurant", "hamburger_restaurant", "pizza_restaurant", "sandwich_shop", "meal_takeaway"],
+      healthy:  ["vegan_restaurant", "vegetarian_restaurant"],
+      sushi:    ["sushi_restaurant"],
+      seafood:  ["seafood_restaurant", "sushi_restaurant"],
+      sweets:   ["bakery", "ice_cream_shop", "dessert_shop", "confectionery", "chocolate_shop", "donut_shop"],
+      chill:    ["cafe", "coffee_shop", "movie_theater", "spa", "park", "art_gallery", "book_store", "tea_house"],
+      active:   ["bowling_alley", "amusement_center", "hiking_area", "park"],
+      sporty:   ["gym", "fitness_center", "sports_club", "ski_resort", "swimming_pool", "golf_course"],
+      quiet:    ["museum", "art_gallery", "spa", "library", "book_store"],
+      lively:   ["bar", "night_club", "pub", "amusement_center", "bowling_alley"],
+      fancy:    ["fine_dining_restaurant", "steak_house", "wine_bar"],
+      creative: ["art_gallery", "art_studio"],
+      games:    ["bowling_alley", "amusement_center", "casino"],
+      shows:    ["movie_theater", "performing_arts_theater", "concert_hall", "comedy_club"],
+      learning: ["museum", "library"]
+    };
+    const NAME_TAGS = {
+      spicy:    /thai|sichuan|szechuan|korean|indian|curry|hot ?pot|spicy|hunan|jerk/i,
+      fastfood: /burger|pizza|fries|poutine|hot ?dog|fried chicken|shawarma/i,
+      healthy:  /salad|poke|\bbowls?\b|vegan|végé|vege|juice|healthy/i,
+      sushi:    /sushi/i,
+      seafood:  /fish|seafood|oyster|poisson|huîtres|poke|lobster/i,
+      sweets:   /dessert|gelato|ice cream|crème glacée|p[aâ]tisserie|chocolat|cr[eê]pe|donut|beigne|cake|gâteau|bakery|boulangerie|waffle/i,
+      active:   /bowling|escape|arcade|mini[- ]?golf|laser|\baxe/i,
+      sporty:   /climb|escalade|skat|patin|kayak|\bbike|vélo|\bski|trampoline|\bgym\b/i,
+      lively:   /\bpub\b|brasserie|karaoke/i,
+      fancy:    /wine|\bvin\b|cocktail|steak/i,
+      creative: /pottery|poterie|ceramic|céramique|paint|peinture|craft|atelier|art studio/i,
+      games:    /escape|arcade|\bgames?\b|jeux|bowling|billiard|billard/i,
+      shows:    /jazz|comedy|comédie|theatre|théâtre|concert|music|musique|cin[eé]ma/i,
+      learning: /\bclass(es)?\b|\bcours\b|workshop|atelier|school|école|museum|musée/i
+    };
+    const CATEGORY_TAGS = {
+      classes: ["learning", "creative"], spa: ["chill", "quiet"], museums: ["learning", "quiet"],
+      cinema: ["shows", "chill"], outdoors: ["active"], games: ["games"], shows: ["shows", "lively"],
+      drinks: ["lively"], cafes: ["chill"]
+    };
+    function autoTags(item, types, cat) {
+      const tags = new Set(CATEGORY_TAGS[cat] || []);
+      for (const [tag, list] of Object.entries(TYPE_TAGS)) if (list.some(t => types.includes(t))) tags.add(tag);
+      for (const [tag, re] of Object.entries(NAME_TAGS)) if (re.test(item.name)) tags.add(tag);
+      if (item.price >= 3) tags.add("fancy");
+      return [...tags];
+    }
+    function autoHeadsUp(item) {
+      const notes = [];
+      if (item.tags.includes("spicy")) notes.push("Spicy-heavy menu (probably)");
+      if (item.open === undefined) notes.push("Hours unknown: check before going");
+      return notes;
+    }
+
+    // Up to 6 photos: a phone-sized address (about 800 px wide) for Details, a smaller one (400 px)
+    // for the Surprise card, and who took it. Making an address doesn't load anything (free).
+    function photoRefs(photos) {
+      if (!Array.isArray(photos)) return [];
+      return photos.slice(0, MAX_PHOTOS).map(p => {
+        try {
+          return {
+            big: p.getURI({ maxWidth: 800 }),
+            small: p.getURI({ maxWidth: 400 }),
+            by: (p.authorAttributions || [])
+              .map(a => ({ name: a.displayName || "", url: a.uri || null }))
+              .filter(a => a.name)
+          };
+        } catch { return null; }
+      }).filter(p => p && p.big);
+    }
+
+    function placeToItem(place, cat, center) {
+      // Reading a detail Google didn't send must never break the app
+      const get = field => { try { return place[field] ?? null; } catch { return null; } };
+      const id = get("id"), name = get("displayName");
+      if (!id || !name) return null;
+      const status = get("businessStatus");
+      if (status && !/OPERATIONAL/i.test(String(status))) return null;   // closed for good / for now
+
+      const location = get("location");
+      const spot = location ? { lat: location.lat(), lng: location.lng() } : null;
+      const types = get("types") || [];
+      if (isStoreFood(String(name), types)) return null;                 // e.g. IKEA Restaurant
+      const hours = get("regularOpeningHours");
+      const open = openInfo(hours, get("utcOffsetMinutes"));
+      const address = get("formattedAddress");
+      const rating = get("rating"), reviews = get("userRatingCount");
+
+      const item = {
+        kind: "out", key: "g:" + id, id, google: true, cat,
+        name: String(name),
+        type: get("primaryTypeDisplayName") || prettyType(get("primaryType")) || CATEGORY_LABEL[cat],
+        primaryType: get("primaryType"),
+        types: [...types],
+        address,
+        area: address ? address.split(",")[0] : null,
+        km: spot ? Math.round(kmBetween(center, spot) * 100) / 100 : null,
+        lat: spot ? spot.lat : null, lng: spot ? spot.lng : null,     // used for the nearest metro
+        rating: typeof rating === "number" ? rating : null,
+        reviews: typeof reviews === "number" ? reviews : null,
+        price: toPriceLevel(get("priceLevel")),
+        open: open.open, closes: open.closes || null, opens: open.opens || null,
+        hours: hours && hours.weekdayDescriptions ? [...hours.weekdayDescriptions] : null,
+        phone: get("nationalPhoneNumber"),
+        website: get("websiteURI"),
+        mapsUrl: get("googleMapsURI"),
+        photos: photoRefs(get("photos"))
+      };
+      item.tags = autoTags(item, types, cat);
+      item.headsUp = autoHeadsUp(item);
+      return item;
+    }
+
+    // Friendly words for things that go wrong
+    function friendlyError(err) {
+      const msg = String(err && (err.message || err));
+      if (!navigator.onLine || /could not load|Failed to fetch|NetworkError|network/i.test(msg)) {
+        return "Scotchie can't reach Google. Check your internet connection and try again.";
+      }
+      if (googleAuthFailed || /API key|API_KEY|ApiNotActivated|ApiTarget|RefererNotAllowed|PERMISSION_DENIED|403|not authorized|InvalidKey/i.test(msg)) {
+        return "Google didn't accept the key. Check the key in config.js, then reload the page.";
+      }
+      if (/RESOURCE_EXHAUSTED|quota|429|OVER_QUERY_LIMIT/i.test(msg)) {
+        return "We've hit Google's daily limit for the Demo Key. It resets tomorrow; sample places work meanwhile.";
+      }
+      return "Something went wrong while asking Google. Try again in a moment.";
+    }
+
+    // "Check Google connection" button (in Our tastes): shows which details the key returns
+    document.getElementById("gc-btn").addEventListener("click", async () => {
+      const out = document.getElementById("gc-text");
+      if (!GOOGLE_ON) { out.textContent = "No key yet: paste your key into config.js, then reload the page."; return; }
+      out.textContent = "Scotchie is sniffing around…";
+      try {
+        const center = await getLocation();
+        const { Place } = await loadPlaces();
+        const places = await safeSearch(() => runSearch(Place, { types: ["restaurant"] }, center, 3000));
+        if (googleAuthFailed) throw new Error("API key not accepted");
+        const count = field => places.filter(p => {
+          try { const v = p[field]; return v !== null && v !== undefined && v !== ""; } catch { return false; }
+        }).length;
+        const rows = [
+          ["Rating (stars)", "rating"], ["Number of ratings", "userRatingCount"], ["Price level", "priceLevel"],
+          ["Opening hours", "regularOpeningHours"], ["Phone", "nationalPhoneNumber"], ["Website", "websiteURI"],
+          ["Address", "formattedAddress"], ["Google Maps link", "googleMapsURI"]
+        ];
+        out.textContent =
+          `It works! Google sent ${places.length} restaurants ${usingDowntown ? "near downtown Montreal" : "near you"}.\n` +
+          (fieldList === BASIC_FIELDS ? "Heads-up: the key refused the extra details, so only basics come through.\n" : "") +
+          rows.map(([label, field]) => `${count(field) ? "✓" : "✗"} ${label}: ${count(field)} of ${places.length} places`).join("\n");
+      } catch (err) {
+        console.error(err);
+        out.textContent = friendlyError(err);
+      }
+    });
+
+    // ============================================================
+    // FAVOURITES (hearts)
+    // ============================================================
+    // We keep a full copy of each hearted item, so it stays even when
+    // the search results change.
+    let favs = readJSON(KEYS.favs) || [];
+    const isFav = item => favs.some(f => f.key === item.key);
+    function toggleFav(item) {
+      if (isFav(item)) {
+        favs = favs.filter(f => f.key !== item.key);
+        toast("Removed from favourites");
+      } else {
+        favs = [item, ...favs];
+        toast("Saved to favourites!");
+      }
+      // Photo addresses expire and Google doesn't allow storing them, so favourites are saved without them
+      writeJSON(KEYS.favs, favs.map(({ photos, ...rest }) => rest));
+      if (RENDER[currentScreen]) RENDER[currentScreen]();
+    }
+    const findItem = key =>
+      currentList.find(i => i.key === key) || STAY_IN.find(i => i.key === key) ||
+      PLACES.find(p => p.key === key) || favs.find(f => f.key === key);
+
+    // Remember which drawing and tint each card showed, so Details starts with the same one
+    const shownArt = new Map();   // key -> { name, tint }
+
+    // One card in a list (results or favourites). avoid = drawings on the cards just before it.
+    function resultCard(item, index, avoid = [], used = null) {
+      const art = artFor(item, avoid, used);
+      shownArt.set(item.key, { name: art, tint: index });
+      const card = document.createElement("article");
+      card.className = "result";
+      card.tabIndex = 0;
+      card.dataset.key = item.key;
+      const stats = item.kind === "out"
+        ? `<div class="result-stats">
+             ${item.rating != null ? `<span class="stars">★ ${item.rating}</span>` : ""}
+             <span>${esc(costText(item))}</span>
+             <span class="${item.open === true ? "open-yes" : "open-no"}">${esc(openText(item))}</span>
+           </div>
+           ${metroChipHTML(item)}`
+        : `<div class="result-desc">${esc(item.desc)}</div>
+           <div class="mini-chips">
+             <span class="mini-chip">${costText(item)}</span>
+             ${item.tags.map(t => `<span class="mini-chip">${esc(TAG_LABELS[t])}</span>`).join("")}
+           </div>`;
+      card.innerHTML = `
+        <div class="photo art" style="background:${tintAt(index)}">${artHTML(art, iconFor(item))}</div>
+        <div class="result-body">
+          <div class="result-name">${esc(item.name)}</div>
+          <div class="result-type">${icon(iconFor(item))}<span>${esc(typeText(item))}</span></div>
+          ${stats}
+        </div>
+        <button class="heart-btn ${isFav(item) ? "on" : ""}" aria-pressed="${isFav(item)}"
+          aria-label="${isFav(item) ? "Remove from" : "Save to"} favourites">${icon("heart")}</button>`;
+      return card;
+    }
+    // Fill a list with cards. Neighbours (beside and above, in two columns) never get the same drawing.
+    // In two columns, the card side by side is 1 back and the one above is 2 back,
+    // so avoiding the last 2 drawings covers both layouts.
+    function fillList(listEl, items) {
+      const shown = [], used = new Map();
+      listEl.replaceChildren(...items.map((item, i) => {
+        const card = resultCard(item, i, shown.slice(-2), used);
+        const name = shownArt.get(item.key).name;
+        shown.push(name);
+        used.set(name, (used.get(name) || 0) + 1);
+        return card;
+      }));
+    }
+    // Clicking a card opens Details; clicking its heart saves it
+    function handleListClick(e, getItem) {
+      const card = e.target.closest(".result");
+      if (!card) return;
+      const item = getItem(card.dataset.key);
+      if (!item) return;
+      if (e.target.closest(".heart-btn")) toggleFav(item);
+      else openDetails(item);
+    }
+    function handleListKey(e, getItem) {
+      if (e.key !== "Enter" || !e.target.classList.contains("result")) return;
+      const item = getItem(e.target.dataset.key);
+      if (item) openDetails(item);
+    }
+
+    const favList = document.getElementById("f-list");
+    function renderFavs() {
+      fillList(favList, favs);
+      document.getElementById("f-empty").hidden = favs.length > 0;
+      const meta = document.getElementById("f-meta");
+      meta.hidden = favs.length === 0;
+      meta.textContent = favs.length === 1 ? "1 saved idea" : favs.length + " saved ideas";
+    }
+    favList.addEventListener("click", e => handleListClick(e, key => favs.find(f => f.key === key)));
+    favList.addEventListener("keydown", e => handleListKey(e, key => favs.find(f => f.key === key)));
+    document.getElementById("f-find").addEventListener("click", () => go("home"));
+
+    // ============================================================
+    // 3. RESULTS
+    // ============================================================
+    let resultsMode = "out";     // "in" = stay in, "out" = go out
+    let resultsSort = "match";
+    let resultsState = "ready";  // "loading", "error" or "ready"
+    let resultsError = "";
+    let currentMatches = [];     // matches with their taste scores
+    let currentList = [];        // the items shown, in order (used by "next idea")
+    let resultsTicket = 0;       // makes sure an old, slow search can't overwrite a newer one
+
+    function openResults(mode) {
+      resultsMode = mode;
+      resultsSort = "match";
+      loadResults();
+      go("results");
+    }
+    async function loadResults() {
+      const ticket = ++resultsTicket;
+      if (resultsMode === "in") {
+        currentMatches = stayInMatches();
+        resultsState = "ready";
+        return;
+      }
+      resultsState = "loading";
+      try {
+        const matches = await goOutMatches();
+        if (ticket !== resultsTicket) return;
+        currentMatches = matches;
+        resultsState = "ready";
+      } catch (err) {
+        if (ticket !== resultsTicket) return;
+        console.error(err);
+        resultsState = "error";
+        resultsError = friendlyError(err);
+      }
+      if (currentScreen === "results") renderResults();
+    }
+    const whoseText = () => plan.whose === "both" ? "both your tastes" : people[plan.whose].name + "'s tastes";
+
+    const rList = document.getElementById("r-list");
+    function renderResults() {
+      const loading = resultsState === "loading", failed = resultsState === "error";
+      document.getElementById("r-kicker").textContent = resultsMode === "in" ? "Staying in" : "Going out";
+      document.getElementById("r-loading").hidden = !loading;
+      document.getElementById("r-error").hidden = !failed;
+      document.getElementById("r-error-text").textContent = resultsError;
+      document.getElementById("r-samples").hidden = useSamples;
+      if (loading || failed) {
+        document.getElementById("r-meta").textContent = loading ? "Searching…" : "";
+        document.getElementById("r-loading-text").textContent = "Looking for good spots " + placeText() + ".";
+        ["r-sorts", "r-strip", "r-empty", "r-attrib"].forEach(id => { document.getElementById(id).hidden = true; });
+        rList.innerHTML = "";
+        currentList = [];
+        return;
+      }
+
+      const sorts = resultsMode === "in"
+        ? [["match", "Best match"], ["cheapest", "Cheapest"]]
+        : [["match", "Best match"], ["rating", "Best rated"], ["closest", "Closest"], ["cheapest", "Cheapest"]];
+      const sortBox = document.getElementById("r-sorts");
+      sortBox.innerHTML = sorts.map(([id, label]) => `<button class="pill" data-sort="${id}">${label}</button>`).join("");
+      markOn(sortBox.querySelectorAll(".pill"), p => p.dataset.sort === resultsSort);
+
+      const matches = sortMatches(currentMatches, resultsSort);
+      currentList = matches.map(m => m.item);
+
+      const out = resultsMode === "out";
+      const where = !out ? [] : useSamples ? ["sample places", ...(chosenSpot() ? [placeText()] : [])] : [placeText()];
+      const bits = [
+        matches.length === 1 ? "1 idea" : matches.length + " ideas",
+        ...where,
+        budgetText(),
+        ...(out ? ["within " + metresText(plan.radius)] : []),
+        ...(out && plan.metroOn ? ["max " + plan.metroMins + " min from a metro"] : []),
+        ...(out && plan.onlyNew ? ["only new places"] : []),
+        ...(out && plan.openNow ? ["open now"] : []),
+        "sorted for " + whoseText()
+      ];
+      document.getElementById("r-meta").textContent = bits.join(" · ");
+
+      fillList(rList, currentList);
+      document.getElementById("r-empty").hidden = currentList.length > 0;
+      document.getElementById("r-sorts").hidden = currentList.length < 2;
+      document.getElementById("r-strip").hidden = currentList.length < 2;
+      document.getElementById("r-attrib").hidden = !(out && !useSamples && currentList.length > 0);
+    }
+    document.getElementById("r-sorts").addEventListener("click", e => {
+      const pill = e.target.closest(".pill");
+      if (!pill) return;
+      resultsSort = pill.dataset.sort;
+      renderResults();
+    });
+    rList.addEventListener("click", e => handleListClick(e, findItem));
+    rList.addEventListener("keydown", e => handleListKey(e, findItem));
+    document.getElementById("r-pick").addEventListener("click", () => startSurprise(currentMatches));
+    document.getElementById("r-retry").addEventListener("click", () => { loadResults(); renderResults(); });
+    document.getElementById("r-samples").addEventListener("click", () => {
+      useSamples = true;
+      updateModeBadge();
+      loadResults();
+      renderResults();
+    });
+
+    // ============================================================
+    // 4. DETAILS
+    // ============================================================
+    let detailItem = null;
+    function openDetails(item) {
+      detailItem = item;
+      markSeen(item);
+      go("details");
+    }
+    // Places we've opened (newest first, the last 500), for "Show us something new"
+    let seen = readJSON(KEYS.seen) || [];
+    function markSeen(item) {
+      seen = [item.key, ...seen.filter(k => k !== item.key)].slice(0, 500);
+      writeJSON(KEYS.seen, seen);
+    }
+
+    function chip(kind, iconName, text) {
+      const el = document.createElement("span");
+      el.className = "fit " + kind;
+      el.innerHTML = icon(iconName);
+      el.append(text);               // text added safely (names come from you or Google)
+      return el;
+    }
+
+    // Good reasons this fits, based on tastes, budget and distance
+    function whyChips(item) {
+      const chips = [];
+      whoIds().forEach(id => {
+        item.tags.forEach(t => {
+          if (people[id].ratings[t] === "love") {
+            chips.push(chip("good", "heart", `${people[id].name}: loves ${TAG_LABELS[t].toLowerCase()}`));
+          }
+        });
+      });
+      const cost = costOf(item), limit = budgetLimit();
+      if (cost === 0) chips.push(chip("good", "dollar", "Free!"));
+      else if (cost != null && cost <= limit) chips.push(chip("good", "dollar", cost < limit ? "Under budget" : "Right on budget"));
+      if (item.kind === "out" && item.open === true) chips.push(chip("good", "clock", "Open now"));
+      if (item.kind === "out" && item.km != null && item.km <= 2) chips.push(chip("good", "pin", "Close by"));
+      if (item.kind === "out" && item.rating >= 4.5) chips.push(chip("good", "sparkle", "Loved by others"));
+      if (item.kind === "in") chips.push(chip("good", "sofa", "No need to go out"));
+      return chips;
+    }
+
+    // Things to watch out for
+    function headsUpChips(item) {
+      // "Price unknown" is already shown in the price box (older favourites may still have it)
+      const chips = (item.headsUp || []).filter(t => t !== "Price unknown").map(text => chip("warn", "warn", text));
+      whoIds().forEach(id => {
+        const p = people[id];
+        item.tags.forEach(t => {
+          const r = p.ratings[t];
+          if (r === "avoid") chips.push(chip("warn", "warn", `${p.name} finds ${TAG_LABELS[t].toLowerCase()} meh`));
+          if (r === "never") chips.push(chip("warn", "warn", `${p.name} said never to ${TAG_LABELS[t].toLowerCase()}`));
+        });
+        const isFood = item.food || ["restaurants", "cafes"].includes(item.cat);
+        if (isFood && p.notes.trim()) chips.push(chip("warn", "warn", `Check ${p.name}'s allergies & never-evers`));
+      });
+      const cost = costOf(item), limit = budgetLimit();
+      if (cost != null && cost > limit) chips.push(chip("warn", "dollar", "Over your budget"));
+      if (item.kind === "out" && item.open === false) chips.push(chip("warn", "clock", "Closed right now"));
+      return chips;
+    }
+
+    function infoRow(iconName, label, text) {
+      const li = document.createElement("li");
+      li.innerHTML = `${icon(iconName)}<div><small>${label}</small><span></span></div>`;
+      li.querySelector("span").textContent = text;
+      return li;
+    }
+
+    // Hours: only today's, with "See all hours" to open the whole week.
+    // Google lists the week like "Monday: 11:00 AM – 10:00 PM".
+    const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    function hoursRow(item) {
+      const lines = !item.hours ? [] : Array.isArray(item.hours) ? item.hours : [item.hours];
+      if (lines.length === 0) return infoRow("clock", "Hours", "Not listed");
+      const status = item.open !== undefined ? "(" + openText(item) + ")" : "";
+      if (lines.length === 1) return infoRow("clock", "Hours", [lines[0], status].filter(Boolean).join("\n"));
+
+      const todayName = WEEKDAYS[new Date().getDay()].toLowerCase();
+      const today = lines.find(l => l.toLowerCase().startsWith(todayName));
+      const todayText = today ? "Today: " + today.replace(/^[^:]+:\s*/, "") : "";
+      const li = infoRow("clock", "Hours", [todayText, status].filter(Boolean).join("\n"));
+      const box = li.querySelector("div");
+      const btn = document.createElement("button");
+      btn.className = "hours-toggle";
+      const all = document.createElement("div");
+      all.className = "hours-all";
+      lines.forEach(line => {
+        const row = document.createElement("span");
+        row.textContent = line;
+        if (line === today) row.className = "today";
+        all.append(row);
+      });
+      const setOpen = open => {
+        all.hidden = !open;
+        btn.textContent = open ? "Hide hours" : "See all hours";
+        btn.setAttribute("aria-expanded", open);
+      };
+      setOpen(!today);    // if we can't tell which line is today, just show the week
+      btn.addEventListener("click", () => setOpen(all.hidden));
+      box.append(btn, all);
+      return li;
+    }
+
+    // ============================================================
+    // PHOTO GALLERY (Details) and REAL PHOTOS (Details + Surprise only)
+    // Google places: up to 6 real photos. The one on screen loads first, then ONE photo ahead
+    // (never more) loads quietly so the next swipe is instant. Loaded photos stay in memory while the app is open, so
+    // reopening a place doesn't load (or pay for) them again.
+    // Sample places, stay-in ideas and favourites from earlier visits show drawings.
+    // ============================================================
+    const MAX_PHOTOS = 6;
+    const photoMemory = new Map();   // gallery key -> { slides, urls (index -> loading/loaded picture), tint, nap }
+    // To see the "camera needs a nap" message, open the app with ?photos=nap in the address
+    const PHOTOS_NAP_TEST = new URLSearchParams(location.search).get("photos") === "nap";
+    const NAP_LINE = `${CAT_NAME}'s camera needs a nap. Photos are back tomorrow!`;
+    // Becomes true the first time a photo fails (no permission, daily limit reached, no internet…).
+    // From then on we stop asking Google for photos until the app is opened again.
+    let photosNapping = PHOTOS_NAP_TEST;
+
+    const hasPhotos = item => item.kind === "out" && Array.isArray(item.photos) && item.photos.length > 0;
+    // "photos" = show real photos, "nap" = should have photos but the camera is napping,
+    // "drawings" = this place never had photos (samples, stay-in ideas, saved favourites)
+    function photoStatus(item) {
+      if (PHOTOS_NAP_TEST) return "nap";
+      if (!hasPhotos(item)) return "drawings";
+      return photosNapping ? "nap" : "photos";
+    }
+
+    // Loads one photo address, only once per app session. The finished picture is kept in
+    // memory (photoCache), so showing it again later uses the copy instead of downloading.
+    // The picture is only put on screen after it has fully loaded: never a broken image.
+    const photoCache = new Map();    // address -> promise of the loaded <img>
+    function loadPhoto(url) {
+      if (!photoCache.has(url)) {
+        const job = new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => (img.naturalWidth > 0 ? resolve(img) : reject(new Error("Empty photo")));
+          img.onerror = () => reject(new Error("Photo didn't load"));
+          img.src = url;
+        });
+        job.catch(() => { photoCache.delete(url); photoFailed(); });
+        photoCache.set(url, job);
+      }
+      return photoCache.get(url);
+    }
+    // A photo failed: quietly switch everything back to drawings + the nap line
+    function photoFailed() {
+      if (photosNapping) return;
+      photosNapping = true;
+      console.warn("A Google photo didn't load: showing drawings for the rest of this visit.");
+      if (currentScreen === "details" && detailItem && hasPhotos(detailItem)) {
+        closeViewer();
+        renderGallery(detailItem);
+      }
+      if (currentScreen === "surprise") paintSurpriseArt();
+    }
+
+    // "Photo: Jane Doe" (with a link to their Google Maps profile if there is one)
+    function creditHTML(photo) {
+      if (!photo.by || photo.by.length === 0) return "";
+      const names = photo.by.map(a => a.url
+        ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>`
+        : esc(a.name)).join(", ");
+      return "Photo: " + names;
+    }
+
+    // The slides for a place: { kind: "photo", photo, name } (real photo with its drawing as the backup),
+    // { kind: "drawing", name }, or { kind: "icon" } only if the drawings folder is missing.
+    // Every slide knows its backup icon.
+    function gallerySlides(item, firstDrawing, status) {
+      const ic = iconFor(item);
+      if (status === "photos") {
+        const name = ART.ready ? firstDrawing || artFor(item) : null;
+        return item.photos.slice(0, MAX_PHOTOS).map(photo => ({ kind: "photo", photo, name, icon: ic }));
+      }
+      const m = artMatch(item);
+      if (!m) return [1, 2, 3].map(() => ({ kind: "icon", icon: ic }));
+      // Test filler: the place's own drawing, then its other options, then a few others
+      let names = [firstDrawing || artFor(item), ...m.options];
+      const others = ART.drawings.filter(n => !names.includes(n));
+      let seed = hashOf(item.key);
+      while (new Set(names).size < 4 && others.length) names.push(others.splice(seed++ % others.length, 1)[0]);
+      names = [...new Set(names)].slice(0, 4);
+      return names.map(name => ({ kind: "drawing", name, icon: ic })).slice(0, MAX_PHOTOS);
+    }
+
+    // Gets the picture for one slide. Returns its address, or null for "show the icon".
+    function loadSlide(slide) {
+      if (slide.kind === "drawing") return Promise.resolve(artUrl(slide.name));
+      if (slide.kind === "photo") return loadPhoto(slide.photo.big).then(img => img.src);
+      return Promise.resolve(null);
+    }
+
+    function galleryFor(item) {
+      const status = photoStatus(item);
+      const nap = status === "nap";
+      const memoKey = item.key + "|" + status + (ART.ready ? "" : "|icons");
+      if (!photoMemory.has(memoKey)) {
+        const seen = shownArt.get(item.key);
+        const slides = gallerySlides(item, seen && seen.name, status);
+        photoMemory.set(memoKey, {
+          memoKey, nap,
+          slides: nap ? slides.slice(0, 1) : slides,
+          urls: new Map(),
+          ready: new Set(),   // slides whose picture has finished loading
+          tint: seen ? seen.tint : hashOf(item.key)
+        });
+      }
+      return photoMemory.get(memoKey);
+    }
+    // Starts loading slide i the first time only; afterwards it comes from memory
+    function ensureLoaded(g, i) {
+      if (!g.urls.has(i)) {
+        g.urls.set(i, loadSlide(g.slides[i])
+          .catch(err => { console.warn(err); return null; })
+          .then(url => { g.ready.add(i); return url; }));
+      }
+      return g.urls.get(i);
+    }
+
+    // A carousel = a swipeable row of slides + dots underneath (used on Details and full screen)
+    function setUpCarousel(track, dots) {
+      const c = { track, dots, g: null, index: 0, frame: 0 };
+      track.addEventListener("scroll", () => {
+        cancelAnimationFrame(c.frame);
+        c.frame = requestAnimationFrame(() => {
+          if (!c.g) return;
+          const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+          if (i !== c.index) showSlide(c, i);
+        });
+      }, { passive: true });
+      dots.addEventListener("click", e => {
+        const dot = e.target.closest(".dot");
+        if (dot) goToSlide(c, Number(dot.dataset.index), true);
+      });
+      return c;
+    }
+    function fillCarousel(c, g, makeSlide) {
+      c.g = g;
+      c.index = 0;
+      c.track.replaceChildren(...g.slides.map((slide, i) => {
+        const el = makeSlide(i);
+        el.querySelector(".frame").style.background = tintAt(g.tint + i);
+        return el;
+      }));
+      c.dots.replaceChildren(...(g.slides.length < 2 ? [] : g.slides.map((_, i) => {
+        const dot = document.createElement("button");
+        dot.className = "dot";
+        dot.dataset.index = i;
+        dot.setAttribute("aria-label", `Photo ${i + 1} of ${g.slides.length}`);
+        return dot;
+      })));
+      c.track.scrollLeft = 0;
+      // Photos loaded on an earlier visit show right away; new ones wait to be swiped to
+      g.slides.forEach((_, i) => { if (g.urls.has(i)) paintSlide(c, i); });
+      showSlide(c, 0);
+    }
+    function showSlide(c, i) {
+      c.index = Math.max(0, Math.min(i, c.g.slides.length - 1));
+      c.dots.querySelectorAll(".dot").forEach((d, n) => {
+        d.classList.toggle("on", n === c.index);
+        d.setAttribute("aria-current", n === c.index);
+      });
+      paintSlide(c, c.index);
+      preloadNext(c, c.index);
+    }
+    // Once the photo on screen has loaded, quietly load the next one (only one ahead)
+    function preloadNext(c, i) {
+      const g = c.g;
+      ensureLoaded(g, i).then(() => {
+        if (c.g !== g || c.index !== i || photosNapping) return;   // moved on, or the camera is napping
+        if (i + 1 < g.slides.length) ensureLoaded(g, i + 1);
+      });
+    }
+    function goToSlide(c, i, smooth) {
+      c.track.scrollTo({ left: i * c.track.clientWidth, behavior: smooth ? "smooth" : "auto" });
+      showSlide(c, i);
+    }
+    async function paintSlide(c, i) {
+      const frame = c.track.children[i] && c.track.children[i].querySelector(".frame");
+      if (!frame || frame.dataset.painted) return;
+      frame.dataset.painted = "yes";
+      const slide = c.g.slides[i];
+      if (slide.kind === "photo") {
+        const drawing = slide.name ? `<img src="${artUrl(slide.name)}" alt="" data-fallback="${slide.icon}">` : icon(slide.icon);
+        const alreadyLoaded = c.g.ready.has(i);
+        const job = ensureLoaded(c.g, i);
+        // While it loads: slide 1 shows its drawing, slides 2-6 a soft shimmer in the slide's colour
+        if (!alreadyLoaded) frame.innerHTML = i === 0 ? drawing : '<span class="shimmer" aria-hidden="true"></span>';
+        const url = await job;
+        if (!frame.isConnected) return;
+        if (!url) { frame.innerHTML = drawing; return; }   // failed: the drawing (and the nap line appears)
+        const old = [...frame.children];
+        const img = document.createElement("img");
+        img.className = "real-photo" + (alreadyLoaded ? "" : " fade");
+        img.alt = "Photo of " + cleanName(detailItem ? detailItem.name : "");
+        img.src = url;
+        frame.append(img);
+        frame.classList.add("has-photo");
+        if (creditHTML(slide.photo)) frame.insertAdjacentHTML("beforeend", `<span class="credit">${creditHTML(slide.photo)}</span>`);
+        if (alreadyLoaded) { old.forEach(n => n.remove()); return; }
+        // Fade in on top of the drawing/shimmer, then tidy those away
+        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("in")));
+        setTimeout(() => old.forEach(n => n.remove()), 350);
+        return;
+      }
+      const url = await ensureLoaded(c.g, i);
+      if (!url) { frame.innerHTML = icon(slide.icon); return; }
+      const label = ART.labels[slide.name] || "Drawing";
+      frame.innerHTML = `<img src="${url}" alt="${esc(label)}" data-fallback="${slide.icon}">`;
+    }
+
+    const detailCarousel = setUpCarousel(document.getElementById("d-track"), document.getElementById("d-dots"));
+    function renderGallery(item) {
+      const g = galleryFor(item);
+      const nap = document.getElementById("d-nap");
+      nap.textContent = NAP_LINE;
+      nap.hidden = !g.nap;
+      if (detailCarousel.g === g) return;   // already showing (e.g. after tapping the heart)
+      fillCarousel(detailCarousel, g, i => {
+        // A tappable box (not a <button>) so the photo credit link inside it works
+        const el = document.createElement("div");
+        el.className = "slide";
+        el.dataset.index = i;
+        el.tabIndex = 0;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", `Photo ${i + 1} of ${g.slides.length}, tap to view full screen`);
+        el.innerHTML = '<span class="frame"></span>';
+        return el;
+      });
+    }
+    detailCarousel.track.addEventListener("click", e => {
+      if (e.target.closest("a")) return;             // the credit link opens the photographer's page
+      const slide = e.target.closest(".slide");
+      if (slide) openViewer(Number(slide.dataset.index));
+    });
+    detailCarousel.track.addEventListener("keydown", e => {
+      const slide = e.target.closest(".slide");
+      if (slide && (e.key === "Enter" || e.key === " ") && e.target === slide) {
+        e.preventDefault();
+        openViewer(Number(slide.dataset.index));
+      }
+    });
+
+    // Full-screen view
+    const viewer = document.getElementById("viewer");
+    const viewerCarousel = setUpCarousel(document.getElementById("v-track"), document.getElementById("v-dots"));
+    function openViewer(index) {
+      fillCarousel(viewerCarousel, detailCarousel.g, () => {
+        const el = document.createElement("div");
+        el.className = "vslide";
+        el.innerHTML = '<div class="frame"></div>';
+        return el;
+      });
+      viewer.hidden = false;
+      document.body.style.overflow = "hidden";
+      goToSlide(viewerCarousel, index, false);
+      document.getElementById("v-close").focus();
+    }
+    function closeViewer() {
+      if (viewer.hidden) return;
+      viewer.hidden = true;
+      document.body.style.overflow = "";
+      goToSlide(detailCarousel, viewerCarousel.index, false);   // Details shows the photo you ended on
+    }
+    document.getElementById("v-close").addEventListener("click", closeViewer);
+    document.addEventListener("keydown", e => {
+      if (viewer.hidden) return;
+      if (e.key === "Escape") closeViewer();
+      if (e.key === "ArrowRight") goToSlide(viewerCarousel, viewerCarousel.index + 1, true);
+      if (e.key === "ArrowLeft") goToSlide(viewerCarousel, viewerCarousel.index - 1, true);
+    });
+
+    function renderDetails() {
+      const item = detailItem;
+      const out = item.kind === "out";
+      renderGallery(item);
+      const heart = document.getElementById("d-heart");
+      heart.classList.toggle("on", isFav(item));
+      heart.setAttribute("aria-pressed", isFav(item));
+      heart.setAttribute("aria-label", (isFav(item) ? "Remove from" : "Save to") + " favourites");
+
+      document.getElementById("d-name").textContent = item.name;
+      document.getElementById("d-sub").textContent = out
+        ? [item.type, item.area].filter(Boolean).join(" · ")
+        : "Stay in · " + item.desc;
+      const metroBox = document.getElementById("d-metro");
+      metroBox.innerHTML = metroChipHTML(item);
+      metroBox.hidden = !metroBox.innerHTML;
+
+      // Stat boxes: only the ones we actually know
+      const stats = [];
+      if (out) {
+        if (item.rating != null) {
+          stats.push(["★ " + item.rating, item.reviews != null ? item.reviews.toLocaleString("en-CA") + " ratings" : "rating"]);
+        }
+        stats.push(item.price == null
+          ? ["?", "price unknown"]
+          : [costText(item), item.price === 0 ? "for two" : "~$" + costOf(item) + " for two"]);
+        if (item.km != null) stats.push([kmText(item.km), "away"]);
+      } else {
+        stats.push([costText(item), "for two"], [TAG_LABELS[item.tags[0]], "vibe"], ["0 km", "you're home!"]);
+      }
+      const statBox = document.getElementById("d-stats");
+      statBox.style.gridTemplateColumns = `repeat(${stats.length}, 1fr)`;
+      statBox.innerHTML = stats
+        .map(([big, small]) => `<div class="stat"><b>${esc(big)}</b><small>${esc(small)}</small></div>`).join("");
+
+      document.getElementById("d-why-title").textContent =
+        plan.whose === "both" ? "Why it fits you both" : "Why it fits " + people[plan.whose].name;
+      document.getElementById("d-why").replaceChildren(...whyChips(item));
+      const heads = headsUpChips(item);
+      document.getElementById("d-heads").replaceChildren(...heads);
+      document.getElementById("d-heads-box").hidden = heads.length === 0;
+
+      const info = document.getElementById("d-info");
+      if (out) {
+        const rows = [
+          hoursRow(item),
+          infoRow("pin", "Address", item.address || "Not listed"),
+          infoRow("phone", "Phone", item.phone || "Not listed")
+        ];
+        if (item.website) rows.push(infoRow("globe", "Website", item.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
+        info.replaceChildren(...rows);
+      } else {
+        info.replaceChildren(
+          infoRow("bag", "What you'll need", item.need),
+          infoRow("dollar", "Rough cost for two", costText(item)),
+          infoRow("tag", "Good for", item.tags.map(t => TAG_LABELS[t]).join(", ")));
+      }
+
+      const hasWeb = out && !!item.website;
+      const hasCall = out && !!item.phone && !item.sample;
+      document.getElementById("d-go").hidden = !out;
+      document.getElementById("d-web").hidden = !hasWeb;
+      document.getElementById("d-call").hidden = !hasCall;
+      const contact = document.getElementById("d-contact");
+      contact.hidden = !hasWeb && !hasCall;
+      contact.style.gridTemplateColumns = hasWeb && hasCall ? "1fr 1fr" : "1fr";
+      document.getElementById("d-ideas").hidden = out;
+      document.getElementById("d-attrib").hidden = !item.google;
+    }
+
+    document.getElementById("d-heart").addEventListener("click", () => toggleFav(detailItem));
+    // Opens this exact place in Google Maps (or a search, for sample places)
+    document.getElementById("d-go").addEventListener("click", () => {
+      const item = detailItem;
+      let url = item.mapsUrl;
+      if (!url) {
+        url = "https://www.google.com/maps/search/?api=1&query=" +
+          encodeURIComponent(cleanName(item.name) + (item.address && !item.sample ? ", " + item.address : ", Montreal"));
+        if (item.google) url += "&query_place_id=" + encodeURIComponent(item.id);
+      }
+      window.open(url, "_blank", "noopener");
+    });
+    document.getElementById("d-web").addEventListener("click", () => {
+      if (detailItem.website) window.open(detailItem.website, "_blank", "noopener");
+    });
+    document.getElementById("d-call").addEventListener("click", () => {
+      if (detailItem.phone) location.href = "tel:" + detailItem.phone.replace(/[^\d+]/g, "");
+    });
+    document.getElementById("d-ideas").addEventListener("click", () => {
+      window.open("https://www.google.com/search?q=" + encodeURIComponent(detailItem.name + " ideas"), "_blank", "noopener");
+    });
+    // "Not feeling it": show the next idea from the same list
+    document.getElementById("d-next").addEventListener("click", () => {
+      let list = currentList.some(i => i.key === detailItem.key) ? currentList : null;
+      if (!list && detailItem.kind === "in") list = stayInMatches().sort(SORTS.match).map(m => m.item);
+      if (!list) { toast("Open a list of ideas to flip through more"); return; }
+      const others = list.filter(i => i.key !== detailItem.key);
+      if (others.length === 0) { toast("That's the only idea that fits right now"); return; }
+      const index = list.findIndex(i => i.key === detailItem.key);
+      detailItem = list[(index + 1) % list.length] || others[0];
+      renderDetails();
+      window.scrollTo(0, 0);
+    });
+
+    // ============================================================
+    // 5. SURPRISE US
+    // ============================================================
+    const CAT_LINES = [
+      "Hmm… I choose THIS one!",
+      "My whiskers are tingling… this one!",
+      "Purr-fect. Go with this!",
+      "I sniffed around. Trust me on this one.",
+      "Meow. Final answer.",
+      "I'd knock everything else off the table for this."
+    ];
+    let surprisePool = [];
+    let surprisePick = null;
+    let surpriseLoading = false;
+
+    // pool = list of matches, or a promise of one (when Google is searching)
+    async function startSurprise(pool) {
+      surprisePick = null;
+      surprisePool = [];
+      surpriseLoading = true;
+      go("surprise");
+      let matches;
+      try {
+        matches = await pool;
+      } catch (err) {
+        console.error(err);
+        surpriseLoading = false;
+        toast(friendlyError(err));
+        if (currentScreen === "surprise") history.back();
+        return;
+      }
+      surpriseLoading = false;
+      if (!matches.length) {
+        toast("Nothing fits right now. Try a bigger budget or distance!");
+        if (currentScreen === "surprise") history.back();
+        return;
+      }
+      surprisePool = matches;
+      spin();
+      if (currentScreen === "surprise") renderSurprise();
+    }
+    // Uses the current budget, tastes and Stay in / Go out choice
+    function surpriseFromHome() {
+      if (plan.where === "in") startSurprise(stayInMatches());
+      else if (plan.where === "out") startSurprise(goOutMatches());
+      else startSurprise(goOutMatches(ANY_CATS).catch(() => []).then(outside => [...stayInMatches(), ...outside]));
+    }
+    // Pick at random among the better half of the matches (never the same one twice in a row)
+    function spin() {
+      const sorted = sortMatches(surprisePool, "match");
+      let good = sorted.slice(0, Math.max(3, Math.ceil(sorted.length / 2)));
+      if (good.length > 1 && surprisePick) good = good.filter(m => m.item.key !== surprisePick.key);
+      surprisePick = good[Math.floor(Math.random() * good.length)].item;
+    }
+    function renderSurprise() {
+      const item = surprisePick;
+      const waiting = !item;
+      document.getElementById("s-buttons").hidden = waiting;
+      document.getElementById("s-art").hidden = waiting;
+      if (!waiting) paintSurpriseArt();
+      else document.getElementById("s-credit").hidden = true;
+      if (waiting) {
+        document.getElementById("s-line").textContent = `${CAT_NAME} is sniffing around…`;
+        document.getElementById("s-kicker").textContent = "HOLD ON…";
+        document.getElementById("s-name").textContent = "Looking for something good";
+        document.getElementById("s-meta").textContent = useSamples ? "" : "Asking Google about places " + placeText();
+        return;
+      }
+      document.getElementById("s-line").textContent = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+      document.getElementById("s-kicker").textContent = item.kind === "in" ? "TONIGHT YOU'RE STAYING IN FOR…" : "TONIGHT YOU'RE GOING TO…";
+      document.getElementById("s-name").textContent = item.name;
+      document.getElementById("s-meta").textContent = item.kind === "in"
+        ? `Stay in · ${costText(item)}`
+        : [item.type, item.rating != null ? "★ " + item.rating : null, costText(item), item.km != null ? kmText(item.km) : null]
+            .filter(Boolean).join(" · ");
+      const card = document.getElementById("s-card");
+      card.classList.remove("pop");
+      void card.offsetWidth;          // restart the little "pop" animation
+      card.classList.add("pop");
+    }
+    // The pick's picture: its drawing first, then (Google places only) a small real photo once it has loaded.
+    // If the photo fails, the drawing stays with the "camera needs a nap" line.
+    function paintSurpriseArt() {
+      const item = surprisePick;
+      if (!item) return;
+      const art = document.getElementById("s-art");
+      const credit = document.getElementById("s-credit");
+      const seen = shownArt.get(item.key);
+      art.style.background = tintAt(seen ? seen.tint : hashOf(item.key));
+      art.innerHTML = artHTML(seen ? seen.name : artFor(item), iconFor(item));
+      const status = photoStatus(item);
+      credit.hidden = status !== "nap";
+      credit.textContent = status === "nap" ? NAP_LINE : "";
+      if (status !== "photos") return;
+      const photo = item.photos[0];
+      loadPhoto(photo.small).then(img => {
+        if (surprisePick !== item || currentScreen !== "surprise") return;   // already spun again / left
+        const photoEl = document.createElement("img");
+        photoEl.className = "real-photo fade";
+        photoEl.alt = "Photo of " + cleanName(item.name);
+        photoEl.src = img.src;
+        const old = [...art.children];
+        art.append(photoEl);                       // fades in over the drawing
+        requestAnimationFrame(() => requestAnimationFrame(() => photoEl.classList.add("in")));
+        setTimeout(() => old.forEach(n => n.remove()), 350);
+        credit.innerHTML = creditHTML(photo);
+        credit.hidden = !credit.innerHTML;
+      }).catch(() => {});   // photoFailed() already switched to the drawing + nap line
+    }
+
+    document.getElementById("s-yes").addEventListener("click", () => openDetails(surprisePick));
+    document.getElementById("s-again").addEventListener("click", () => {
+      if (surprisePool.length < 2) { toast("That's the only one that fits!"); return; }
+      spin();
+      renderSurprise();
+    });
+
+    // ============================================================
+    // MOVING BETWEEN SCREENS
+    // The screen name goes after "#" in the address, so the phone's
+    // Back button works too.
+    // ============================================================
+    const SCREENS = ["welcome", "tastes", "home", "goout", "favs", "results", "details", "surprise"];
+    const RENDER = {
+      welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut,
+      favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise
+    };
+    let currentScreen = null;
+    let lastTab = "home";      // which bottom tab to light up on Details
+
+    function go(name, replace) {
+      const hash = "#" + name;
+      if (location.hash === hash) show(name);
+      else if (replace) location.replace(hash);
+      else location.hash = hash;
+    }
+
+    function show(name) {
+      // Before setup is finished, only Welcome and Our tastes are allowed.
+      if (!SCREENS.includes(name)) name = isSetupDone() ? "home" : "welcome";
+      if (isSetupDone() && name === "welcome") name = "home";
+      if (!isSetupDone() && name !== "welcome" && name !== "tastes") name = "welcome";
+      // Details and Surprise need something picked first (e.g. after a reload)
+      if ((name === "details" && !detailItem) || (name === "surprise" && !surprisePick && !surpriseLoading)) {
+        go("home", true);
+        return;
+      }
+      currentScreen = name;
+      closeViewer();
+
+      document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+      const hideTabs = name === "welcome" || (name === "tastes" && !isSetupDone());
+      document.body.classList.toggle("no-tabs", hideTabs);
+      document.documentElement.classList.toggle("yellow-bg", name === "surprise");
+      if (["home", "favs", "tastes"].includes(name)) lastTab = name;
+      if (["goout", "results", "surprise"].includes(name)) lastTab = "home";
+      markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
+      if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
+      if (RENDER[name]) RENDER[name]();
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll("nav.tabbar button").forEach(b =>
+      b.addEventListener("click", () => go(b.dataset.tab)));
+    window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+    // Every "back" arrow works like the phone's own Back button
+    document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => history.back()));
+
+    // ---------- Start ----------
+    fillIcons(document);
+    updateModeBadge();
+    go(isSetupDone() ? "home" : "welcome", true);
+    loadArt();   // the drawings appear as soon as they're ready
+  </script>
+</body>
+</html>

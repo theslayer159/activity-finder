@@ -1,0 +1,932 @@
+{
+ "families": {
+  "restaurant": [
+   "restaurant",
+   "steak",
+   "pasta",
+   "cloche"
+  ],
+  "burger": [
+   "burger",
+   "burger_chicken",
+   "burger_double",
+   "burger_veggie"
+  ],
+  "pizza": [
+   "pizza",
+   "pizza_whole",
+   "pizza_margherita",
+   "pizza_veggie"
+  ],
+  "chicken": [
+   "chicken",
+   "chicken_wings",
+   "chicken_nuggets",
+   "chicken_roast"
+  ],
+  "fries": [
+   "fries",
+   "poutine",
+   "onion_rings",
+   "hotdog"
+  ],
+  "taco": [
+   "taco",
+   "burrito",
+   "nachos",
+   "quesadilla"
+  ],
+  "donut": [
+   "donut",
+   "cake",
+   "cupcake",
+   "waffle"
+  ],
+  "sushi": [
+   "sushi",
+   "maki",
+   "onigiri",
+   "poke"
+  ],
+  "ramen": [
+   "ramen",
+   "pho",
+   "dumplings",
+   "takeout"
+  ],
+  "salad": [
+   "salad",
+   "smoothie",
+   "avocado_toast",
+   "wrap"
+  ],
+  "coffee": [
+   "coffee",
+   "latte",
+   "espresso",
+   "iced_coffee"
+  ],
+  "croissant": [
+   "croissant",
+   "bagel",
+   "baguette",
+   "cinnamon_roll"
+  ],
+  "icecream": [
+   "icecream",
+   "popsicle",
+   "sundae",
+   "softserve"
+  ],
+  "bubbletea": [
+   "bubbletea",
+   "bubbletea_fruit",
+   "bubbletea_matcha",
+   "bubbletea_taro"
+  ],
+  "cocktail": [
+   "cocktail",
+   "margarita",
+   "martini",
+   "tropical"
+  ],
+  "beer": [
+   "beer",
+   "stout",
+   "beer_bottle",
+   "cider"
+  ],
+  "wine": [
+   "wine",
+   "champagne",
+   "rose",
+   "sake"
+  ]
+ },
+ "keywords": {
+  "indian": [
+   "indian",
+   "indien",
+   "curry",
+   "tandoor",
+   "masala",
+   "biryani",
+   "punjabi",
+   "sri lankan"
+  ],
+  "thai": [
+   "thai",
+   "thaï",
+   "pad thai",
+   "bangkok"
+  ],
+  "korean": [
+   "korean",
+   "coréen",
+   "bibimbap",
+   "kbbq",
+   "seoul"
+  ],
+  "lebanese": [
+   "lebanese",
+   "libanais",
+   "middle eastern",
+   "moyen-orient",
+   "mezze",
+   "hummus",
+   "syrian",
+   "syrien"
+  ],
+  "greek": [
+   "greek",
+   "grec",
+   "souvlaki",
+   "gyro",
+   "taverna"
+  ],
+  "turkish": [
+   "turkish",
+   "turc",
+   "döner",
+   "doner",
+   "kebab"
+  ],
+  "moroccan": [
+   "moroccan",
+   "marocain",
+   "tagine",
+   "couscous",
+   "maghreb",
+   "algérien",
+   "tunisien"
+  ],
+  "ethiopian": [
+   "ethiopian",
+   "éthiopien",
+   "eritrean",
+   "injera",
+   "african",
+   "africain"
+  ],
+  "pierogi": [
+   "polish",
+   "polonais",
+   "pierogi",
+   "eastern european",
+   "europe de l'est",
+   "czech",
+   "hungarian",
+   "hongrois"
+  ],
+  "borscht": [
+   "ukrainian",
+   "ukrainien",
+   "russian",
+   "russe",
+   "borscht",
+   "georgian",
+   "géorgien"
+  ],
+  "spanish": [
+   "spanish",
+   "espagnol",
+   "tapas",
+   "paella"
+  ],
+  "portuguese": [
+   "portuguese",
+   "portugais",
+   "nata",
+   "churrasqueira"
+  ],
+  "peruvian": [
+   "peruvian",
+   "péruvien",
+   "ceviche",
+   "pisco",
+   "lima"
+  ],
+  "caribbean": [
+   "caribbean",
+   "caribéen",
+   "antillais",
+   "haitian",
+   "haïtien",
+   "jamaican",
+   "jamaïcain",
+   "jerk",
+   "griot",
+   "cuban",
+   "cubain"
+  ],
+  "latin": [
+   "venezuelan",
+   "vénézuélien",
+   "colombian",
+   "colombien",
+   "arepa",
+   "salvadorian",
+   "latin",
+   "latino",
+   "brazilian",
+   "brésilien"
+  ],
+  "german": [
+   "german",
+   "allemand",
+   "bavarian",
+   "austrian",
+   "autrichien",
+   "schnitzel",
+   "bratwurst",
+   "swiss"
+  ],
+  "restaurant": [
+   "restaurant",
+   "bistro",
+   "resto",
+   "café-bistro",
+   "family restaurant"
+  ],
+  "steak": [
+   "grill",
+   "grillhouse",
+   "steakhouse",
+   "steak",
+   "bbq",
+   "barbecue",
+   "smokehouse",
+   "fumoir",
+   "brochetterie"
+  ],
+  "pasta": [
+   "italian",
+   "italien",
+   "italiano",
+   "trattoria",
+   "osteria",
+   "pasta",
+   "pâtes",
+   "ristorante"
+  ],
+  "cloche": [
+   "fine dining",
+   "gastronomique",
+   "french",
+   "français",
+   "hôtel",
+   "hotel",
+   "table d'hôte",
+   "auberge",
+   "prix fixe"
+  ],
+  "burger": [
+   "burger",
+   "hamburger",
+   "smash"
+  ],
+  "burger_chicken": [
+   "chicken burger",
+   "poulet burger",
+   "crispy chicken sandwich"
+  ],
+  "burger_double": [
+   "double burger",
+   "double cheese",
+   "cheeseburger",
+   "smash burger"
+  ],
+  "burger_veggie": [
+   "veggie burger",
+   "végé",
+   "vegan burger",
+   "beyond"
+  ],
+  "pizza": [
+   "pizza",
+   "slice",
+   "pointe"
+  ],
+  "pizza_whole": [
+   "pizzeria",
+   "pizza place"
+  ],
+  "pizza_margherita": [
+   "napoletana",
+   "neapolitan",
+   "margherita",
+   "wood-fired",
+   "four à bois"
+  ],
+  "pizza_veggie": [
+   "veggie pizza",
+   "végétarienne"
+  ],
+  "chicken": [
+   "fried chicken",
+   "poulet frit",
+   "chicken",
+   "poulet",
+   "chicken restaurant"
+  ],
+  "chicken_wings": [
+   "wings",
+   "ailes"
+  ],
+  "chicken_nuggets": [
+   "nuggets",
+   "tenders"
+  ],
+  "chicken_roast": [
+   "rotisserie",
+   "rôtisserie",
+   "St-Hubert",
+   "poulet portugais"
+  ],
+  "fries": [
+   "fries",
+   "frites",
+   "chips"
+  ],
+  "poutine": [
+   "poutine",
+   "casse-croûte",
+   "patate"
+  ],
+  "onion_rings": [
+   "diner",
+   "drive-in"
+  ],
+  "hotdog": [
+   "hot dog",
+   "hot-dog",
+   "steamé"
+  ],
+  "taco": [
+   "taco",
+   "taqueria",
+   "mexican",
+   "mexicain"
+  ],
+  "burrito": [
+   "burrito",
+   "burritos"
+  ],
+  "nachos": [
+   "nachos",
+   "cantina",
+   "tex-mex"
+  ],
+  "quesadilla": [
+   "quesadilla",
+   "latin",
+   "salvadorian",
+   "pupusa"
+  ],
+  "donut": [
+   "donut",
+   "doughnut",
+   "beigne"
+  ],
+  "cake": [
+   "cake",
+   "gâteau",
+   "pâtisserie",
+   "patisserie"
+  ],
+  "cupcake": [
+   "cupcake",
+   "bakeshop"
+  ],
+  "waffle": [
+   "waffle",
+   "gaufre",
+   "crêpe",
+   "crepe",
+   "brunch"
+  ],
+  "sushi": [
+   "sushi",
+   "japanese",
+   "japonais"
+  ],
+  "maki": [
+   "maki",
+   "roll"
+  ],
+  "onigiri": [
+   "onigiri",
+   "izakaya",
+   "bento"
+  ],
+  "poke": [
+   "poke",
+   "poké",
+   "bowl"
+  ],
+  "ramen": [
+   "ramen",
+   "noodle",
+   "nouilles"
+  ],
+  "pho": [
+   "pho",
+   "phở",
+   "vietnamese",
+   "vietnamien",
+   "bún"
+  ],
+  "dumplings": [
+   "dumpling",
+   "dim sum",
+   "gyoza",
+   "raviolis"
+  ],
+  "takeout": [
+   "chinese",
+   "chinois",
+   "szechuan",
+   "sichuan",
+   "wok",
+   "thai",
+   "thaï"
+  ],
+  "salad": [
+   "salad",
+   "salade",
+   "healthy",
+   "vegan",
+   "végane",
+   "vegetarian"
+  ],
+  "smoothie": [
+   "smoothie",
+   "juice",
+   "jus"
+  ],
+  "avocado_toast": [
+   "avocado",
+   "toast",
+   "café brunch"
+  ],
+  "wrap": [
+   "wrap",
+   "falafel",
+   "shawarma",
+   "pita"
+  ],
+  "coffee": [
+   "coffee",
+   "café",
+   "cafe"
+  ],
+  "latte": [
+   "latte",
+   "espresso bar",
+   "specialty coffee",
+   "torréfacteur"
+  ],
+  "espresso": [
+   "espresso",
+   "italian café",
+   "bar laitier"
+  ],
+  "iced_coffee": [
+   "cold brew",
+   "iced"
+  ],
+  "croissant": [
+   "croissant",
+   "boulangerie",
+   "bakery",
+   "viennoiserie"
+  ],
+  "bagel": [
+   "bagel"
+  ],
+  "baguette": [
+   "baguette",
+   "pain",
+   "bread"
+  ],
+  "cinnamon_roll": [
+   "cinnamon",
+   "cannelle",
+   "roll"
+  ],
+  "icecream": [
+   "ice cream",
+   "crème glacée",
+   "glacier",
+   "gelato"
+  ],
+  "popsicle": [
+   "popsicle",
+   "popsicle",
+   "paleta",
+   "sorbet"
+  ],
+  "sundae": [
+   "sundae",
+   "bar laitier",
+   "dairy bar"
+  ],
+  "softserve": [
+   "soft serve",
+   "molle",
+   "frozen yogurt",
+   "yogourt glacé"
+  ],
+  "bubbletea": [
+   "bubble tea",
+   "boba",
+   "thé aux perles"
+  ],
+  "bubbletea_fruit": [
+   "fruit tea"
+  ],
+  "bubbletea_matcha": [
+   "matcha"
+  ],
+  "bubbletea_taro": [
+   "taro"
+  ],
+  "cocktail": [
+   "cocktail",
+   "lounge"
+  ],
+  "margarita": [
+   "margarita",
+   "tequila",
+   "mezcal"
+  ],
+  "martini": [
+   "martini",
+   "speakeasy",
+   "hotel bar"
+  ],
+  "tropical": [
+   "tiki",
+   "tropical",
+   "rum",
+   "rhum"
+  ],
+  "beer": [
+   "pub",
+   "brasserie",
+   "taverne",
+   "tavern",
+   "sports bar"
+  ],
+  "stout": [
+   "irish pub",
+   "stout",
+   "microbrasserie",
+   "brewpub"
+  ],
+  "beer_bottle": [
+   "dépanneur",
+   "bar"
+  ],
+  "cider": [
+   "cider",
+   "cidre",
+   "cidrerie"
+  ],
+  "wine": [
+   "wine",
+   "vin",
+   "bar à vin"
+  ],
+  "champagne": [
+   "champagne",
+   "bubbles",
+   "bulles"
+  ],
+  "rose": [
+   "rosé",
+   "terrasse"
+  ],
+  "sake": [
+   "sake",
+   "saké",
+   "izakaya"
+  ],
+  "popcorn": [
+   "cinema",
+   "cinéma",
+   "movie theater"
+  ],
+  "bowling": [
+   "bowling",
+   "quilles"
+  ],
+  "arcade": [
+   "arcade",
+   "escape room",
+   "jeu d'évasion",
+   "video games"
+  ],
+  "golf": [
+   "golf",
+   "mini-putt"
+  ],
+  "pottery": [
+   "pottery",
+   "poterie",
+   "céramique"
+  ],
+  "painting": [
+   "painting",
+   "peinture",
+   "art studio"
+  ],
+  "cooking": [
+   "cooking class",
+   "atelier de cuisine"
+  ],
+  "music": [
+   "concert",
+   "live music",
+   "salle de spectacle"
+  ],
+  "comedy": [
+   "comedy",
+   "humour",
+   "improv"
+  ],
+  "museum": [
+   "museum",
+   "musée",
+   "gallery",
+   "galerie"
+  ],
+  "park": [
+   "park",
+   "parc",
+   "trail"
+  ],
+  "skate": [
+   "skating",
+   "patinoire",
+   "rink"
+  ],
+  "spa": [
+   "spa",
+   "massage",
+   "nordic"
+  ],
+  "boardgame": [
+   "board game",
+   "jeux de société",
+   "ludique"
+  ]
+ },
+ "labels": {
+  "burger": "Burger",
+  "pizza": "Pizza",
+  "chicken": "Fried chicken",
+  "fries": "Fries",
+  "taco": "Tacos",
+  "donut": "Doughnut",
+  "sushi": "Sushi",
+  "ramen": "Ramen",
+  "coffee": "Coffee",
+  "croissant": "Bakery",
+  "icecream": "Ice cream",
+  "bubbletea": "Bubble tea",
+  "salad": "Healthy bowl",
+  "cocktail": "Cocktails",
+  "beer": "Pub",
+  "wine": "Wine bar",
+  "popcorn": "Cinema",
+  "bowling": "Bowling",
+  "arcade": "Arcade & games",
+  "golf": "Golf",
+  "pottery": "Pottery class",
+  "painting": "Painting class",
+  "cooking": "Cooking class",
+  "music": "Concerts & shows",
+  "comedy": "Comedy",
+  "museum": "Museum",
+  "park": "Outdoors",
+  "skate": "Skating",
+  "spa": "Chill & spa",
+  "boardgame": "Board-game café",
+  "restaurant": "Restaurant",
+  "indian": "Indian",
+  "thai": "Thai",
+  "korean": "Korean",
+  "lebanese": "Lebanese",
+  "greek": "Greek",
+  "turkish": "Turkish",
+  "moroccan": "Moroccan",
+  "ethiopian": "Ethiopian",
+  "pierogi": "Polish / Eastern European",
+  "borscht": "Ukrainian / Russian",
+  "spanish": "Spanish",
+  "portuguese": "Portuguese",
+  "peruvian": "Peruvian",
+  "caribbean": "Caribbean",
+  "latin": "Venezuelan / Colombian",
+  "german": "German / Central European",
+  "burger_chicken": "Chicken burger",
+  "burger_double": "Double cheeseburger",
+  "burger_veggie": "Veggie burger",
+  "pizza_whole": "Whole pizza",
+  "pizza_margherita": "Margherita",
+  "pizza_veggie": "Veggie pizza",
+  "chicken_wings": "Wings",
+  "chicken_nuggets": "Nuggets",
+  "chicken_roast": "Roast chicken",
+  "poutine": "Poutine",
+  "onion_rings": "Onion rings",
+  "hotdog": "Hot dog",
+  "burrito": "Burrito",
+  "nachos": "Nachos",
+  "quesadilla": "Quesadilla",
+  "cake": "Cake slice",
+  "cupcake": "Cupcake",
+  "waffle": "Waffle",
+  "maki": "Maki rolls",
+  "onigiri": "Onigiri",
+  "poke": "Poke bowl",
+  "pho": "Pho",
+  "dumplings": "Dumplings",
+  "takeout": "Chinese takeout",
+  "smoothie": "Smoothie",
+  "avocado_toast": "Avocado toast",
+  "wrap": "Wrap",
+  "latte": "Latte",
+  "espresso": "Espresso",
+  "iced_coffee": "Iced coffee",
+  "bagel": "Bagel",
+  "baguette": "Baguette",
+  "cinnamon_roll": "Cinnamon roll",
+  "popsicle": "Popsicle",
+  "sundae": "Sundae",
+  "softserve": "Soft serve",
+  "bubbletea_fruit": "Fruit tea",
+  "bubbletea_matcha": "Matcha",
+  "bubbletea_taro": "Taro",
+  "margarita": "Margarita",
+  "martini": "Martini",
+  "tropical": "Tropical drink",
+  "stout": "Dark beer",
+  "beer_bottle": "Beer bottle",
+  "cider": "Cider",
+  "champagne": "Bubbly",
+  "rose": "Rosé",
+  "sake": "Sake",
+  "steak": "Grill & steak",
+  "pasta": "Pasta",
+  "cloche": "Fancy dinner"
+ },
+ "typeFallbacks": {
+  "restaurant": [
+   "restaurant"
+  ],
+  "family_restaurant": [
+   "restaurant"
+  ],
+  "hotel": [
+   "restaurant"
+  ],
+  "fine_dining_restaurant": [
+   "restaurant"
+  ],
+  "bar": [
+   "beer",
+   "cocktail",
+   "wine"
+  ],
+  "pub": [
+   "beer"
+  ],
+  "brewpub": [
+   "beer"
+  ],
+  "gastropub": [
+   "beer",
+   "restaurant"
+  ],
+  "wine_bar": [
+   "wine"
+  ],
+  "night_club": [
+   "cocktail"
+  ],
+  "cafe": [
+   "coffee"
+  ],
+  "coffee_shop": [
+   "coffee"
+  ],
+  "bakery": [
+   "croissant"
+  ],
+  "breakfast_restaurant": [
+   "donut"
+  ],
+  "brunch_restaurant": [
+   "donut"
+  ],
+  "fast_food_restaurant": [
+   "burger",
+   "fries",
+   "chicken",
+   "pizza"
+  ],
+  "italian_restaurant": [
+   "restaurant:pasta",
+   "pizza"
+  ],
+  "mexican_restaurant": [
+   "taco"
+  ],
+  "japanese_restaurant": [
+   "sushi"
+  ],
+  "vietnamese_restaurant": [
+   "ramen:pho"
+  ],
+  "chinese_restaurant": [
+   "ramen:takeout",
+   "ramen:dumplings"
+  ],
+  "vegetarian_restaurant": [
+   "salad"
+  ],
+  "vegan_restaurant": [
+   "salad"
+  ],
+  "ice_cream_shop": [
+   "icecream"
+  ],
+  "dessert_shop": [
+   "donut"
+  ],
+  "indian_restaurant": [
+   "world:indian"
+  ],
+  "thai_restaurant": [
+   "world:thai"
+  ],
+  "korean_restaurant": [
+   "world:korean"
+  ],
+  "lebanese_restaurant": [
+   "world:lebanese"
+  ],
+  "middle_eastern_restaurant": [
+   "world:lebanese"
+  ],
+  "greek_restaurant": [
+   "world:greek"
+  ],
+  "turkish_restaurant": [
+   "world:turkish"
+  ],
+  "spanish_restaurant": [
+   "world:spanish"
+  ],
+  "brazilian_restaurant": [
+   "world:latin"
+  ],
+  "african_restaurant": [
+   "world:ethiopian"
+  ],
+  "mediterranean_restaurant": [
+   "world:greek",
+   "world:lebanese"
+  ],
+  "steak_house": [
+   "restaurant:steak"
+  ],
+  "barbecue_restaurant": [
+   "restaurant:steak"
+  ],
+  "french_restaurant": [
+   "restaurant:cloche"
+  ]
+ },
+ "world": [
+  "indian",
+  "thai",
+  "korean",
+  "lebanese",
+  "greek",
+  "turkish",
+  "moroccan",
+  "ethiopian",
+  "pierogi",
+  "borscht",
+  "spanish",
+  "portuguese",
+  "peruvian",
+  "caribbean",
+  "latin",
+  "german"
+ ],
+ "_howTo": "Pick the most specific drawing whose keyword appears in the place name (world cuisine keywords count too). Otherwise use typeFallbacks for the place's Google type: each entry is a list; a plain name is a family (rotate through its variations), 'family:drawing' means that exact drawing, 'world:x' means that world-cuisine drawing. Rotate so neighbouring cards differ. Only if nothing matches, use the 'restaurant' family. Never show a blank tile."
+}

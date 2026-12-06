@@ -104,6 +104,339 @@
   ]
  },
  "keywords": {
+  "gym": [
+   "gym",
+   "fitness",
+   "crossfit",
+   "gym "
+  ],
+  "climbing": [
+   "climbing",
+   "escalade",
+   "bloc",
+   "bouldering"
+  ],
+  "swimming": [
+   "pool",
+   "piscine",
+   "aquatic",
+   "aquatique",
+   "natation"
+  ],
+  "yoga": [
+   "yoga",
+   "pilates"
+  ],
+  "pingpong": [
+   "ping pong",
+   "ping-pong",
+   "table tennis"
+  ],
+  "bike": [
+   "bixi",
+   "bike",
+   "vélo",
+   "cycling"
+  ],
+  "hiking": [
+   "hiking",
+   "randonnée",
+   "sentier",
+   "trail"
+  ],
+  "skiing": [
+   "ski",
+   "mont saint-sauveur",
+   "tremblant"
+  ],
+  "sledding": [
+   "glissade",
+   "sledding",
+   "luge",
+   "tube"
+  ],
+  "snowshoe": [
+   "snowshoe",
+   "raquette"
+  ],
+  "trampoline": [
+   "trampoline",
+   "sky zone",
+   "isaute"
+  ],
+  "gokart": [
+   "karting",
+   "kart",
+   "go-kart"
+  ],
+  "lasertag": [
+   "laser",
+   "lasertag",
+   "laser tag"
+  ],
+  "axe": [
+   "axe",
+   "hache"
+  ],
+  "billiards": [
+   "billard",
+   "billiards",
+   "pool hall"
+  ],
+  "darts": [
+   "darts",
+   "dards",
+   "fléchettes"
+  ],
+  "minigolf": [
+   "mini-golf",
+   "minigolf",
+   "mini golf",
+   "mini-putt"
+  ],
+  "dance": [
+   "dance",
+   "danse",
+   "salsa",
+   "studio de danse"
+  ],
+  "hockey": [
+   "hockey",
+   "centre bell",
+   "bell centre",
+   "canadiens"
+  ],
+  "basketball": [
+   "basketball",
+   "basket"
+  ],
+  "soccer": [
+   "soccer",
+   "futsal",
+   "football"
+  ],
+  "karaoke": [
+   "karaoke",
+   "karaoké"
+  ],
+  "nightclub": [
+   "club",
+   "nightclub",
+   "discothèque",
+   "boîte de nuit"
+  ],
+  "jazz": [
+   "jazz",
+   "blues",
+   "live music",
+   "musique live"
+  ],
+  "theatre": [
+   "théâtre",
+   "theatre",
+   "theater",
+   "opéra",
+   "opera"
+  ],
+  "paintsip": [
+   "paint",
+   "sip",
+   "peinture et vin"
+  ],
+  "vr": [
+   "vr",
+   "virtual reality",
+   "réalité virtuelle"
+  ],
+  "escaperoom": [
+   "escape",
+   "évasion",
+   "enigma"
+  ],
+  "casino": [
+   "casino"
+  ],
+  "catcafe": [
+   "cat café",
+   "cat cafe",
+   "café chat",
+   "chat l'heureux",
+   "minou"
+  ],
+  "seafood": [
+   "seafood",
+   "fruits de mer",
+   "poisson",
+   "fish",
+   "poissonnerie"
+  ],
+  "lobster": [
+   "lobster",
+   "homard",
+   "oyster",
+   "huître",
+   "huitre"
+  ],
+  "breakfast": [
+   "breakfast",
+   "déjeuner",
+   "eggs",
+   "œufs",
+   "cora",
+   "diner"
+  ],
+  "smokedmeat": [
+   "smoked meat",
+   "schwartz",
+   "viande fumée"
+  ],
+  "deli": [
+   "deli",
+   "sandwich",
+   "sous-marin",
+   "sub",
+   "charcuterie"
+  ],
+  "hotpot": [
+   "hot pot",
+   "hotpot",
+   "fondue"
+  ],
+  "ribs": [
+   "ribs",
+   "côtes levées",
+   "bbq ribs",
+   "smokehouse"
+  ],
+  "crepe": [
+   "crêpe",
+   "crepe",
+   "crêperie"
+  ],
+  "chocolate": [
+   "chocolat",
+   "chocolate",
+   "chocolatier",
+   "cacao"
+  ],
+  "teahouse": [
+   "tea",
+   "thé",
+   "salon de thé",
+   "camellia"
+  ],
+  "cheese": [
+   "fromagerie",
+   "fromage",
+   "cheese"
+  ],
+  "foodtruck": [
+   "food truck",
+   "camion de rue"
+  ],
+  "market": [
+   "marché",
+   "market",
+   "jean-talon",
+   "atwater market",
+   "food hall"
+  ],
+  "aquarium": [
+   "aquarium",
+   "biodôme",
+   "biodome"
+  ],
+  "zoo": [
+   "zoo",
+   "ecomuseum",
+   "parc safari"
+  ],
+  "garden": [
+   "jardin botanique",
+   "botanical",
+   "jardin",
+   "garden",
+   "insectarium"
+  ],
+  "planetarium": [
+   "planétarium",
+   "planetarium",
+   "observatoire"
+  ],
+  "bookstore": [
+   "librairie",
+   "bookstore",
+   "books",
+   "indigo"
+  ],
+  "library": [
+   "bibliothèque",
+   "library",
+   "BAnQ"
+  ],
+  "flea": [
+   "marché aux puces",
+   "flea",
+   "vintage",
+   "friperie",
+   "thrift"
+  ],
+  "lookout": [
+   "belvédère",
+   "lookout",
+   "observatoire",
+   "observatory",
+   "au sommet"
+  ],
+  "cruise": [
+   "croisière",
+   "cruise",
+   "bateau",
+   "boat",
+   "marina"
+  ],
+  "nordic": [
+   "bota bota",
+   "strøm",
+   "nordic",
+   "nordique",
+   "thermal",
+   "sauna",
+   "scandinave"
+  ],
+  "beach": [
+   "plage",
+   "beach"
+  ],
+  "picnic": [
+   "picnic",
+   "pique-nique"
+  ],
+  "farm": [
+   "ferme",
+   "farm",
+   "verger",
+   "orchard",
+   "apple picking",
+   "cueillette"
+  ],
+  "sugarshack": [
+   "cabane à sucre",
+   "sugar shack",
+   "érablière",
+   "sucrerie"
+  ],
+  "xmas": [
+   "marché de noël",
+   "christmas market",
+   "noël",
+   "christmas"
+  ],
+  "festival": [
+   "festival",
+   "fest",
+   "fête"
+  ],
   "indian": [
    "indian",
    "indien",
@@ -615,7 +948,8 @@
   "popcorn": [
    "cinema",
    "cinéma",
-   "movie theater"
+   "movie theater",
+   "cineplex"
   ],
   "bowling": [
    "bowling",
@@ -730,6 +1064,65 @@
   "caribbean": "Caribbean",
   "latin": "Venezuelan / Colombian",
   "german": "German / Central European",
+  "gym": "Gym",
+  "climbing": "Climbing",
+  "swimming": "Swimming",
+  "yoga": "Yoga",
+  "pingpong": "Ping pong",
+  "bike": "Biking",
+  "hiking": "Hiking",
+  "skiing": "Skiing",
+  "sledding": "Sledding",
+  "snowshoe": "Snowshoeing",
+  "trampoline": "Trampoline park",
+  "gokart": "Go-karts",
+  "lasertag": "Laser tag",
+  "axe": "Axe throwing",
+  "billiards": "Billiards",
+  "darts": "Darts",
+  "minigolf": "Mini-golf",
+  "dance": "Dance class",
+  "hockey": "Hockey game",
+  "basketball": "Basketball",
+  "soccer": "Soccer",
+  "karaoke": "Karaoke",
+  "nightclub": "Nightclub",
+  "jazz": "Jazz bar",
+  "theatre": "Theatre",
+  "paintsip": "Paint & sip",
+  "vr": "VR arcade",
+  "escaperoom": "Escape room",
+  "casino": "Casino",
+  "catcafe": "Cat café",
+  "seafood": "Seafood",
+  "lobster": "Lobster & oysters",
+  "breakfast": "Breakfast",
+  "smokedmeat": "Smoked meat",
+  "deli": "Deli & sandwiches",
+  "hotpot": "Hot pot",
+  "ribs": "BBQ ribs",
+  "crepe": "Crêpes",
+  "chocolate": "Chocolate shop",
+  "teahouse": "Tea house",
+  "cheese": "Cheese shop",
+  "foodtruck": "Food truck",
+  "market": "Public market",
+  "aquarium": "Aquarium / Biodôme",
+  "zoo": "Zoo",
+  "garden": "Botanical garden",
+  "planetarium": "Planetarium",
+  "bookstore": "Bookstore",
+  "library": "Library",
+  "flea": "Shopping & flea market",
+  "lookout": "Lookout",
+  "cruise": "Boat cruise",
+  "nordic": "Nordic spa",
+  "beach": "Beach",
+  "picnic": "Picnic",
+  "farm": "Farm & apple picking",
+  "sugarshack": "Sugar shack",
+  "xmas": "Christmas market",
+  "festival": "Festivals",
   "burger_chicken": "Chicken burger",
   "burger_double": "Double cheeseburger",
   "burger_veggie": "Veggie burger",
@@ -814,7 +1207,7 @@
    "wine"
   ],
   "night_club": [
-   "cocktail"
+   "extra:nightclub"
   ],
   "cafe": [
    "coffee"
@@ -826,10 +1219,12 @@
    "croissant"
   ],
   "breakfast_restaurant": [
-   "donut"
+   "extra:breakfast",
+   "donut:waffle"
   ],
   "brunch_restaurant": [
-   "donut"
+   "extra:breakfast",
+   "donut:waffle"
   ],
   "fast_food_restaurant": [
    "burger",
@@ -904,29 +1299,229 @@
    "restaurant:steak"
   ],
   "barbecue_restaurant": [
+   "extra:ribs",
    "restaurant:steak"
   ],
   "french_restaurant": [
    "restaurant:cloche"
+  ],
+  "seafood_restaurant": [
+   "extra:seafood",
+   "extra:lobster"
+  ],
+  "sandwich_shop": [
+   "extra:deli"
+  ],
+  "deli": [
+   "extra:deli"
+  ],
+  "chocolate_shop": [
+   "extra:chocolate"
+  ],
+  "tea_house": [
+   "extra:teahouse"
+  ],
+  "food_court": [
+   "extra:market"
+  ],
+  "market": [
+   "extra:market"
+  ],
+  "gym": [
+   "extra:gym"
+  ],
+  "fitness_center": [
+   "extra:gym"
+  ],
+  "swimming_pool": [
+   "extra:swimming"
+  ],
+  "ski_resort": [
+   "extra:skiing"
+  ],
+  "sports_club": [
+   "extra:gym",
+   "extra:soccer"
+  ],
+  "sports_complex": [
+   "extra:gym"
+  ],
+  "arena": [
+   "extra:hockey"
+  ],
+  "stadium": [
+   "extra:hockey",
+   "extra:soccer"
+  ],
+  "hiking_area": [
+   "extra:hiking"
+  ],
+  "ice_skating_rink": [
+   "skate"
+  ],
+  "bowling_alley": [
+   "bowling"
+  ],
+  "amusement_center": [
+   "arcade",
+   "extra:vr"
+  ],
+  "go_karting_venue": [
+   "extra:gokart"
+  ],
+  "adventure_sports_center": [
+   "extra:climbing",
+   "extra:trampoline"
+  ],
+  "dance_hall": [
+   "extra:dance"
+  ],
+  "karaoke": [
+   "extra:karaoke"
+  ],
+  "comedy_club": [
+   "comedy"
+  ],
+  "concert_hall": [
+   "music"
+  ],
+  "live_music_venue": [
+   "extra:jazz",
+   "music"
+  ],
+  "performing_arts_theater": [
+   "extra:theatre"
+  ],
+  "movie_theater": [
+   "popcorn"
+  ],
+  "art_studio": [
+   "painting",
+   "extra:paintsip"
+  ],
+  "art_gallery": [
+   "museum"
+  ],
+  "museum": [
+   "museum"
+  ],
+  "aquarium": [
+   "extra:aquarium"
+  ],
+  "zoo": [
+   "extra:zoo"
+  ],
+  "botanical_garden": [
+   "extra:garden"
+  ],
+  "planetarium": [
+   "extra:planetarium"
+  ],
+  "observatory": [
+   "extra:planetarium"
+  ],
+  "book_store": [
+   "extra:bookstore"
+  ],
+  "library": [
+   "extra:library"
+  ],
+  "observation_deck": [
+   "extra:lookout"
+  ],
+  "marina": [
+   "extra:cruise"
+  ],
+  "spa": [
+   "extra:nordic",
+   "spa"
+  ],
+  "sauna": [
+   "extra:nordic"
+  ],
+  "beach": [
+   "extra:beach"
+  ],
+  "park": [
+   "park",
+   "extra:picnic"
+  ],
+  "farm": [
+   "extra:farm"
+  ],
+  "casino": [
+   "extra:casino"
+  ],
+  "golf_course": [
+   "golf"
+  ],
+  "miniature_golf_course": [
+   "extra:minigolf"
+  ],
+  "cat_cafe": [
+   "extra:catcafe"
   ]
  },
- "world": [
-  "indian",
-  "thai",
-  "korean",
-  "lebanese",
-  "greek",
-  "turkish",
-  "moroccan",
-  "ethiopian",
-  "pierogi",
-  "borscht",
-  "spanish",
-  "portuguese",
-  "peruvian",
-  "caribbean",
-  "latin",
-  "german"
+ "extra": [
+  "gym",
+  "climbing",
+  "swimming",
+  "yoga",
+  "pingpong",
+  "bike",
+  "hiking",
+  "skiing",
+  "sledding",
+  "snowshoe",
+  "trampoline",
+  "gokart",
+  "lasertag",
+  "axe",
+  "billiards",
+  "darts",
+  "minigolf",
+  "dance",
+  "hockey",
+  "basketball",
+  "soccer",
+  "karaoke",
+  "nightclub",
+  "jazz",
+  "theatre",
+  "paintsip",
+  "vr",
+  "escaperoom",
+  "casino",
+  "catcafe",
+  "seafood",
+  "lobster",
+  "breakfast",
+  "smokedmeat",
+  "deli",
+  "hotpot",
+  "ribs",
+  "crepe",
+  "chocolate",
+  "teahouse",
+  "cheese",
+  "foodtruck",
+  "market",
+  "aquarium",
+  "zoo",
+  "garden",
+  "planetarium",
+  "bookstore",
+  "library",
+  "flea",
+  "lookout",
+  "cruise",
+  "nordic",
+  "beach",
+  "picnic",
+  "farm",
+  "sugarshack",
+  "xmas",
+  "festival"
  ],
- "_howTo": "Pick the most specific drawing whose keyword appears in the place name (world cuisine keywords count too). Otherwise use typeFallbacks for the place's Google type: each entry is a list; a plain name is a family (rotate through its variations), 'family:drawing' means that exact drawing, 'world:x' means that world-cuisine drawing. Rotate so neighbouring cards differ. Only if nothing matches, use the 'restaurant' family. Never show a blank tile."
+ "_howTo": "Pick the most specific drawing whose keyword appears in the place name (world and extra keywords count too). Otherwise use typeFallbacks for the place's Google type: each entry is a list; a plain name is a family (rotate through its variations), 'family:drawing' means that exact drawing, 'world:x' or 'extra:x' means that single drawing. Rotate so neighbouring cards differ. Only if nothing matches, use the 'restaurant' family. Never show a blank tile."
 }

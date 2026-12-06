@@ -1,4 +1,4 @@
-// Service worker: the small helper that lets Chrome install Activity Finder as an app.
+// Service worker: the small helper that lets Chrome install Sniff & Go as an app.
 //
 // Rule: ALWAYS ask the internet for the newest app files first, so a new publish shows up
 // right away. A saved copy is only used when there is no internet at all, so the app

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Activity Finder",
-  "short_name": "Activity Finder",
+  "name": "Sniff & Go",
+  "short_name": "Sniff & Go",
   "description": "Fun things for two to do in Montreal.",
   "start_url": "./",
   "scope": "./",

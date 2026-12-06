@@ -5,7 +5,7 @@
   <!-- Makes the page fit phone screens properly -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF6EE" />
-  <title>Activity Finder</title>
+  <title>Sniff &amp; Go</title>
 
   <!-- Installable app (PWA): name, colours and home-screen icons -->
   <link rel="manifest" href="manifest.webmanifest" />
@@ -891,7 +891,7 @@
 </head>
 
 <body class="no-tabs">
-  <div class="brand">Activity Finder <span class="mode-badge" id="mode-badge" hidden>Sample mode</span></div>
+  <div class="brand">Sniff &amp; Go <span class="mode-badge" id="mode-badge" hidden>Sample mode</span></div>
 
   <main>
     <!-- ======================= A. WELCOME ======================= -->
@@ -1637,6 +1637,10 @@
       return usingDowntown ? "near downtown Montreal" : "near you";
     }
     const placeShort = () => plan.from.type === "me" || !chosenSpot() ? "you" : plan.from.name;
+    // Where distances are measured from: "Namur", "Mile End", "downtown" or "you"
+    const fromLabel = () => chosenSpot() ? plan.from.name : usingDowntown ? "downtown" : "you";
+    // "4.9 km from Namur" (Google places remember the spot they were searched from)
+    const distanceText = item => kmText(item.km) + " from " + (item.from || fromLabel());
 
     // ---------- Small text helpers ----------
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -1653,7 +1657,7 @@
       "Hours unknown";
     const typeText = item => item.kind === "in"
       ? "Stay in · at home"
-      : item.type + (item.km != null ? " · " + kmText(item.km) : "");
+      : item.type + (item.km != null ? " · " + distanceText(item) : "");
     const cleanName = name => name.replace(/^\[Sample\]\s*/, "");
     // Simplify text for matching: lower case, no accents, only letters and digits,
     // with a space at each end. "Café Olimpico" -> " cafe olimpico "
@@ -1722,6 +1726,20 @@
                          "discount_store", "hardware_store", "home_improvement_store", "cafeteria"];
     const isStoreFood = (name, types) => STORE_FOOD.test(plain(name)) || types.some(t => STORE_TYPES.includes(t));
 
+    // Shopping malls and regular stores (clothes, electronics, department stores, groceries…) are hidden.
+    // Fun food shops, book stores and flea markets stay.
+    const FUN_SHOP_TYPES = ["dessert_shop", "candy_store", "chocolate_shop", "confectionery", "cheese_shop",
+                            "book_store", "flea_market", "market", "bakery", "ice_cream_shop", "donut_shop"];
+    const FUN_SHOP_NAMES = /\b(chocolat\w*|chocolate\w*|bonbons?|candy|confiserie|fromagerie|fromages?|cheese|librairie|bookstore|books|bouquiniste|puces|flea|friperie|vintage|patisserie|desserts?)\b/;
+    function isRegularShop(name, primaryType, types) {
+      const all = [primaryType, ...types].filter(Boolean);
+      if (all.some(t => FUN_SHOP_TYPES.includes(t)) || FUN_SHOP_NAMES.test(plain(name))) return false;
+      if (all.includes("shopping_mall")) return true;
+      // Judge by the main type; a café that Google also calls a "store" is still a café
+      if (primaryType) return primaryType === "store" || primaryType === "supermarket" || /_store$/.test(primaryType);
+      return types.some(t => /_store$/.test(t));
+    }
+
     // Same name = same chain: "Tim Hortons - Peel" and "Tim Hortons" are one chain
     function chainKey(name) {
       const firstPart = cleanName(name).split(/\s[-–—|:]\s|\(/)[0];
@@ -1743,6 +1761,8 @@
     //   "families": a drawing and its variations, e.g. burger -> burger_chicken, burger_double…
     //   "keywords": English/French words for each drawing
     //   "labels":   a readable name for each drawing
+    //   "extra":    single, specific drawings (sports, night out, more food, places)
+    //   "typeFallbacks": which drawings fit each Google place type
     // If the folder is missing, the app shows line icons instead.
     // ============================================================
     const ART_DIR = "images/illustrations/";
@@ -1756,8 +1776,8 @@
       labels: {},      // drawing -> readable name
       files: {},       // drawing -> file name, when keywords.json gives one
       rules: [],       // { name, word, re }: a keyword and the drawing it points to
-      world: new Set(),// world-cuisine drawings
-      typeFallbacks: {},// Google type -> list like ["beer", "ramen:pho", "world:thai"]
+      single: new Set(),// "world" and "extra" drawings: one specific picture each (indian, gym, zoo…)
+      typeFallbacks: {},// Google type -> list like ["beer", "ramen:pho", "world:thai", "extra:gym"]
       ext: "png"       // file type of the drawings (found automatically)
     };
 
@@ -1765,38 +1785,36 @@
     //   1. The most specific keyword found in the place's name wins.
     //   2. Otherwise "typeFallbacks" for the place's Google type. In those lists a plain name
     //      is a family (we rotate through its variations), "family:drawing" is one exact
-    //      drawing and "world:x" is a world-cuisine drawing.
+    //      drawing and "world:x" / "extra:x" is that single drawing.
     //   3. Only if nothing matches: the "restaurant" family.
     // Neighbouring cards (above, below and side by side) never show the same drawing.
     //
     // Our own additions use the same spelling. keywords.json always wins over these.
-    // Google types that typeFallbacks doesn't list (mostly activities and specific shops):
+    // Only Google types that keywords.json's typeFallbacks doesn't list:
     const EXTRA_TYPE_ART = {
-      movie_theater: ["popcorn"], bowling_alley: ["bowling"], amusement_center: ["arcade"], video_arcade: ["arcade"],
-      golf_course: ["golf"], miniature_golf_course: ["golf"], museum: ["museum"], art_gallery: ["museum", "painting"],
-      park: ["park"], hiking_area: ["park"], national_park: ["park"], garden: ["park"], botanical_garden: ["park"],
-      spa: ["spa"], sauna: ["spa"], massage: ["spa"], ice_skating_rink: ["skate"],
-      performing_arts_theater: ["music", "comedy"], concert_hall: ["music"], comedy_club: ["comedy"],
-      art_studio: ["painting", "pottery"], cooking_school: ["cooking"],
+      video_arcade: ["arcade", "extra:vr"], national_park: ["park", "extra:hiking"], state_park: ["park", "extra:hiking"],
+      garden: ["extra:garden"], massage: ["spa"], cooking_school: ["cooking"],
       hamburger_restaurant: ["burger"], pizza_restaurant: ["pizza"], sushi_restaurant: ["sushi"],
-      ramen_restaurant: ["ramen"], chicken_restaurant: ["chicken"], seafood_restaurant: ["sushi:poke", "restaurant"],
-      donut_shop: ["donut"], bagel_shop: ["croissant:bagel"], confectionery: ["donut"], chocolate_shop: ["donut"],
-      dessert_restaurant: ["donut"], tea_house: ["bubbletea"], juice_shop: ["salad:smoothie"],
-      sandwich_shop: ["salad:wrap", "croissant:baguette"], cocktail_bar: ["cocktail"], sports_bar: ["beer"],
-      brewery: ["beer"], bar_and_grill: ["restaurant:steak", "beer"], diner: ["fries:onion_rings", "fries"]
+      ramen_restaurant: ["ramen"], chicken_restaurant: ["chicken"],
+      donut_shop: ["donut"], bagel_shop: ["croissant:bagel"], confectionery: ["extra:chocolate", "donut"],
+      candy_store: ["extra:chocolate", "donut"], cheese_shop: ["extra:cheese"], flea_market: ["extra:flea"],
+      dessert_restaurant: ["donut"], juice_shop: ["salad:smoothie"], crepe_restaurant: ["extra:crepe"],
+      cocktail_bar: ["cocktail"], sports_bar: ["beer"], brewery: ["beer"],
+      bar_and_grill: ["restaurant:steak", "beer"], diner: ["extra:breakfast", "fries:onion_rings"]
     };
     // When no type matches, a non-restaurant category still gets a fitting drawing
     // (a bowling alley should never get a restaurant drawing)
     const CATEGORY_ART = {
       cafes: ["coffee"], drinks: ["beer", "cocktail", "wine"], cinema: ["popcorn"], classes: ["painting", "pottery", "cooking"],
-      shows: ["music", "comedy"], museums: ["museum"], games: ["arcade", "bowling"], outdoors: ["park"], spa: ["spa"]
+      shows: ["music", "comedy", "extra:theatre"], museums: ["museum"], games: ["arcade", "bowling", "extra:billiards"],
+      outdoors: ["park", "extra:picnic"], spa: ["extra:nordic", "spa"]
     };
     // Stay in ideas: which drawings fit each one
     const STAY_IN_ART = {
-      movie: ["popcorn"], fridge: ["cooking"], games: ["boardgame"], fort: ["popcorn"], karaoke: ["music"],
+      movie: ["popcorn"], fridge: ["cooking"], games: ["boardgame"], fort: ["popcorn"], karaoke: ["extra:karaoke", "music"],
       draw: ["painting"], spa: ["spa"], puzzle: ["boardgame"], takeout: ["ramen:takeout", "ramen:dumplings"],
       recipe: ["cooking"], bake: ["donut:cake", "donut:cupcake"], kit: ["pottery", "painting"], escape: ["boardgame"],
-      tasting: ["wine"], rent: ["popcorn"], class: ["painting"]
+      tasting: ["wine", "extra:cheese"], rent: ["popcorn"], class: ["painting"]
     };
     // Google types that say nothing about the food: tried last
     const GENERIC_TYPES = ["restaurant", "food", "point_of_interest", "establishment", "store", "family_restaurant"];
@@ -1834,8 +1852,15 @@
           ART.rules.push({ name, word, re });
         });
       });
-      const world = data.world || [];
-      (Array.isArray(world) ? world : Object.keys(world)).forEach(raw => { const n = nameOf(raw); all.add(n); ART.world.add(n); });
+      // "world" (older files) and "extra": lists of single, specific drawings
+      [data.world, data.extra].forEach(list => {
+        (Array.isArray(list) ? list : list ? Object.keys(list) : []).forEach(raw => { const n = nameOf(raw); all.add(n); ART.single.add(n); });
+      });
+      // Anything typeFallbacks calls "world:x" or "extra:x" is a single drawing too
+      Object.values(data.typeFallbacks || {}).flat().forEach(spec => {
+        const m = String(spec).match(/^(world|extra):(.+)$/);
+        if (m) ART.single.add(m[2]);
+      });
       ART.typeFallbacks = { ...EXTRA_TYPE_ART, ...(data.typeFallbacks || {}) };
       Object.entries(data.labels || {}).forEach(([raw, label]) => {
         const name = nameOf(raw);
@@ -1874,10 +1899,10 @@
     const artUrl = name => ART_DIR + encodeURIComponent(ART.files[name] || name + "." + ART.ext);
 
     // Step 1: the most specific keyword in the name. Longest keyword wins; on a tie a
-    // world cuisine beats a variation, which beats a family's main drawing
+    // single drawing (world cuisine or extra) beats a variation, which beats a family's main drawing
     // ("Thai Express" -> thai, not the Chinese takeout box).
     function nameMatch(text) {
-      const rank = name => ART.world.has(name) ? 2 : ART.family[name] !== name ? 1 : 0;
+      const rank = name => ART.single.has(name) ? 2 : ART.family[name] !== name ? 1 : 0;
       let best = null;
       for (const rule of ART.rules) {
         if (!rule.re.test(text)) continue;
@@ -1887,7 +1912,7 @@
       return best && best.name;
     }
 
-    // Turns a list like ["beer", "ramen:pho", "world:thai"] into drawings, taking turns
+    // Turns a list like ["beer", "ramen:pho", "world:thai", "extra:gym"] into drawings, taking turns
     // between the entries: beer, pho, thai, stout, beer_bottle…
     function expandArt(specs) {
       const lists = (specs || []).map(spec => {
@@ -2791,6 +2816,7 @@
       const spot = location ? { lat: location.lat(), lng: location.lng() } : null;
       const types = get("types") || [];
       if (isStoreFood(String(name), types)) return null;                 // e.g. IKEA Restaurant
+      if (isRegularShop(String(name), get("primaryType"), types)) return null;   // malls, clothing stores…
       const hours = get("regularOpeningHours");
       const open = openInfo(hours, get("utcOffsetMinutes"));
       const address = get("formattedAddress");
@@ -2805,6 +2831,7 @@
         address,
         area: address ? address.split(",")[0] : null,
         km: spot ? Math.round(kmBetween(center, spot) * 100) / 100 : null,
+        from: fromLabel(),                                            // "4.9 km from Namur"
         lat: spot ? spot.lat : null, lng: spot ? spot.lng : null,     // used for the nearest metro
         rating: typeof rating === "number" ? rating : null,
         reviews: typeof reviews === "number" ? reviews : null,
@@ -3467,7 +3494,7 @@
         stats.push(item.price == null
           ? ["?", "price unknown"]
           : [costText(item), item.price === 0 ? "for two" : "~$" + costOf(item) + " for two"]);
-        if (item.km != null) stats.push([kmText(item.km), "away"]);
+        if (item.km != null) stats.push([kmText(item.km), "from " + (item.from || fromLabel())]);
       } else {
         stats.push([costText(item), "for two"], [TAG_LABELS[item.tags[0]], "vibe"], ["0 km", "you're home!"]);
       }
@@ -3618,7 +3645,7 @@
       document.getElementById("s-name").textContent = item.name;
       document.getElementById("s-meta").textContent = item.kind === "in"
         ? `Stay in · ${costText(item)}`
-        : [item.type, item.rating != null ? "★ " + item.rating : null, costText(item), item.km != null ? kmText(item.km) : null]
+        : [item.type, item.rating != null ? "★ " + item.rating : null, costText(item), item.km != null ? distanceText(item) : null]
             .filter(Boolean).join(" · ");
       const card = document.getElementById("s-card");
       card.classList.remove("pop");

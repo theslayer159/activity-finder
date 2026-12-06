@@ -233,7 +233,39 @@
     @keyframes sc-bounce  { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } 75% { transform: translateY(0) scaleY(0.95); } }
     @keyframes sc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
     @keyframes sc-pop     { from { transform: scale(0); } to { transform: scale(1); } }
-    @keyframes sc-wiggle  { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } 85% { transform: rotate(2deg); } }
+    /* --wig makes the tap wiggle bigger (1 = normal) */
+    @keyframes sc-wiggle  { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(calc(-8deg * var(--wig, 1))); } 45% { transform: rotate(calc(7deg * var(--wig, 1))); } 70% { transform: rotate(calc(-4deg * var(--wig, 1))); } 85% { transform: rotate(calc(2deg * var(--wig, 1))); } }
+    /* A little speech bubble that floats above a Scotchie for a moment */
+    .sc-say {
+      position: fixed; z-index: 40; max-width: 240px;
+      background: #fff; color: var(--text); border: 2px solid var(--text);
+      border-radius: 16px; padding: 8px 12px;
+      font-weight: 800; font-size: 0.92rem; line-height: 1.3; text-align: center;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+      pointer-events: none; transform-origin: 50% 100%;
+      animation: sc-pop 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+    }
+    .sc-say::after {
+      content: ""; position: absolute; left: var(--tail, 50%); bottom: -9px; margin-left: -8px;
+      border: 8px solid transparent; border-bottom: none; border-top-color: var(--text);
+    }
+    .sc-say.below { transform-origin: 50% 0; }
+    .sc-say.below::after { bottom: auto; top: -9px; border: 8px solid transparent; border-top: none; border-bottom-color: var(--text); }
+    .sc-say.gold { background: #FFF6CC; border-color: #C99A06; color: #6B4E00; }
+    .sc-say.gold::after { border-top-color: #C99A06; }
+    .sc-say.gold.below::after { border-bottom-color: #C99A06; }
+    /* Golden Scotchie */
+    .scotchie.golden { position: relative; }
+    .scotchie.golden > svg, .scotchie.golden > img {
+      filter: sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 0 6px #FFD54A);
+    }
+    .scotchie.golden::before, .scotchie.golden::after {
+      content: "✨"; position: absolute; font-size: 22%; pointer-events: none;
+      animation: sc-sparkle 0.9s ease-in-out infinite alternate;
+    }
+    .scotchie.golden::before { top: 2%; left: 4%; }
+    .scotchie.golden::after  { bottom: 18%; right: 0; animation-delay: 0.45s; }
+    @keyframes sc-sparkle { from { transform: scale(0.6) rotate(-15deg); opacity: 0.5; } to { transform: scale(1.2) rotate(15deg); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
       .scotchie, .scotchie * { animation: none !important; }
     }
@@ -2339,13 +2371,91 @@
       }));
       fillScotchies();
     }
-    // Tapping any Scotchie makes him wiggle
+    // Tapping any Scotchie makes him wiggle (and he doesn't love being tapped a lot)
+    const SASS_LINES = [
+      "Excuse me. I am not a button.",
+      "One more tap and I'm choosing Tim Hortons.",
+      "I sniff. You pay. That's the deal.",
+      "Do you know how hard it is to rate restaurants with paws?",
+      "I've seen your taste ratings. We need to talk.",
+      "Touch me again and I'm sleeping on your coat.",
+      "My finder's fee is one (1) treat.",
+      "I didn't spend 9 lives to be poked.",
+      "You two again? Fine. Let's go.",
+      "Bold of you to assume I'm working for free.",
+      "Have you tried… deciding yourselves?",
+      "I'll allow it. Once."
+    ];
+    const tapStreak = { cat: null, times: [] };   // recent taps on the same Scotchie
+    let lastSass = -1;
+    let sayEl = null, sayTimer = null;
+    // Shows a speech bubble above (or below) a Scotchie for a few seconds
+    function scotchieSay(cat, text, gold = false, ms = 3000) {
+      if (sayEl) sayEl.remove();
+      clearTimeout(sayTimer);
+      sayEl = document.createElement("div");
+      sayEl.className = "sc-say" + (gold ? " gold" : "");
+      sayEl.textContent = text;
+      document.body.appendChild(sayEl);
+      const c = cat.getBoundingClientRect(), b = sayEl.getBoundingClientRect();
+      const mid = c.left + c.width / 2;
+      const left = Math.max(8, Math.min(window.innerWidth - b.width - 8, mid - b.width / 2));
+      let top = c.top - b.height - 10;
+      if (top < 8) { top = c.bottom + 10; sayEl.classList.add("below"); }
+      sayEl.style.left = left + "px";
+      sayEl.style.top = top + "px";
+      sayEl.style.setProperty("--tail", Math.max(16, Math.min(b.width - 16, mid - left)) + "px");
+      const mine = sayEl;
+      sayTimer = setTimeout(() => { mine.remove(); if (sayEl === mine) sayEl = null; }, ms);
+    }
+    window.addEventListener("scroll", () => { if (sayEl) { sayEl.remove(); sayEl = null; } }, { passive: true });
+    // Switches a Scotchie's mood for a few seconds, then back (unless something else changed it)
+    function moodFor(cat, mood, ms = 3000, golden = false) {
+      if (!cat.dataset.moodBefore) cat.dataset.moodBefore = cat.dataset.mood;
+      clearTimeout(cat._moodTimer);
+      cat.classList.toggle("golden", golden);
+      setMood(cat, mood, true);
+      cat._moodTimer = setTimeout(() => {
+        cat.classList.remove("golden");
+        if (cat.dataset.mood === mood) setMood(cat, cat.dataset.moodBefore);
+        delete cat.dataset.moodBefore;
+      }, ms);
+    }
+    function sass(cat) {
+      playSound("mrrp");
+      if (Math.random() < 1 / 50) {
+        moodFor(cat, "excited", 3000, true);
+        scotchieSay(cat, "Lucky! Treat yourselves to dessert tonight.", true);
+        return;
+      }
+      let i;
+      do { i = Math.floor(Math.random() * SASS_LINES.length); } while (i === lastSass);
+      lastSass = i;
+      moodFor(cat, "judging");
+      scotchieSay(cat, SASS_LINES[i]);
+    }
     document.addEventListener("click", e => {
       const cat = e.target.closest && e.target.closest(".scotchie");
       if (!cat) return;
+      const now = Date.now();
+      const t = tapStreak.times;
+      // A pause of more than a second (or a different Scotchie) starts counting again
+      if (tapStreak.cat !== cat || (t.length && now - t[t.length - 1] > 1000)) t.length = 0;
+      tapStreak.cat = cat;
+      t.push(now);
+      const n = t.length;
+      cat.style.setProperty("--wig", n < 5 ? 1 + n * 0.35 : 1);   // a bit bigger each tap
       cat.classList.remove("wiggle");
       void cat.offsetWidth;            // restart the wiggle if tapped again
       cat.classList.add("wiggle");
+      if (n === 20) {
+        t.length = 0;
+        moodFor(cat, "judging");
+        scotchieSay(cat, "FINE. I'll pick for you.", false, 1400);
+        setTimeout(() => { if (sayEl) { sayEl.remove(); sayEl = null; } surpriseFromHome(); }, 1200);
+      } else if (n % 5 === 0 && now - t[n - 5] <= 3000) {
+        sass(cat);
+      }
     });
     document.addEventListener("animationend", e => {
       if (e.target.classList && e.target.classList.contains("scotchie")) e.target.classList.remove("wiggle");
@@ -2780,6 +2890,11 @@
       thump: (ac, out) => {
         tone(ac, out, { from: 150, to: 55, length: 0.22, level: 1 });
         drumTap(ac, out, 0, 0.5, 180);
+      },
+      // Huffy tap: a short, offended rising "mrrp!"
+      mrrp: (ac, out) => {
+        tone(ac, out, { type: "triangle", from: 420, to: 880, length: 0.12, level: 0.6, wobble: 22 });
+        tone(ac, out, { type: "triangle", from: 900, to: 760, start: 0.1, length: 0.1, level: 0.45, wobble: 16 });
       },
       // Nothing found: a sad little falling "mrrp"
       sad: (ac, out) => {

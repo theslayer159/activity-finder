@@ -1036,15 +1036,71 @@
       80% { transform: translate(2px, 0); }
     }
     .ticket-screen .link-btn { display: block; margin: 14px auto 0; }
-    /* "Who pays?": a coin with a paw on one side and a tail on the other */
-    .who-pays { display: flex; align-items: center; gap: 12px; }
-    .coin { width: 52px; height: 52px; flex: none; perspective: 300px; border: none; background: none; padding: 0; cursor: pointer; }
-    .coin-inner { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
-    .coin-inner img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .coin-inner img + img { transform: rotateY(180deg); }
-    .who-pays .pill { flex: none; width: auto; min-height: 40px; padding: 6px 14px; font-size: 0.9rem; }
-    .pays-result { margin: 0; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; }
-    .pays-result:empty { display: none; }
+    /* "Who pays?" on the ticket: the button, and the stamp once someone accepted their fate */
+    .pays-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .pays-row .pill { flex: none; min-height: 40px; padding: 6px 14px 6px 8px; font-size: 0.9rem; }
+    .pays-row .pill img, .plan-pays img { width: 24px; height: 24px; }
+    .pays-stamp {
+      display: inline-block; padding: 4px 10px; border: 2.5px dashed var(--coral); border-radius: 10px;
+      color: var(--coral); font-family: var(--heading); font-weight: 600; font-size: 0.98rem;
+      transform: rotate(-3deg); overflow-wrap: anywhere; max-width: 100%;
+    }
+
+    /* ============================================================
+       WHO PAYS? (full-screen sheet, opened from the ticket)
+       ============================================================ */
+    .pays-screen { max-width: 480px; margin: 0 auto; text-align: center; }
+    .pays-screen.active { animation: sheet-up 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+    @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .pays-screen .topbar { margin-bottom: 8px; text-align: left; }
+    .pays-step { display: none; }
+    .pays-screen[data-step="stakes"] .pays-step.s-stakes,
+    .pays-screen[data-step="call"] .pays-step.s-call,
+    .pays-screen[data-step="flip"] .pays-step.s-flip { display: block; }
+    .pays-ask { font-family: var(--heading); font-weight: 600; font-size: 1.4rem; margin: 4px 0 14px; }
+    .pays-screen .pills { justify-content: center; margin-bottom: 14px; }
+    .pays-screen .pill { flex: 0 1 auto; }
+    #pays-custom { margin-bottom: 14px; }
+    .pays-stake-line { color: var(--muted); font-weight: 800; margin: 0 0 16px; }
+    .pays-stake-line b { color: var(--text); }
+    /* Step 2: who has which side */
+    .pays-sides { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 6px 0 14px; }
+    .pays-side { background: #fff; border: 2px solid var(--border); border-radius: 20px; padding: 12px 8px; box-shadow: var(--lift); }
+    .pays-side img { width: 84px; height: 84px; display: block; margin: 0 auto 6px; }
+    .pays-side b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1.15rem; }
+    .pays-side span { font-weight: 800; color: var(--muted); overflow-wrap: anywhere; }
+    .swap-btn { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border); background: #fff; color: var(--text);
+      font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 var(--border); }
+    /* Step 3: the big coin */
+    .pays-stage .scotchie { width: 110px; margin: 0 auto; }
+    .big-coin { width: min(200px, 52vw); aspect-ratio: 1; margin: 6px auto 18px; perspective: 700px; }
+    .coin-3d { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .coin-3d .face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .coin-3d .face.back { transform: rotateY(180deg); }
+    .coin-edge {                                    /* only seen when the coin stands on its edge */
+      position: absolute; top: 9%; bottom: 9%; left: calc(50% - 8px); width: 16px; border-radius: 8px;
+      background: repeating-linear-gradient(#FFD66B 0 4px, #E3B84A 4px 7px); border: 3px solid #2B2233;
+      transform: rotateY(90deg);
+    }
+    .pays-score { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; margin: 0 0 8px; }
+    .pays-score:empty { display: none; }
+    .pays-head { font-family: var(--heading); font-weight: 700; font-size: 1.7rem; line-height: 1.15; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .pays-line { font-weight: 800; font-size: 1.05rem; margin: 0 auto 8px; max-width: 340px; }
+    .pays-sub { color: var(--muted); font-weight: 800; margin: 0 0 16px; overflow-wrap: anywhere; }
+    .pays-head:empty, .pays-line:empty, .pays-sub:empty { display: none; }
+    .pays-verdict .btn-stack { margin-top: 4px; }
+    /* Our plans: the "Who's paid more?" tally */
+    .pays-board { margin-top: 6px; }
+    .pays-board h2 { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    .pays-board h2 img { width: 26px; height: 26px; }
+    .board-row { display: grid; grid-template-columns: minmax(0, 7em) 1fr 2em; align-items: center; gap: 10px; font-weight: 800; margin-bottom: 8px; }
+    .board-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board-bar { height: 12px; border-radius: 999px; background: var(--cream); overflow: hidden; }
+    .board-bar i { display: block; height: 100%; border-radius: 999px; background: var(--coral); }
+    .board-row b { text-align: right; }
+    .board-say { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-weight: 700; color: var(--muted); }
+    .plan-pays { display: flex; align-items: center; gap: 4px; color: var(--coral); font-weight: 800; font-size: 0.82rem; overflow-wrap: anywhere; }
+    .plan-pays img { width: 18px; height: 18px; flex: none; }
 
     /* ============================================================
        OUR PLANS
@@ -1090,7 +1146,7 @@
     @media (prefers-reduced-motion: reduce) {
       .pick-card.pop, .pick-card.flip, .stamp.thump, .ticket.shake, .sniff-screen { animation: none !important; }
       .sniff-scene * { animation: none !important; }
-      .coin-inner { transition: none !important; }
+      .pays-screen.active { animation: none; }
       .sniff-line { transition: none; }
     }
 
@@ -1783,16 +1839,9 @@
             <small>Where</small>
             <p id="tk-where"></p>
           </div>
-          <div class="ticket-row">
-            <div class="who-pays">
-              <button class="coin" id="tk-coin" aria-label="Flip the coin" tabindex="-1">
-                <span class="coin-inner" id="tk-coin-inner">
-                  <img src="images/scotchie/coin-paw.svg" alt="" draggable="false"><img src="images/scotchie/coin-tail.svg" alt="" draggable="false">
-                </span>
-              </button>
-              <button class="pill" id="tk-pays">Who pays?</button>
-              <p class="pays-result" id="tk-pays-result" aria-live="polite"></p>
-            </div>
+          <div class="ticket-row pays-row">
+            <button class="pill" id="tk-pays"><img src="images/scotchie/coin-paw.svg" alt="" draggable="false"> Who pays?</button>
+            <span class="pays-stamp" id="tk-pays-stamp" hidden></span>
           </div>
         </div>
       </div>
@@ -1806,12 +1855,67 @@
       <button class="link-btn quiet" id="tk-cancel">Cancel this plan</button>
     </section>
 
+    <!-- ======================= WHO PAYS? (opened from the ticket) ======================= -->
+    <section id="screen-pays" class="screen pays-screen" data-step="stakes">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Close"><span data-icon="close"></span></button>
+        <h1 class="title">Who pays?</h1>
+      </div>
+
+      <!-- Step 1: the stakes -->
+      <div class="pays-step s-stakes">
+        <div class="scotchie small" data-mood="judging" style="margin:0 auto"></div>
+        <p class="pays-ask">Loser pays for…</p>
+        <div class="pills" id="pays-chips"></div>
+        <input type="text" id="pays-custom" maxlength="40" placeholder="Loser pays for…" aria-label="What the loser pays for" autocomplete="off" hidden />
+        <button class="btn coral" id="pays-to-call">Next: call it <span data-icon="arrow"></span></button>
+      </div>
+
+      <!-- Step 2: who's Paw, who's Tail -->
+      <div class="pays-step s-call">
+        <p class="pays-ask">Call it!</p>
+        <div class="pays-sides">
+          <div class="pays-side"><img src="images/scotchie/coin-paw.svg" alt="" draggable="false"><b>Paw</b><span id="pays-paw-name"></span></div>
+          <button class="swap-btn" id="pays-swap" aria-label="Swap sides">⇄</button>
+          <div class="pays-side"><img src="images/scotchie/coin-tail.svg" alt="" draggable="false"><b>Tail</b><span id="pays-tail-name"></span></div>
+        </div>
+        <p class="pays-stake-line">Loser pays for: <b class="pays-stakes-text"></b></p>
+        <button class="btn yellow" id="pays-flip"><span data-icon="dice"></span> Flip it!</button>
+        <button class="link-btn" id="pays-back-stakes">Change the stakes</button>
+      </div>
+
+      <!-- Steps 3 and 4: the flip, then the verdict -->
+      <div class="pays-step s-flip pays-stage">
+        <div class="scotchie" id="pays-cat" data-mood="thinking"></div>
+        <p class="pays-score" id="pays-score" aria-live="polite"></p>
+        <div class="big-coin" aria-hidden="true">
+          <span class="coin-3d" id="pays-coin">
+            <img class="face" src="images/scotchie/coin-paw.svg" alt="" draggable="false">
+            <img class="face back" src="images/scotchie/coin-tail.svg" alt="" draggable="false">
+            <span class="coin-edge"></span>
+          </span>
+        </div>
+        <div class="pays-verdict" id="pays-verdict" aria-live="polite" hidden>
+          <p class="pays-head" id="pays-head"></p>
+          <p class="pays-line" id="pays-line"></p>
+          <p class="pays-sub" id="pays-sub"></p>
+          <div class="btn-stack">
+            <button class="btn yellow" id="pays-go"></button>
+            <button class="btn coral" id="pays-accept">Accept your fate</button>
+            <button class="btn white" id="pays-bo3">Best 2 out of 3?</button>
+            <button class="btn white" id="pays-double">Double or nothing</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ======================= OUR PLANS ======================= -->
     <section id="screen-plans" class="screen">
       <div class="topbar">
         <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
         <h1 class="title">Our plans</h1>
       </div>
+      <div class="card pays-board" id="p-board" hidden></div>
       <div id="p-up-box">
         <h2 class="plan-section">Coming up</h2>
         <div class="plan-list" id="p-up"></div>
@@ -2416,17 +2520,22 @@
     // like the thinking bubble. Until they've loaded, a normal picture of the same file shows.
     // ============================================================
     const SCOTCHIE_DIR = "images/scotchie/";
-    // WINTER (December 1 to March 31): Scotchie wears his tuque. Moods that have a winter
-    // drawing use it (scotchie-winter-*.svg); the others stay as they are.
-    // For testing: add ?winter=1 or ?winter=0 to the address.
-    const WINTER = (() => {
+    // WINTER (December 1 to March 31): sometimes Scotchie wears his tuque.
+    //   - Each time the app opens, a coin toss (50/50) decides if he wears it for this visit:
+    //     moods that have a winter drawing then use it (scotchie-winter-*.svg).
+    //   - Each new search, another 50/50 toss picks the winter or normal loading scene.
+    // For testing: add ?winter=1 (always winter) or ?winter=0 (never) to the address.
+    const WINTER_CHANCE = (() => {
       const test = new URLSearchParams(location.search).get("winter");
-      if (test === "1" || test === "0") return test === "1";
+      if (test === "1" || test === "0") return Number(test);
       const month = new Date().getMonth();          // 0 = January … 11 = December
-      return month === 11 || month <= 2;
+      return month === 11 || month <= 2 ? 0.5 : 0;
     })();
+    const WINTER = WINTER_CHANCE > 0;                 // in season (or forced on)
+    const winterToss = () => Math.random() < WINTER_CHANCE;
+    const WINTER_CAT = winterToss();                  // the tuque, for this visit
     const WINTER_FILES = { hello: "winter-dots", happy: "winter-happy", love: "winter-love", sleepy: "winter-sleepy" };
-    const scotchieFile = mood => SCOTCHIE_DIR + "scotchie-" + encodeURIComponent((WINTER && WINTER_FILES[mood]) || mood) + ".svg";
+    const scotchieFile = mood => SCOTCHIE_DIR + "scotchie-" + encodeURIComponent((WINTER_CAT && WINTER_FILES[mood]) || mood) + ".svg";
     const SCOTCHIE = {
       svg: {},            // mood -> the drawing's SVG code, once loaded
       names: { hello: "Hello", happy: "Happy", love: "In love", sniffing: "Sniffing", thinking: "Thinking",
@@ -3016,13 +3125,6 @@
       thump: (ac, out) => {
         tone(ac, out, { from: 150, to: 55, length: 0.22, level: 1 });
         drumTap(ac, out, 0, 0.5, 180);
-      },
-      // "Who pays?" coin: quick little ticks while it spins
-      coinspin: (ac, out, seconds = 1.2) => {
-        for (let t = 0, i = 0; t < seconds - 0.1; i++) {
-          drumTap(ac, out, t, 0.35, i % 2 ? 2400 : 2900);
-          t += 0.07 + 0.06 * (t / seconds);
-        }
       },
       // …and a bright "ching" when it lands
       ching: (ac, out) => {
@@ -4238,7 +4340,7 @@
     // (sc-car, sc-lights, sc-head, sc-paw, sc-breathe, sc-steam) so the CSS above can animate them.
     const sniffScene = document.getElementById("sniff-scene");
     const SCENES = {};                                  // file name -> ready-to-use SVG code
-    const sceneFile = scene => "loading-" + scene + (WINTER ? "-winter" : "");
+    const sceneFile = (scene, winter) => "loading-" + scene + (winter ? "-winter" : "");
     const wrapIn = (cls, nodes) => {                    // puts nodes inside a new <g class="cls">
       if (!nodes.length) return null;
       const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -4286,8 +4388,9 @@
       }
     }
     async function loadScenes() {
-      await Promise.all(["metro", "walking", "stayin"].map(async scene => {
-        const file = sceneFile(scene);
+      const versions = WINTER ? [false, true] : [false];           // in season: both versions
+      await Promise.all(["metro", "walking", "stayin"].flatMap(scene => versions.map(winter => [scene, winter])).map(async ([scene, winter]) => {
+        const file = sceneFile(scene, winter);
         try {
           const svg = await fetchDrawing(SCOTCHIE_DIR + file + ".svg");
           if (!svg) return;
@@ -4300,7 +4403,7 @@
     const currentScene = () => resultsMode === "in" ? "stayin"
       : plan.metroOn || plan.from.type === "station" ? "metro" : "walking";
     function paintScene() {
-      const file = sceneFile(currentScene());
+      const file = sceneFile(currentScene(), winterToss());     // in season: winter half the time
       sniffScene.innerHTML = SCENES[file] || `<img src="${SCOTCHIE_DIR}${file}.svg" alt="" draggable="false">`;
     }
 
@@ -5443,47 +5546,8 @@
     const tkTicket = document.getElementById("tk-ticket");
     const tkStamp = document.getElementById("tk-stamp");
     document.getElementById("tk-paw").innerHTML = CONFETTI_SHAPES[0];
-    // ---------- "Who pays?": flip the coin. Paw = me, Tail = her ----------
-    const coinInner = document.getElementById("tk-coin-inner");
-    const paysBtn = document.getElementById("tk-pays");
-    const paysResult = document.getElementById("tk-pays-result");
-    let coinTurn = 0;            // how far the coin has turned (degrees); even 360s = paw up
-    let coinFlying = null;
-    function resetCoin() {
-      if (coinFlying) { coinFlying.cancel(); coinFlying = null; }
-      coinTurn = 0;
-      coinInner.style.transform = "";
-      paysResult.textContent = "";
-      paysBtn.textContent = "Who pays?";
-    }
-    function flipCoin() {
-      if (coinFlying) return;                       // already in the air
-      const paw = Math.random() < 0.5;
-      const start = coinTurn;
-      // A few full turns, then land with the right side up
-      coinTurn = start - (start % 360) + 360 * 4 + (paw ? 0 : 180);
-      paysResult.textContent = "";
-      const say = () => {
-        paysResult.textContent = paw ? `Paw: ${personName("me")} pays!` : `Tail: ${personName("her")} pays!`;
-        paysBtn.textContent = "Flip again";
-        playSound("ching");
-      };
-      coinInner.style.transform = `rotateY(${coinTurn}deg)`;
-      if (reduceMotion() || !coinInner.animate) { say(); return; }
-      playSound("coinspin", 1.1);
-      coinFlying = coinInner.animate([
-        { transform: `translateY(0) rotateY(${start}deg)` },
-        { transform: `translateY(-34px) rotateY(${(start + coinTurn) / 2}deg)`, offset: 0.45 },
-        { transform: `translateY(0) rotateY(${coinTurn}deg)` }
-      ], { duration: 1100, easing: "cubic-bezier(0.25, 0.7, 0.4, 1)" });
-      coinFlying.onfinish = () => { coinFlying = null; say(); };
-    }
-    paysBtn.addEventListener("click", flipCoin);
-    document.getElementById("tk-coin").addEventListener("click", flipCoin);
-
     function renderTicket() {
       const p = ticketPlan();
-      resetCoin();
       const item = p.item, out = item.kind === "out";
       const look = planLook(p);
       const art = document.getElementById("tk-art");
@@ -5503,6 +5567,9 @@
       document.getElementById("tk-where").textContent = out ? (item.address && !item.sample ? item.address : "Montreal") : "Home sweet home";
       document.getElementById("tk-metro-btn").hidden = !out;
       document.getElementById("tk-send-text").textContent = "Send to " + personName("her");
+      const stamp = document.getElementById("tk-pays-stamp");
+      stamp.hidden = !p.pays;
+      stamp.textContent = p.pays ? paysText(p.pays) : "";
 
       // The stamp thumps on (only when the plan was just made)
       tkStamp.classList.remove("thump");
@@ -5576,6 +5643,250 @@
       go("plans", true);
     });
 
+    // ============================================================
+    // WHO PAYS? A coin toss for the bill. Paw on one side, tail on the other.
+    // Steps: stakes -> call it (who's Paw, who's Tail) -> flip -> verdict.
+    // "Accept your fate" saves { loser, stakes } on the plan (shown on the ticket and in Our plans).
+    // ============================================================
+    const STAKES = ["The whole thing", "Drinks too", "Dessert", "The metro fare", "Coffee tomorrow", "The next outing", "Custom…"];
+    // How a chip reads once it's the stakes ("Drinks too" -> "Drinks")
+    const STAKE_NAMES = { "Drinks too": "Drinks" };
+    // Double or nothing adds the first of these that isn't in the stakes yet
+    const STAKE_EXTRAS = ["Dessert", "Drinks", "Coffee tomorrow", "The metro fare", "The next outing", "A foot rub", "Breakfast in bed"];
+    const PAYS_SASS = [
+      "{Side} wins. Wallet loses. Tragic.",
+      "Wow. Even the coin doesn't like you, {loser}.",
+      "The coin has spoken. I don't make the rules. (I do.)",
+      "{loser}, your wallet just sighed.",
+      "Should've called {side}. Rookie mistake.",
+      "Pay up, {loser}. I also accept payment in treats.",
+      "Don't look at me. I have paws, not a wallet.",
+      "I'll pretend I didn't see that face.",
+      "Congratulations {winner}. {loser}, my condolences."
+    ];
+    const DOUBLE_LINES = [
+      "Ooh. Things just got spicy.",
+      "Double or nothing?! Somebody get me popcorn.",
+      "The stakes are rising. My whiskers are tingling.",
+      "Bold. Very bold. I respect it.",
+      "This is the most exciting thing since the red dot."
+    ];
+    const EDGE_CHANCE = 1 / 30;
+    const other = who => who === "me" ? "her" : "me";
+    const paysText = pays => pays.loser === "split" ? `We split: ${pays.stakes}` : `${personName(pays.loser)} pays: ${pays.stakes}`;
+    let lastPaysLine = -1;
+    const pickLine = (list, last) => {
+      if (list.length < 2) return 0;
+      let i;
+      do { i = Math.floor(Math.random() * list.length); } while (i === last);
+      return i;
+    };
+
+    const paysScreen = document.getElementById("screen-pays");
+    const paysCoin = document.getElementById("pays-coin");
+    const paysCat = document.getElementById("pays-cat");
+    const paysCustom = document.getElementById("pays-custom");
+    const pays = {
+      chip: STAKES[0],   // the chosen chip
+      stakes: [],        // what the loser pays for, e.g. ["Drinks", "Dessert"] after a double
+      pawFor: "me",      // who has Paw (the other one has Tail)
+      bo3: null,         // best 2 out of 3: { me: wins, her: wins } while it runs
+      bo3Used: false,
+      last: null,        // the last flip: { side: "paw" | "tail" | "edge", winner, loser }
+      turn: 0,           // how far the coin has turned (degrees)
+      flight: null       // the flip animation, while the coin is in the air
+    };
+    const stakesText = () => pays.stakes.join(" + ");
+    const sideOwner = side => side === "paw" ? pays.pawFor : other(pays.pawFor);
+
+    function openPays() { go("pays"); }
+    document.getElementById("tk-pays").addEventListener("click", openPays);
+
+    function renderPays() {
+      if (pays.flight) { pays.flight.cancel(); pays.flight = null; }
+      pays.bo3 = null; pays.bo3Used = false; pays.last = null;
+      paysScreen.dataset.step = "stakes";
+      document.getElementById("pays-chips").innerHTML = STAKES.map(c =>
+        `<button class="pill" data-stake="${esc(c)}">${esc(c)}</button>`).join("");
+      paintStakeChips();
+    }
+    function paintStakeChips() {
+      markOn(document.querySelectorAll("#pays-chips .pill"), b => b.dataset.stake === pays.chip);
+      paysCustom.hidden = pays.chip !== "Custom…";
+    }
+    document.getElementById("pays-chips").addEventListener("click", e => {
+      const chip = e.target.closest("[data-stake]");
+      if (!chip) return;
+      pays.chip = chip.dataset.stake;
+      paintStakeChips();
+      playSound("pop");
+      if (pays.chip === "Custom…") paysCustom.focus();
+    });
+    document.getElementById("pays-to-call").addEventListener("click", () => {
+      const custom = paysCustom.value.trim();
+      if (pays.chip === "Custom…" && !custom) { toast("Type what the loser pays for"); paysCustom.focus(); return; }
+      pays.stakes = [pays.chip === "Custom…" ? custom : (STAKE_NAMES[pays.chip] || pays.chip)];
+      paintCall();
+      paysScreen.dataset.step = "call";
+      window.scrollTo(0, 0);
+    });
+    function paintCall() {
+      document.getElementById("pays-paw-name").textContent = personName(pays.pawFor);
+      document.getElementById("pays-tail-name").textContent = personName(other(pays.pawFor));
+      paysScreen.querySelectorAll(".pays-stakes-text").forEach(el => { el.textContent = stakesText(); });
+    }
+    document.getElementById("pays-swap").addEventListener("click", () => {
+      pays.pawFor = other(pays.pawFor);
+      paintCall();
+      playSound("pop");
+    });
+    document.getElementById("pays-back-stakes").addEventListener("click", () => { paysScreen.dataset.step = "stakes"; });
+    document.getElementById("pays-flip").addEventListener("click", () => {
+      paysScreen.dataset.step = "flip";
+      window.scrollTo(0, 0);
+      flipBigCoin();
+    });
+
+    // What's shown under the coin. buttons: which of go / accept / bo3 / double to show
+    function paintVerdict({ head = "", line = "", sub = "", go = "", buttons = [] }) {
+      document.getElementById("pays-head").textContent = head;
+      document.getElementById("pays-line").textContent = line;
+      document.getElementById("pays-sub").textContent = sub;
+      const goBtn = document.getElementById("pays-go");
+      goBtn.textContent = go;
+      goBtn.hidden = !go;
+      document.getElementById("pays-accept").hidden = !buttons.includes("accept");
+      document.getElementById("pays-bo3").hidden = !buttons.includes("bo3");
+      document.getElementById("pays-double").hidden = !buttons.includes("double");
+      document.getElementById("pays-verdict").hidden = false;
+    }
+    const paintScore = () => {
+      document.getElementById("pays-score").textContent = pays.bo3
+        ? `${personName("me")} ${pays.bo3.me} – ${pays.bo3.her} ${personName("her")}` : "";
+    };
+
+    // The big flip: spins up, comes down slowly, wobbles, lands
+    function flipBigCoin() {
+      if (pays.flight) return;
+      document.getElementById("pays-verdict").hidden = true;
+      setMood(paysCat, "thinking", true);
+      paintScore();
+      const side = Math.random() < EDGE_CHANCE ? "edge" : Math.random() < 0.5 ? "paw" : "tail";
+      const start = pays.turn;
+      const end = start - (start % 360) + 360 * 6 + (side === "tail" ? 180 : side === "edge" ? 90 : 0);
+      pays.turn = end;
+      const landed = () => {
+        pays.flight = null;
+        paysCoin.style.transform = `rotateY(${end}deg)`;
+        playSound("ching");
+        if (navigator.vibrate) { try { navigator.vibrate(side === "edge" ? [30, 60, 30, 60, 30] : [40, 40, 90]); } catch { /* fine */ } }
+        coinLanded(side);
+      };
+      if (reduceMotion() || !paysCoin.animate) {
+        paysCoin.style.transform = `rotateY(${end}deg)`;
+        setTimeout(landed, 500);
+        return;
+      }
+      playSound("drumroll", 2.4);
+      const at = (y, deg, scale = 1, tilt = 0) => `translateY(${y}px) rotateX(${tilt}deg) rotateY(${deg}deg) scale(${scale})`;
+      pays.flight = paysCoin.animate([
+        { transform: at(0, start), easing: "cubic-bezier(0.2, 0.6, 0.4, 1)" },
+        { transform: at(-50, start + (end - start) * 0.55, 1.12), offset: 0.38, easing: "cubic-bezier(0.5, 0, 0.7, 0.4)" },
+        { transform: at(0, end - 50), offset: 0.72, easing: "ease-out" },
+        // the slow wobble before it settles
+        { transform: at(0, end + 28, 1, 10), offset: 0.81, easing: "ease-in-out" },
+        { transform: at(0, end - 16, 1, -6), offset: 0.89, easing: "ease-in-out" },
+        { transform: at(0, end + 7, 1, 3), offset: 0.95, easing: "ease-in-out" },
+        { transform: at(0, end) }
+      ], { duration: 3300 });
+      pays.flight.onfinish = landed;
+    }
+
+    function coinLanded(side) {
+      if (side === "edge") {
+        pays.last = { side, winner: null, loser: "split" };
+        pays.bo3 = null;
+        paintScore();
+        setMood(paysCat, "confused", true);
+        paintVerdict({ head: "It landed on its edge?!", line: "…Fine. Split it.", sub: "You split: " + stakesText(),
+                       go: "Flip again", buttons: ["accept"] });
+        return;
+      }
+      const winner = sideOwner(side), loser = other(winner);
+      pays.last = { side, winner, loser };
+      if (pays.bo3) {
+        pays.bo3[winner]++;
+        paintScore();
+        if (pays.bo3[winner] < 2) {                      // the match isn't over yet
+          setMood(paysCat, "judging", true);
+          paintVerdict({ head: `Round to ${personName(winner)}!`, sub: "Loser pays for: " + stakesText(), go: "Next flip" });
+          return;
+        }
+        pays.bo3 = null;                                   // match over: the final verdict
+      }
+      const Side = side === "paw" ? "Paw" : "Tail";
+      const i = pickLine(PAYS_SASS, lastPaysLine);
+      lastPaysLine = i;
+      const line = PAYS_SASS[i].replace(/\{Side\}/g, Side).replace(/\{side\}/g, side)
+        .replace(/\{winner\}/g, personName(winner)).replace(/\{loser\}/g, personName(loser));
+      setMood(paysCat, "judging", true);
+      paintVerdict({ head: `${personName(winner)} eats for free!`, line, sub: `${personName(loser)} pays for: ${stakesText()}`,
+                     buttons: ["accept", ...(pays.bo3Used ? [] : ["bo3"]), "double"] });
+      confettiBurst(document.querySelector(".big-coin"));
+    }
+
+    document.getElementById("pays-go").addEventListener("click", flipBigCoin);
+    document.getElementById("pays-bo3").addEventListener("click", () => {
+      const { winner } = pays.last;
+      pays.bo3Used = true;
+      pays.bo3 = { me: 0, her: 0 };
+      pays.bo3[winner] = 1;                               // the flip that just happened counts as round 1
+      paintScore();
+      setMood(paysCat, "judging", true);
+      paintVerdict({ head: "Best 2 out of 3", line: "Sounds like something a sore loser would say…",
+                     sub: "Loser pays for: " + stakesText(), go: "Flip round 2" });
+    });
+    document.getElementById("pays-double").addEventListener("click", () => {
+      const extra = STAKE_EXTRAS.find(x => !pays.stakes.some(s => s.toLowerCase() === x.toLowerCase())) || "Dinner, forever";
+      pays.stakes = [...pays.stakes, extra];
+      paintScore();
+      setMood(paysCat, "excited", true);
+      paintVerdict({ head: "Double or nothing!", line: DOUBLE_LINES[Math.floor(Math.random() * DOUBLE_LINES.length)],
+                     sub: "Loser now pays for: " + stakesText(), go: "Flip it!" });
+    });
+    document.getElementById("pays-accept").addEventListener("click", () => {
+      const p = ticketPlan();
+      if (!p || !pays.last) return;
+      p.pays = { loser: pays.last.loser, stakes: stakesText(), at: Date.now() };
+      savePlans();
+      playSound("thump");
+      toast(pays.last.loser === "split" ? "Split it is. Very mature." : "Sealed. No take-backs!");
+      history.back();                                     // back to the ticket, now with the stamp
+    });
+
+    // "Who's paid more?" on Our plans: counts the accepted bets on our plans
+    function renderPaysBoard() {
+      const box = document.getElementById("p-board");
+      const bets = plans.filter(p => p.pays && p.pays.loser !== "split").sort((a, b) => a.pays.at - b.pays.at);
+      box.hidden = !bets.length;
+      if (!bets.length) return;
+      const count = { me: 0, her: 0 };
+      bets.forEach(p => { if (count[p.pays.loser] !== undefined) count[p.pays.loser]++; });
+      // How many times in a row the latest loser lost
+      const lastLoser = bets[bets.length - 1].pays.loser;
+      let streak = 0;
+      for (let i = bets.length - 1; i >= 0 && bets[i].pays.loser === lastLoser; i--) streak++;
+      const most = Math.max(count.me, count.her, 1);
+      const more = count.me > count.her ? "me" : "her";
+      const say = streak >= 3 ? `${personName(lastLoser)} has lost ${streak} in a row. Rigged? Never.`
+        : count.me === count.her ? "All square. Suspiciously fair."
+        : `${personName(more)} has paid ${count[more]} time${count[more] > 1 ? "s" : ""}. Generous… or just unlucky?`;
+      box.innerHTML = `<h2><img src="images/scotchie/coin-paw.svg" alt="">Who's paid more?</h2>` +
+        ["me", "her"].map(who => `<div class="board-row"><span>${esc(personName(who))}</span>
+          <span class="board-bar"><i style="width:${Math.round(count[who] / most * 100)}%"></i></span><b>${count[who]}</b></div>`).join("") +
+        `<p class="board-say">${scotchieHTML("judging", "mini", true)}<span>${esc(say)}</span></p>`;
+    }
+
     // ---------- Our plans ----------
     function planCard(p, past) {
       const look = planLook(p);
@@ -5589,6 +5900,7 @@
         <div>
           <div class="plan-name">${esc(p.item.name)}</div>
           <div class="plan-when">${esc(whenText(p))}</div>
+          ${p.pays ? `<div class="plan-pays"><img src="images/scotchie/coin-paw.svg" alt="">${esc(paysText(p.pays))}</div>` : ""}
         </div>
         ${chip ? `<span class="count-chip ${chip.hot ? "hot" : ""}">${esc(chip.text)}</span>` : "<span></span>"}
         ${past ? `<div class="star-row"><small>${p.stars ? "Our rating" : "How was it?"}</small>${[1, 2, 3, 4, 5].map(n =>
@@ -5608,6 +5920,7 @@
       document.getElementById("p-up-box").hidden = !plans.length;
       document.getElementById("p-been-box").hidden = !been.length;
       document.getElementById("p-empty").hidden = plans.length > 0;
+      renderPaysBoard();
     }
     const STAR_LINES = ["Oof. Never again!", "Meh. Noted.", "Not bad!", "That was fun!", "Purr-fect night!"];
     ["p-up", "p-been"].forEach(id => {
@@ -5645,11 +5958,11 @@
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "plans", "share"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "share"];
     const RENDER = {
       welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut, stayin: renderStayIn,
       favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
-      ticket: renderTicket, plans: renderPlans, share: renderShare
+      ticket: renderTicket, pays: renderPays, plans: renderPlans, share: renderShare
     };
     let currentScreen = null;
     let lastTab = "home";      // which bottom tab to light up on Details
@@ -5671,13 +5984,13 @@
         go("home", true);
         return;
       }
-      if (name === "ticket" && !ticketPlan()) { go("plans", true); return; }
+      if ((name === "ticket" || name === "pays") && !ticketPlan()) { go("plans", true); return; }
       if (name !== "results") hideSniff();    // left while loading (e.g. phone's Back button)
       currentScreen = name;
       closeViewer();
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
-      const hideTabs = name === "welcome" || (["tastes", "share"].includes(name) && !isSetupDone());
+      const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
       document.body.classList.toggle("no-tabs", hideTabs);
       document.body.classList.toggle("on-welcome", name === "welcome");
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
@@ -5730,7 +6043,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "ff1bf5d010cc"; // set by publish.sh
+    const APP_VERSION = "3206283dbe22"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

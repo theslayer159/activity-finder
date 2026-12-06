@@ -5495,6 +5495,41 @@
           .catch(err => console.warn("Service worker didn't start:", err));
       });
     }
+
+    // ---------- New versions show up by themselves ----------
+    // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
+    // comes back to the screen (and every 10 minutes), we ask the website for version.json.
+    // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
+    const APP_VERSION = "cdc38513ed59"; // set by publish.sh
+    const RELOADED_FOR = "activityFinder.reloadedFor";
+    let checkingVersion = false;
+    async function checkForNewVersion() {
+      if (APP_VERSION === "dev" || checkingVersion || document.visibilityState !== "visible") return;
+      checkingVersion = true;
+      try {
+        const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const latest = String((await res.json()).version || "");
+        if (!latest || latest === APP_VERSION) return;
+        // Only once per version, so a slow website can never cause a reload loop
+        if (sessionStorage.getItem(RELOADED_FOR) === latest) return;
+        // Don't interrupt typing: try again at the next check
+        const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+        if (typing) return;
+        sessionStorage.setItem(RELOADED_FOR, latest);
+        try {
+          const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+          // Fetch the new sw.js too (clears old saved copies), but never wait more than 1.5 s for it
+          if (reg) await Promise.race([reg.update().catch(() => {}), new Promise(done => setTimeout(done, 1500))]);
+        } catch { /* reloading still gets the new files */ }
+        location.reload();
+      } catch { /* offline or the website is busy: try again later */ }
+      finally { checkingVersion = false; }
+    }
+    window.addEventListener("load", () => setTimeout(checkForNewVersion, 1500));
+    document.addEventListener("visibilitychange", checkForNewVersion);
+    window.addEventListener("pageshow", e => { if (e.persisted) checkForNewVersion(); });
+    setInterval(checkForNewVersion, 10 * 60 * 1000);
   </script>
 </body>
 </html>

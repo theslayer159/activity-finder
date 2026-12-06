@@ -933,17 +933,26 @@
     .sniff-line { color: var(--muted); font-weight: 800; font-size: 1.05rem; min-height: 1.5em; margin: 0; max-width: 320px; transition: opacity 0.25s, transform 0.25s; }
     .sniff-line.swap { opacity: 0; transform: translateY(6px); }
     .sniff-skip { position: absolute; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 0.82rem; font-weight: 700; margin: 0; }
-    /* Paw prints that walk across under Scotchie */
-    .paw-trail { display: flex; gap: 14px; justify-content: center; color: var(--coral); height: 26px; }
-    .paw-trail > span { display: grid; opacity: 0; animation: paw-step 1.5s ease-in-out infinite; }
-    .paw-trail .ic { width: 20px; height: 20px; }
-    .paw-trail > span:nth-child(odd)  { transform: translateY(5px) rotate(-12deg); }
-    .paw-trail > span:nth-child(even) { transform: translateY(-3px) rotate(12deg); }
-    .paw-trail > span:nth-child(2) { animation-delay: 0.2s; }
-    .paw-trail > span:nth-child(3) { animation-delay: 0.4s; }
-    .paw-trail > span:nth-child(4) { animation-delay: 0.6s; }
-    .paw-trail > span:nth-child(5) { animation-delay: 0.8s; }
-    @keyframes paw-step { 0%, 100% { opacity: 0; } 30%, 60% { opacity: 1; } }
+    /* The loading scene (a drawing from images/scotchie/loading-*.svg): parts of it move */
+    .sniff-scene { width: min(300px, 80vw); aspect-ratio: 200 / 120; margin: 0 auto 6px; }
+    .sniff-scene > svg, .sniff-scene > img { display: block; width: 100%; height: 100%; overflow: hidden; }
+    .sniff-scene svg * { transform-box: fill-box; }
+    /* Metro: the car slides in from the left, then rocks gently; the tunnel lights rush past */
+    .sniff-scene .sc-car { transform-origin: 50% 100%;
+      animation: sc-car-in 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both, sc-car-rock 1.3s ease-in-out 0.9s infinite; }
+    .sniff-scene .sc-lights { transform-box: view-box; animation: sc-lights 0.7s linear infinite; }
+    @keyframes sc-car-in   { from { transform: translateX(-230px); } to { transform: translateX(0); } }
+    @keyframes sc-car-rock { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-0.7deg) translateY(-1px); } 75% { transform: rotate(0.7deg) translateY(0.5px); } }
+    @keyframes sc-lights   { from { transform: translateX(0); } to { transform: translateX(-50px); } }
+    /* Walking: Scotchie's head bobs, the paw prints appear one by one, left to right */
+    .sniff-scene .sc-head { transform-origin: 50% 100%; animation: sc-head-bob 0.6s ease-in-out infinite alternate; }
+    .sniff-scene .sc-paw  { animation: sc-paw-show 2.4s ease-out infinite both; }
+    @keyframes sc-head-bob { from { transform: translateY(0) rotate(0); } to { transform: translateY(-4px) rotate(2deg); } }
+    @keyframes sc-paw-show { 0% { opacity: 0; } 8%, 70% { opacity: 1; } 85%, 100% { opacity: 0; } }
+    /* Staying in: slow, sleepy breathing and steam rising from the mug */
+    .sniff-scene .sc-breathe { transform-origin: 50% 100%; animation: sc-breathe 3.2s ease-in-out infinite; }
+    .sniff-scene .sc-steam   { animation: sc-steam 2.4s ease-out infinite both; }
+    @keyframes sc-steam { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
     @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
     /* ============================================================
@@ -1024,6 +1033,15 @@
       80% { transform: translate(2px, 0); }
     }
     .ticket-screen .link-btn { display: block; margin: 14px auto 0; }
+    /* "Who pays?": a coin with a paw on one side and a tail on the other */
+    .who-pays { display: flex; align-items: center; gap: 12px; }
+    .coin { width: 52px; height: 52px; flex: none; perspective: 300px; border: none; background: none; padding: 0; cursor: pointer; }
+    .coin-inner { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .coin-inner img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .coin-inner img + img { transform: rotateY(180deg); }
+    .who-pays .pill { flex: none; width: auto; min-height: 40px; padding: 6px 14px; font-size: 0.9rem; }
+    .pays-result { margin: 0; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; }
+    .pays-result:empty { display: none; }
 
     /* ============================================================
        OUR PLANS
@@ -1068,7 +1086,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .pick-card.pop, .pick-card.flip, .stamp.thump, .ticket.shake, .sniff-screen { animation: none !important; }
-      .paw-trail > span { animation: none; opacity: 1; }
+      .sniff-scene * { animation: none !important; }
+      .coin-inner { transition: none !important; }
       .sniff-line { transition: none; }
     }
 
@@ -1760,6 +1779,17 @@
             <small>Where</small>
             <p id="tk-where"></p>
           </div>
+          <div class="ticket-row">
+            <div class="who-pays">
+              <button class="coin" id="tk-coin" aria-label="Flip the coin" tabindex="-1">
+                <span class="coin-inner" id="tk-coin-inner">
+                  <img src="images/scotchie/coin-paw.svg" alt="" draggable="false"><img src="images/scotchie/coin-tail.svg" alt="" draggable="false">
+                </span>
+              </button>
+              <button class="pill" id="tk-pays">Who pays?</button>
+              <p class="pays-result" id="tk-pays-result" aria-live="polite"></p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1806,10 +1836,7 @@
 
   <!-- Loading: covers the screen while a new search runs (tap to skip) -->
   <div class="sniff-screen" id="sniff" role="status" aria-live="polite" hidden>
-    <div class="scotchie" data-mood="sniffing"></div>
-    <div class="paw-trail" aria-hidden="true">
-      <span data-icon="paw"></span><span data-icon="paw"></span><span data-icon="paw"></span><span data-icon="paw"></span><span data-icon="paw"></span>
-    </div>
+    <div class="sniff-scene" id="sniff-scene" aria-hidden="true"></div>
     <h2><span class="cat-name"></span> is sniffing around…</h2>
     <p class="sniff-line" id="sniff-line"></p>
     <p class="sniff-skip">Tap anywhere to skip</p>
@@ -2385,13 +2412,24 @@
     // like the thinking bubble. Until they've loaded, a normal picture of the same file shows.
     // ============================================================
     const SCOTCHIE_DIR = "images/scotchie/";
+    // WINTER (December 1 to March 31): Scotchie wears his tuque. Moods that have a winter
+    // drawing use it (scotchie-winter-*.svg); the others stay as they are.
+    // For testing: add ?winter=1 or ?winter=0 to the address.
+    const WINTER = (() => {
+      const test = new URLSearchParams(location.search).get("winter");
+      if (test === "1" || test === "0") return test === "1";
+      const month = new Date().getMonth();          // 0 = January … 11 = December
+      return month === 11 || month <= 2;
+    })();
+    const WINTER_FILES = { hello: "winter-dots", happy: "winter-happy", love: "winter-love", sleepy: "winter-sleepy" };
+    const scotchieFile = mood => SCOTCHIE_DIR + "scotchie-" + encodeURIComponent((WINTER && WINTER_FILES[mood]) || mood) + ".svg";
     const SCOTCHIE = {
       svg: {},            // mood -> the drawing's SVG code, once loaded
       names: { hello: "Hello", happy: "Happy", love: "In love", sniffing: "Sniffing", thinking: "Thinking",
                excited: "Ta-da!", sleepy: "Sleepy", flop: "Flop", judging: "Judging", confused: "Confused", peeking: "Peeking" }
     };
     const scotchieInner = mood => SCOTCHIE.svg[mood] ||
-      `<img src="${SCOTCHIE_DIR}scotchie-${encodeURIComponent(mood)}.svg" alt="" draggable="false">`;
+      `<img src="${scotchieFile(mood)}" alt="" draggable="false">`;
     const scotchieLabel = mood => `${CAT_NAME}: ${(SCOTCHIE.names[mood] || mood).toLowerCase()}`;
     // Markup for a Scotchie made in code (decorative = screen readers skip it)
     function scotchieHTML(mood, size = "", decorative = false) {
@@ -2428,20 +2466,24 @@
       } catch (err) { console.info("moods.json not available:", err.message); }
       await Promise.all(Object.keys(SCOTCHIE.names).map(async mood => {
         try {
-          const res = await fetch(SCOTCHIE_DIR + "scotchie-" + encodeURIComponent(mood) + ".svg");
-          if (!res.ok) return;
-          // Read it as a drawing and keep only the drawing (never anything that could run)
-          const doc = new DOMParser().parseFromString(await res.text(), "image/svg+xml");
-          const svg = doc.documentElement;
-          if (svg.nodeName !== "svg") return;
-          svg.querySelectorAll("script, foreignObject").forEach(n => n.remove());
-          svg.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
-          svg.setAttribute("aria-hidden", "true");
-          svg.setAttribute("focusable", "false");
-          SCOTCHIE.svg[mood] = svg.outerHTML;
+          const svg = await fetchDrawing(scotchieFile(mood));
+          if (svg) SCOTCHIE.svg[mood] = svg.outerHTML;
         } catch { /* the picture version keeps showing */ }
       }));
       fillScotchies();
+    }
+    // Downloads a drawing and reads it as a drawing, keeping only the drawing (never anything that could run)
+    async function fetchDrawing(url) {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const doc = new DOMParser().parseFromString(await res.text(), "image/svg+xml");
+      const svg = doc.documentElement;
+      if (svg.nodeName !== "svg") return null;
+      svg.querySelectorAll("script, foreignObject").forEach(n => n.remove());
+      svg.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      return svg;
     }
     // Tapping any Scotchie makes him wiggle (and he doesn't love being tapped a lot)
     const SASS_LINES = [
@@ -2970,6 +3012,18 @@
       thump: (ac, out) => {
         tone(ac, out, { from: 150, to: 55, length: 0.22, level: 1 });
         drumTap(ac, out, 0, 0.5, 180);
+      },
+      // "Who pays?" coin: quick little ticks while it spins
+      coinspin: (ac, out, seconds = 1.2) => {
+        for (let t = 0, i = 0; t < seconds - 0.1; i++) {
+          drumTap(ac, out, t, 0.35, i % 2 ? 2400 : 2900);
+          t += 0.07 + 0.06 * (t / seconds);
+        }
+      },
+      // …and a bright "ching" when it lands
+      ching: (ac, out) => {
+        tone(ac, out, { type: "triangle", from: 1568, length: 0.35, level: 0.5 });
+        tone(ac, out, { from: 2093, start: 0.06, length: 0.5, level: 0.4 });
       },
       // Huffy tap: a short, offended rising "mrrp!"
       mrrp: (ac, out) => {
@@ -4135,7 +4189,81 @@
     const sniffLine = document.getElementById("sniff-line");
     let sniffRound = 0;          // a newer loading screen (or a skip) cancels an older one
     let sniffRotate = null;      // the timer that swaps the fun lines
-    // Shows the loading screen until the search (job) is done, and for at least 1.5 seconds
+    // THE LOADING SCENES (images/scotchie/loading-<scene>.svg, -winter versions in winter):
+    //   metro   = Going out with "Close to a metro" on, or around a metro station
+    //   walking = Going out otherwise
+    //   stayin  = Staying in
+    // Once downloaded, each drawing is placed in the page and its moving parts get a name
+    // (sc-car, sc-lights, sc-head, sc-paw, sc-breathe, sc-steam) so the CSS above can animate them.
+    const sniffScene = document.getElementById("sniff-scene");
+    const SCENES = {};                                  // file name -> ready-to-use SVG code
+    const sceneFile = scene => "loading-" + scene + (WINTER ? "-winter" : "");
+    const wrapIn = (cls, nodes) => {                    // puts nodes inside a new <g class="cls">
+      if (!nodes.length) return null;
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", cls);
+      nodes[0].before(g);
+      nodes.forEach(n => g.appendChild(n));
+      return g;
+    };
+    function markSceneParts(scene, svg) {
+      const kids = [...svg.children];
+      if (scene === "metro") {
+        // The tunnel lights along the top (and a copy just off to the right, so they loop smoothly)
+        const lights = kids.filter(n => (n.nodeName === "circle" && n.getAttribute("cy") === "12") ||
+          (n.nodeName === "path" && /^M\d+ 12h-12$/.test(n.getAttribute("d") || "")));
+        const g = wrapIn("sc-lights", lights);
+        if (g) {
+          const copy = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          copy.setAttribute("transform", "translate(200 0)");
+          lights.forEach(n => copy.appendChild(n.cloneNode(true)));
+          g.appendChild(copy);
+        }
+        // The car: everything from its blue body to the end
+        const body = kids.findIndex(n => n.nodeName === "rect" && n.getAttribute("x") === "22" && n.getAttribute("y") === "30");
+        if (body >= 0) wrapIn("sc-car", kids.slice(body));
+      } else if (scene === "walking") {
+        kids.filter(n => n.nodeName === "g" && /^translate/.test(n.getAttribute("transform") || ""))
+          .forEach((paw, i) => { paw.setAttribute("class", "sc-paw"); paw.style.animationDelay = (i * 0.3) + "s"; });
+        const head = kids.find(n => n.nodeName === "g" && /^rotate/.test(n.getAttribute("transform") || ""));
+        if (head) wrapIn("sc-head", [head]);
+      } else if (scene === "stayin") {
+        const cat = kids.find(n => n.nodeName === "g" && /^rotate/.test(n.getAttribute("transform") || ""));
+        if (cat) wrapIn("sc-breathe", [cat]);
+        // The steam: one path with two wisps, split so they rise one after the other
+        const steam = kids.find(n => n.nodeName === "path" && n.getAttribute("stroke") === "#C9A27A");
+        if (steam) {
+          (steam.getAttribute("d").match(/M[^M]+/g) || []).forEach((d, i) => {
+            const wisp = steam.cloneNode();
+            wisp.setAttribute("d", d);
+            wisp.setAttribute("class", "sc-steam");
+            wisp.style.animationDelay = (i * 0.8) + "s";
+            steam.before(wisp);
+          });
+          steam.remove();
+        }
+      }
+    }
+    async function loadScenes() {
+      await Promise.all(["metro", "walking", "stayin"].map(async scene => {
+        const file = sceneFile(scene);
+        try {
+          const svg = await fetchDrawing(SCOTCHIE_DIR + file + ".svg");
+          if (!svg) return;
+          markSceneParts(scene, svg);
+          SCENES[file] = svg.outerHTML;
+        } catch { /* the picture version shows instead (without moving parts) */ }
+      }));
+    }
+    // Which scene fits the search that's starting
+    const currentScene = () => resultsMode === "in" ? "stayin"
+      : plan.metroOn || plan.from.type === "station" ? "metro" : "walking";
+    function paintScene() {
+      const file = sceneFile(currentScene());
+      sniffScene.innerHTML = SCENES[file] || `<img src="${SCOTCHIE_DIR}${file}.svg" alt="" draggable="false">`;
+    }
+
+    // Shows the loading screen until the search (job) is done, and for at least 2.5 seconds
     function showSniff(job) {
       const round = ++sniffRound;
       const lines = shuffled(SNIFF_LINES);
@@ -4143,7 +4271,7 @@
       sniffLine.textContent = lines[0];
       sniffLine.classList.remove("swap");
       sniffEl.hidden = false;
-      setMood(sniffEl.querySelector(".scotchie"), "sniffing", true);
+      paintScene();                                  // (new drawing = its animation starts over)
       clearInterval(sniffRotate);
       sniffRotate = setInterval(() => {
         sniffLine.classList.add("swap");             // fades out, swaps, fades back in
@@ -4153,7 +4281,7 @@
           sniffLine.classList.remove("swap");
         }, 250);
       }, 1300);
-      const minTime = new Promise(done => setTimeout(done, reduceMotion() ? 0 : 1500));
+      const minTime = new Promise(done => setTimeout(done, reduceMotion() ? 0 : 2500));
       Promise.all([Promise.resolve(job).catch(() => {}), minTime]).then(() => {
         if (round === sniffRound) hideSniff();
       });
@@ -5263,8 +5391,47 @@
     const tkTicket = document.getElementById("tk-ticket");
     const tkStamp = document.getElementById("tk-stamp");
     document.getElementById("tk-paw").innerHTML = CONFETTI_SHAPES[0];
+    // ---------- "Who pays?": flip the coin. Paw = me, Tail = her ----------
+    const coinInner = document.getElementById("tk-coin-inner");
+    const paysBtn = document.getElementById("tk-pays");
+    const paysResult = document.getElementById("tk-pays-result");
+    let coinTurn = 0;            // how far the coin has turned (degrees); even 360s = paw up
+    let coinFlying = null;
+    function resetCoin() {
+      if (coinFlying) { coinFlying.cancel(); coinFlying = null; }
+      coinTurn = 0;
+      coinInner.style.transform = "";
+      paysResult.textContent = "";
+      paysBtn.textContent = "Who pays?";
+    }
+    function flipCoin() {
+      if (coinFlying) return;                       // already in the air
+      const paw = Math.random() < 0.5;
+      const start = coinTurn;
+      // A few full turns, then land with the right side up
+      coinTurn = start - (start % 360) + 360 * 4 + (paw ? 0 : 180);
+      paysResult.textContent = "";
+      const say = () => {
+        paysResult.textContent = paw ? `Paw: ${personName("me")} pays!` : `Tail: ${personName("her")} pays!`;
+        paysBtn.textContent = "Flip again";
+        playSound("ching");
+      };
+      coinInner.style.transform = `rotateY(${coinTurn}deg)`;
+      if (reduceMotion() || !coinInner.animate) { say(); return; }
+      playSound("coinspin", 1.1);
+      coinFlying = coinInner.animate([
+        { transform: `translateY(0) rotateY(${start}deg)` },
+        { transform: `translateY(-34px) rotateY(${(start + coinTurn) / 2}deg)`, offset: 0.45 },
+        { transform: `translateY(0) rotateY(${coinTurn}deg)` }
+      ], { duration: 1100, easing: "cubic-bezier(0.25, 0.7, 0.4, 1)" });
+      coinFlying.onfinish = () => { coinFlying = null; say(); };
+    }
+    paysBtn.addEventListener("click", flipCoin);
+    document.getElementById("tk-coin").addEventListener("click", flipCoin);
+
     function renderTicket() {
       const p = ticketPlan();
+      resetCoin();
       const item = p.item, out = item.kind === "out";
       const look = planLook(p);
       const art = document.getElementById("tk-art");
@@ -5482,8 +5649,19 @@
     fillIcons(document);
     updateModeBadge();
     go(isSetupDone() ? "home" : "welcome", true);
+    // Home-screen shortcuts (long-press the app icon): ?go=surprise or ?go=stayin open straight there
+    const shortcut = new URLSearchParams(location.search).get("go");
+    if (shortcut) {
+      const params = new URLSearchParams(location.search);
+      params.delete("go");
+      const rest = params.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+      if (isSetupDone() && shortcut === "surprise") surpriseFromHome();
+      if (isSetupDone() && shortcut === "stayin") { plan.where = "in"; savePlan(); go("stayin"); }
+    }
     fillScotchies();
     loadScotchie();   // Scotchie's moods
+    loadScenes();     // the loading scenes
     loadArt();   // the drawings appear as soon as they're ready
     loadStayIn();   // the Stay in ideas
 
@@ -5500,7 +5678,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "cdc38513ed59"; // set by publish.sh
+    const APP_VERSION = "68ec1e03fe7a"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

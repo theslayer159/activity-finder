@@ -1158,14 +1158,81 @@
     .count-chip.hot { background: var(--coral); color: #fff; box-shadow: 0 2px 0 var(--coral-shadow); }
     .star-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; margin-top: 2px; }
     .star-row small { color: var(--muted); font-weight: 800; font-size: 0.8rem; margin-right: 6px; }
-    .star-btn { width: 40px; height: 44px; border: none; background: none; padding: 0; font-size: 1.6rem; line-height: 1; color: #EBD5C6; }
-    .star-btn.on { color: var(--yellow-shadow); }
+    .star-btn { width: 40px; height: 44px; border: none; background: none; padding: 0; line-height: 1; color: #EBD5C6; display: grid; place-items: center; }
+    .star-btn svg, .paw-btn svg { width: 26px; height: 26px; fill: currentColor; }
+    .star-btn.on { color: var(--coral); }
     .plans-empty { margin-top: 8px; }
+    .plans-entry.passport-entry { background: var(--coral-soft); border-color: #F7B9C6; box-shadow: 0 4px 0 #F7B9C6; margin-top: 4px; }
+    .plans-entry.passport-entry:active { box-shadow: 0 1px 0 #F7B9C6; }
+
+    /* "How was it?" on Home: Scotchie asks about yesterday's plan, 1-5 paws */
+    .rate-card { margin-bottom: 4px; }
+    .rate-card.bye { animation: rate-bye 0.35s ease-in both; }
+    @keyframes rate-bye { to { opacity: 0; transform: scale(0.96); } }
+    .rate-body { flex: 1; min-width: 0; }
+    .rate-body .bubble { overflow-wrap: anywhere; }
+    .say-pop { animation: say-pop 0.32s cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+    .paw-row { display: flex; gap: 2px; margin: 8px 0 0 2px; }
+    .paw-btn { width: 44px; height: 44px; border: none; background: none; padding: 0; color: #E9CFBF; display: grid; place-items: center; }
+    .paw-btn svg { width: 30px; height: 30px; }
+    .paw-btn.on { color: var(--coral); }
+    .paw-btn:disabled { cursor: default; }
+    .rate-card .link-btn { margin: 4px 0 0 4px; display: inline-block; font-size: 0.9rem; }
+
+    /* ============================================================
+       FOOD PASSPORT: a little booklet of ink stamps
+       ============================================================ */
+    .passport-cover {
+      position: relative; text-align: center; color: #fff; background: var(--coral);
+      border-radius: 22px 22px 8px 8px; padding: 18px 16px 16px; box-shadow: 0 5px 0 var(--coral-shadow);
+      border: 3px solid var(--coral-shadow);
+    }
+    .passport-cover::after {                       /* the gold line around the cover */
+      content: ""; position: absolute; inset: 8px; border: 2px solid rgba(255, 214, 107, 0.7); border-radius: 16px 16px 4px 4px; pointer-events: none;
+    }
+    .passport-cover .ic { width: 34px; height: 34px; color: var(--yellow); }
+    .passport-kicker { font-family: var(--heading); font-weight: 700; letter-spacing: 4px; font-size: 1.35rem; margin: 2px 0 0; color: var(--yellow); }
+    .passport-sub { font-weight: 800; font-size: 0.85rem; opacity: 0.9; margin: 0 0 8px; }
+    .passport-count { font-family: var(--heading); font-weight: 600; font-size: 1.25rem; margin: 0; }
+    .passport-say { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; }
+    .passport-say .bubble { flex: 1; box-shadow: var(--lift); }
+    .passport-page {
+      position: relative; margin-top: 16px; padding: 14px 12px 18px 22px;
+      background: repeating-linear-gradient(#FFFDF8 0 31px, #F7ECE1 31px 32px);
+      border: 2px solid var(--border); border-radius: 6px 20px 20px 6px; box-shadow: var(--lift);
+    }
+    .passport-page::before {                        /* the stitched spine */
+      content: ""; position: absolute; left: 8px; top: 12px; bottom: 12px; border-left: 2px dashed #E8C9B5;
+    }
+    .passport-page h2 { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; margin: 0 0 2px; }
+    .passport-page .page-note { color: var(--muted); font-weight: 700; font-size: 0.85rem; margin: 0 0 12px; }
+    .stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 8px; align-items: start; }
+    .pp-stamp { text-align: center; color: var(--coral); transform: rotate(var(--tilt, -4deg)); mix-blend-mode: multiply; }
+    .pp-ring {
+      position: relative; width: 84px; height: 84px; margin: 0 auto 5px; border-radius: 50%; display: grid; place-items: center;
+      border: 3px solid var(--coral); box-shadow: inset 0 0 0 3px #FFFDF8, inset 0 0 0 5px var(--coral);
+      background: rgba(255, 227, 232, 0.55);
+    }
+    .pp-ring img { width: 54px; height: 54px; object-fit: contain; }
+    .pp-ring .ic { width: 30px; height: 30px; }
+    .pp-times { position: absolute; right: -6px; top: -4px; background: var(--coral); color: #fff; border-radius: 999px;
+      font-weight: 800; font-size: 0.72rem; padding: 1px 6px; transform: rotate(8deg); }
+    .pp-stamp b { display: block; font-family: var(--heading); font-weight: 600; font-size: 0.78rem; text-transform: uppercase;
+      letter-spacing: 0.2px; line-height: 1.1; overflow-wrap: break-word; }
+    .pp-stamp small { display: block; font-weight: 800; font-size: 0.72rem; opacity: 0.85; overflow-wrap: anywhere; }
+    .pp-paws { display: flex; justify-content: center; gap: 1px; margin-top: 2px; }
+    .pp-paws svg { width: 12px; height: 12px; fill: currentColor; }
+    .pp-paws svg.off { opacity: 0.25; }
+    .pp-stamp.unstamped { color: #C4ABA0; mix-blend-mode: normal; }
+    .pp-stamp.unstamped .pp-ring { border: 2.5px dashed #DCC4B6; box-shadow: none; background: none; }
+    .pp-stamp.unstamped img { filter: grayscale(1); opacity: 0.28; }
+    .pp-stamp.fresh { animation: stamp-in 0.45s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+    @keyframes stamp-in { from { transform: rotate(var(--tilt, -4deg)) scale(1.6); opacity: 0; } to { transform: rotate(var(--tilt, -4deg)) scale(1); opacity: 1; } }
 
     @media (prefers-reduced-motion: reduce) {
       .pick-card.pop, .pick-card.flip, .stamp.thump, .ticket.shake, .sniff-screen { animation: none !important; }
       .sniff-scene * { animation: none !important; }
-      .pays-screen.active, .pays-say.pop, .scotchie.tilt { animation: none; }
+      .pays-screen.active, .pays-say.pop, .scotchie.tilt, .say-pop, .rate-card.bye, .pp-stamp.fresh { animation: none; }
       .sniff-line { transition: none; }
     }
 
@@ -1458,6 +1525,15 @@
 
       <div class="home-grid">
         <div>
+          <!-- "How was it?": shows the day after a plan (up to 3 days) until it's rated -->
+          <div class="card cat-card rate-card" id="h-rate" hidden>
+            <div class="scotchie small" id="h-rate-cat" data-mood="thinking"></div>
+            <div class="rate-body">
+              <div class="bubble" id="h-rate-say" aria-live="polite"></div>
+              <div class="paw-row" id="h-rate-paws"></div>
+              <button class="link-btn" id="h-rate-later">Not now</button>
+            </div>
+          </div>
           <div class="card cat-card">
             <div class="scotchie small" data-mood="happy"></div>
             <div class="bubble">Pick a vibe and a budget. I'll sniff out the rest!</div>
@@ -1578,6 +1654,13 @@
           <span>Show us something new<small class="switch-hint">Hides places we hearted or opened before</small></span>
           <label class="switch">
             <input type="checkbox" id="only-new" aria-label="Show us something new" />
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <span>Somewhere new<small class="switch-hint">Only kinds of food and fun with no passport stamp yet</small></span>
+          <label class="switch">
+            <input type="checkbox" id="somewhere-new" aria-label="Somewhere new" />
             <span class="track"></span>
           </label>
         </div>
@@ -1935,6 +2018,11 @@
         <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
         <h1 class="title">Our plans</h1>
       </div>
+      <button class="plans-entry passport-entry" id="p-passport">
+        <span data-icon="globe"></span>
+        <span><b>Food passport</b><small id="p-passport-text">Stamps from the places we've been</small></span>
+        <span data-icon="arrow"></span>
+      </button>
       <div class="card pays-board" id="p-board" hidden></div>
       <div id="p-up-box">
         <h2 class="plan-section">Coming up</h2>
@@ -1950,6 +2038,25 @@
         <p>When you find something you both like, tap "Let's do it!" and I'll keep your ticket right here.</p>
         <button class="btn yellow" id="p-surprise"><span data-icon="dice"></span> Surprise us!</button>
       </div>
+    </section>
+
+    <!-- ======================= FOOD PASSPORT (from Our plans) ======================= -->
+    <section id="screen-passport" class="screen">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <h1 class="title">Food passport</h1>
+      </div>
+      <div class="passport-cover">
+        <span data-icon="globe"></span>
+        <p class="passport-kicker">PASSPORT</p>
+        <p class="passport-sub">Sniff &amp; Go · issued to <span id="pp-names"></span></p>
+        <p class="passport-count" id="pp-count"></p>
+      </div>
+      <div class="passport-say">
+        <div class="scotchie small" id="pp-cat" data-mood="happy"></div>
+        <div class="bubble" id="pp-say"></div>
+      </div>
+      <div id="pp-pages"></div>
     </section>
   </main>
 
@@ -2001,6 +2108,7 @@
       favs:        "activityFinder.favourites", // hearted ideas and places
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
       plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
+      passport:    "activityFinder.passport",   // Food passport: the last milestone Scotchie celebrated
       sound:       "activityFinder.sound",      // "on" when sounds are switched on (off by default)
       oldProfiles: "activityFinder.profiles",   // from the first version (read only)
       oldFilters:  "activityFinder.filters"     // from the first version (read only)
@@ -3019,6 +3127,7 @@
       radius: 2000,                       // metres from there (300 to 5000)
       metroOn: false, metroMins: 10,      // "Close to a metro" (5 / 10 / 15 min walk)
       onlyNew: false,                     // "Show us something new"
+      somewhereNew: false,                // "Somewhere new": only food/fun with no passport stamp yet
       inCats: [], inTime: "any", inNew: false   // Staying in: categories, How long?, Show us something new
     };
     // Old versions saved "distance" in km (1 to 20): turn it into the nearest step up to 5 km
@@ -3358,6 +3467,7 @@
       document.getElementById("free-note").hidden = !free;
       budgetSlider.value = plan.budget;
       document.getElementById("budget-value").textContent = moneyText(plan.budget);
+      paintRateCard();
     }
 
     document.querySelectorAll(".where-tiles .tile").forEach(tile => tile.addEventListener("click", () => {
@@ -3553,6 +3663,7 @@
     const openNowSwitch = document.getElementById("open-now");
     const metroSwitch = document.getElementById("metro-on");
     const newSwitch = document.getElementById("only-new");
+    const somewhereSwitch = document.getElementById("somewhere-new");
     const fromPills = document.getElementById("from-pills");
     const hoodList = document.getElementById("hood-list");
     const stationBox = document.getElementById("station-box");
@@ -3601,6 +3712,7 @@
       openNowSwitch.checked = plan.openNow;
       metroSwitch.checked = plan.metroOn;
       newSwitch.checked = plan.onlyNew;
+      somewhereSwitch.checked = plan.somewhereNew;
       document.getElementById("walk-box").hidden = !plan.metroOn;
       markOn(walkPills.querySelectorAll(".pill"), p => Number(p.dataset.mins) === plan.metroMins);
 
@@ -3694,6 +3806,11 @@
       savePlan();
       renderGoOut();
     });
+    somewhereSwitch.addEventListener("change", () => {
+      plan.somewhereNew = somewhereSwitch.checked;
+      savePlan();
+      renderGoOut();
+    });
 
     document.getElementById("g-back").addEventListener("click", () => go("home"));
     document.getElementById("g-show").addEventListener("click", () => {
@@ -3726,10 +3843,18 @@
       }
       return score;
     }
+    // Places we rated in Been there: 4-5 paws get a small boost, 1-2 get pushed down
+    function ratingNudge(item) {
+      const rated = plans.filter(p => p.stars && p.item.key === item.key && isPast(p))
+        .sort((a, b) => planStart(b) - planStart(a))[0];
+      if (!rated) return 0;
+      return rated.stars >= 4 ? 2 : rated.stars <= 2 ? -3 : 0;
+    }
     function withScores(items) {
       return items
         .map(item => ({ item, score: tasteScore(item) }))
-        .filter(m => m.score !== null);
+        .filter(m => m.score !== null)
+        .map(m => ({ ...m, score: m.score + ratingNudge(m.item) }));
     }
 
     // Stay in ideas that fit. Nothing given = only the budget (e.g. Surprise us from Home).
@@ -3783,6 +3908,7 @@
     // Apply the filters. Missing info (price, hours, distance, location) never hides a place.
     function filterPlaces(items) {
       const seenKeys = plan.onlyNew ? new Set([...seen, ...favs.map(f => f.key)]) : null;
+      const stamped = plan.somewhereNew ? stampedIds() : null;
       return items.filter(p => {
         const walk = plan.metroOn ? nearestMetro(p) : null;
         return (p.cat !== "restaurants" || plan.foodStyle === "any" || !p.sample || p.food === plan.foodStyle) &&
@@ -3790,7 +3916,8 @@
           (!plan.openNow || p.open !== false) &&
           (p.price == null || costOf(p) <= budgetLimit() || (p.cat === "cheapeats" && p.price <= 1)) &&
           (!walk || walk.mins <= plan.metroMins) &&
-          (!seenKeys || !seenKeys.has(p.key));
+          (!seenKeys || !seenKeys.has(p.key)) &&
+          (!stamped || !stamped.has((stampOf(p) || {}).id));
       });
     }
     // cats = which kinds of places (empty list = a mix of everything)
@@ -4463,7 +4590,8 @@
     // Everything that changes the results. Same as last time = already loaded = no loading screen.
     let lastSearch = "";
     const searchSignature = () => JSON.stringify([resultsMode, useSamples, people,
-      resultsMode === "in" ? [plan.budgetMode, plan.budget, plan.whose, stayInPicks(), STAY_IN.length] : plan]);
+      resultsMode === "in" ? [plan.budgetMode, plan.budget, plan.whose, stayInPicks(), STAY_IN.length] : plan,
+      plans.map(p => [p.item.key, p.stars, p.date])]);   // ratings and stamps change the results too
 
     function openResults(mode) {
       resultsMode = mode;
@@ -4542,6 +4670,7 @@
         ...(out ? ["within " + metresText(plan.radius)] : []),
         ...(out && plan.metroOn ? ["max " + plan.metroMins + " min from a metro"] : []),
         ...(out && plan.onlyNew ? ["only new places"] : []),
+        ...(out && plan.somewhereNew ? ["somewhere new"] : []),
         ...(!out && stayInPicks().cats.length ? [stayInPicks().cats.map(c => (STAY_IN_CATS.find(([id]) => id === c) || [, c])[1]).join(", ")] : []),
         ...(!out && plan.inTime !== "any" ? [timeText().toLowerCase()] : []),
         ...(!out && plan.inNew ? ["only new ideas"] : []),
@@ -6053,7 +6182,7 @@
         ${chip ? `<span class="count-chip ${chip.hot ? "hot" : ""}">${esc(chip.text)}</span>` : "<span></span>"}
         ${past ? `<div class="star-row"><small>${p.stars ? "Our rating" : "How was it?"}</small>${[1, 2, 3, 4, 5].map(n =>
           `<button class="star-btn ${n <= p.stars ? "on" : ""}" data-stars="${n}" aria-pressed="${n <= p.stars}"
-             aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>` : ""}`;
+             aria-label="${n} paw${n > 1 ? "s" : ""}">${PAW_SVG}</button>`).join("")}</div>` : ""}`;
       return card;
     }
     function renderPlans() {
@@ -6068,6 +6197,8 @@
       document.getElementById("p-up-box").hidden = !plans.length;
       document.getElementById("p-been-box").hidden = !been.length;
       document.getElementById("p-empty").hidden = plans.length > 0;
+      document.getElementById("p-passport").hidden = !plans.length;
+      document.getElementById("p-passport-text").textContent = passportCountText();
       renderPaysBoard();
     }
     const STAR_LINES = ["Oof. Never again!", "Meh. Noted.", "Not bad!", "That was fun!", "Purr-fect night!"];
@@ -6102,15 +6233,248 @@
     }
 
     // ============================================================
+    // "HOW WAS IT?" on Home: the day after a plan (for up to 3 days), Scotchie asks for 1-5 paws.
+    // The rating is the plan's "stars" (the same one Been there shows and edits).
+    // ============================================================
+    const PAW_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS.paw}</svg>`;
+    const RATE_DAYS = 3;                       // stops asking after this many days
+    const rateLater = new Set();               // "Not now" this time the app is open
+    let rateThanks = null;                     // the plan whose rating Scotchie is reacting to
+    const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const daysSince = p => Math.round((dayOf(new Date()) - dayOf(planStart(p))) / 86400000);
+    function rateCandidate() {
+      return plans.filter(p => !p.stars && isPast(p) && !rateLater.has(p.id) && daysSince(p) >= 1 && daysSince(p) <= RATE_DAYS)
+        .sort((a, b) => planStart(b) - planStart(a))[0] || null;
+    }
+    const RATE_REACT = {
+      5: { mood: "love", lines: ["Purr-fect! That one's going in the hall of fame.", "Five paws! I'll sniff out more like it."] },
+      4: { mood: "happy", lines: ["Nice! I'll find you more like that.", "Four paws. Solid night out!"] },
+      3: { mood: "thinking", lines: ["Hmm. Fine, but not life-changing.", "Three paws. Noted. Very… medium."] }
+    };
+    const RATE_SASS = [
+      "Yikes. Crossing that one off the map.",
+      "I've had better meals out of a recycling bin.",
+      "Noted. I'll pretend I never sniffed it out.",
+      "That bad? I'm filing a complaint with management. (Me.)",
+      "Never again. My nose has been informed."
+    ];
+    const rateCard = document.getElementById("h-rate");
+    const rateCat = document.getElementById("h-rate-cat");
+    const rateSay = document.getElementById("h-rate-say");
+    const ratePaws = document.getElementById("h-rate-paws");
+    const popIn = el => { el.classList.remove("say-pop"); void el.offsetWidth; el.classList.add("say-pop"); };
+    const pawButtons = on => [1, 2, 3, 4, 5].map(n =>
+      `<button class="paw-btn ${n <= on ? "on" : ""}" data-paws="${n}" aria-label="${n} paw${n > 1 ? "s" : ""}"
+         aria-pressed="${n <= on}" ${on ? "disabled" : ""}>${PAW_SVG}</button>`).join("");
+
+    function paintRateCard() {
+      if (rateThanks) return;                  // Scotchie is still reacting
+      const p = rateCandidate();
+      rateCard.hidden = !p;
+      rateCard.classList.remove("bye");
+      if (!p) return;
+      rateCard.dataset.id = p.id;
+      setMood(rateCat, "thinking");
+      rateSay.textContent = `So… how was ${p.item.name}?`;
+      ratePaws.innerHTML = pawButtons(0);
+      document.getElementById("h-rate-later").hidden = false;
+    }
+    ratePaws.addEventListener("click", e => {
+      const btn = e.target.closest(".paw-btn");
+      const p = btn && plans.find(x => x.id === rateCard.dataset.id);
+      if (!p || rateThanks) return;
+      const n = Number(btn.dataset.paws);
+      p.stars = n;
+      savePlans();
+      rateThanks = p.id;
+      const react = RATE_REACT[n] || { mood: "judging", lines: RATE_SASS };
+      setMood(rateCat, react.mood, true);
+      rateCat.classList.remove("tilt"); void rateCat.offsetWidth; rateCat.classList.add("tilt");
+      rateSay.textContent = react.lines[Math.floor(Math.random() * react.lines.length)];
+      popIn(rateSay);
+      ratePaws.innerHTML = pawButtons(n);
+      document.getElementById("h-rate-later").hidden = true;
+      playSound(n >= 4 ? "ding" : n === 3 ? "boop" : "mrrp");
+      // After a moment the card says bye (and the next plan to rate, if any, takes its place)
+      setTimeout(() => {
+        const done = () => { rateThanks = null; paintRateCard(); };
+        if (reduceMotion() || currentScreen !== "home") { done(); return; }
+        rateCard.classList.add("bye");
+        rateCard.addEventListener("animationend", done, { once: true });
+      }, 3200);
+    });
+    document.getElementById("h-rate-later").addEventListener("click", () => {
+      rateLater.add(rateCard.dataset.id);
+      paintRateCard();
+    });
+
+    // ============================================================
+    // FOOD PASSPORT: every Been there plan stamps its cuisine or kind of fun.
+    // A stamp comes from the place's drawing (the same one the cards show): the cuisines below
+    // (with their country), the activities below, or else the drawing's family with its label.
+    // Stay in plans stamp their Stay in category. Nothing extra is saved: it's all worked out
+    // from Our plans (only the last milestone Scotchie celebrated is remembered).
+    // ============================================================
+    const CUISINE_STAMPS = [
+      { id: "italian", label: "Italian", country: "Italy", art: "pizza", from: ["pizza", "pizza_whole", "pizza_margherita", "pizza_veggie", "pasta"] },
+      { id: "japanese", label: "Japanese", country: "Japan", art: "sushi", from: ["sushi", "maki", "onigiri", "poke", "ramen", "sake"] },
+      { id: "chinese", label: "Chinese", country: "China", art: "dumplings", from: ["dumplings", "takeout", "hotpot"] },
+      { id: "vietnamese", label: "Vietnamese", country: "Vietnam", art: "pho", from: ["pho"] },
+      { id: "thai", label: "Thai", country: "Thailand", art: "thai", from: ["thai"] },
+      { id: "korean", label: "Korean", country: "Korea", art: "korean", from: ["korean"] },
+      { id: "indian", label: "Indian", country: "India", art: "indian", from: ["indian"] },
+      { id: "mexican", label: "Mexican", country: "Mexico", art: "taco", from: ["taco", "burrito", "nachos", "quesadilla"] },
+      { id: "peruvian", label: "Peruvian", country: "Peru", art: "peruvian", from: ["peruvian"] },
+      { id: "latin", label: "Venezuelan / Colombian", country: "Venezuela / Colombia", art: "latin", from: ["latin"] },
+      { id: "caribbean", label: "Caribbean", country: "the Caribbean", art: "caribbean", from: ["caribbean"] },
+      { id: "lebanese", label: "Lebanese", country: "Lebanon", art: "lebanese", from: ["lebanese"] },
+      { id: "greek", label: "Greek", country: "Greece", art: "greek", from: ["greek"] },
+      { id: "turkish", label: "Turkish", country: "Turkey", art: "turkish", from: ["turkish"] },
+      { id: "moroccan", label: "Moroccan", country: "Morocco", art: "moroccan", from: ["moroccan"] },
+      { id: "ethiopian", label: "Ethiopian", country: "Ethiopia", art: "ethiopian", from: ["ethiopian"] },
+      { id: "french", label: "French", country: "France", art: "croissant", from: ["croissant", "baguette", "crepe"] },
+      { id: "spanish", label: "Spanish", country: "Spain", art: "spanish", from: ["spanish"] },
+      { id: "portuguese", label: "Portuguese", country: "Portugal", art: "portuguese", from: ["portuguese"] },
+      { id: "german", label: "German", country: "Germany", art: "german", from: ["german"] },
+      { id: "polish", label: "Polish", country: "Poland", art: "pierogi", from: ["pierogi"] },
+      { id: "ukrainian", label: "Ukrainian", country: "Ukraine", art: "borscht", from: ["borscht"] },
+      { id: "american", label: "American", country: "the USA", art: "burger", from: ["burger", "burger_chicken", "burger_double", "burger_veggie", "hotdog", "ribs", "chicken", "chicken_wings", "chicken_nuggets", "chicken_roast"] },
+      { id: "quebecois", label: "Québécois", country: "Québec", art: "poutine", from: ["poutine", "smokedmeat", "sugarshack"] }
+    ];
+    const ACTIVITY_STAMPS = [
+      ["bowling", "Bowling"], ["cinema", "Cinema", "popcorn"], ["pottery", "Pottery"], ["painting", "Painting", "painting", ["paintsip"]],
+      ["cooking", "Cooking class"], ["arcade", "Arcade", "arcade", ["vr"]], ["escaperoom", "Escape room"], ["billiards", "Billiards"],
+      ["karaoke", "Karaoke"], ["minigolf", "Mini-golf"], ["climbing", "Climbing"], ["skate", "Skating"],
+      ["spa", "Spa", "spa", ["nordic"]], ["museum", "Museum", "museum", ["planetarium"]], ["comedy", "Comedy"],
+      ["music", "Live music", "music", ["jazz"]], ["theatre", "Theatre"], ["axe", "Axe throwing"], ["gokart", "Go-karts"],
+      ["lasertag", "Laser tag"], ["boardgame", "Board games"], ["zoo", "Zoo"], ["aquarium", "Aquarium"], ["catcafe", "Cat café"]
+    ].map(([id, label, art = id, more = []]) => ({ id, label, art, from: [art, ...more] }));
+    const STAMP_BY_ART = {};
+    CUISINE_STAMPS.forEach(s => { s.section = "food"; s.from.forEach(a => { STAMP_BY_ART[a] = s; }); });
+    ACTIVITY_STAMPS.forEach(s => { s.section = "fun"; s.from.forEach(a => { STAMP_BY_ART[a] = s; }); });
+    const prettyArt = name => name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+
+    // The stamp an item earns: { id, label, art, section, country? }. fallbackArt = the drawing a plan was saved with.
+    function stampOf(item, fallbackArt = null) {
+      if (item.kind === "in") return { id: "in:" + (item.cat || "idea"), label: item.catLabel || "Night in", art: fallbackArt, section: "in" };
+      const m = artMatch(item);
+      const name = (m && m.options[0]) || fallbackArt;
+      if (!name) return null;
+      const def = STAMP_BY_ART[name] || STAMP_BY_ART[ART.family[name]];
+      if (def) return def;
+      const base = ART.family[name] || name;
+      return { id: base, label: ART.labels[base] || prettyArt(base), art: base, section: FOOD_CATS.includes(item.cat) ? "food" : "fun" };
+    }
+    // Every stamp we have: id -> { stamp, visits (oldest first), last (the latest plan) }
+    function collectStamps() {
+      const got = new Map();
+      plans.filter(isPast).sort((a, b) => planStart(a) - planStart(b)).forEach(p => {
+        const s = stampOf(p.item, planLook(p).name);
+        if (!s) return;
+        if (!got.has(s.id)) got.set(s.id, { stamp: s, visits: [] });
+        const entry = got.get(s.id);
+        entry.visits.push(p);
+        entry.last = p;
+      });
+      return got;
+    }
+    const stampedIds = () => new Set(collectStamps().keys());
+    function passportCounts(got = collectStamps()) {
+      const countries = new Set([...got.values()].map(g => g.stamp.country).filter(Boolean));
+      return { stamps: got.size, countries: countries.size };
+    }
+    function passportCountText(got) {
+      const { stamps, countries } = passportCounts(got);
+      if (!stamps) return "Stamps from the places we've been";
+      return `${stamps} stamp${stamps > 1 ? "s" : ""} · ${countries} countr${countries === 1 ? "y" : "ies"}`;
+    }
+    const MILESTONES = [1, 5, 10, 20];
+    function milestoneLine(stamps, countries) {
+      if (stamps >= 20) return { mood: "love", text: "20 stamps! Legends. I'm going to need a bigger passport." };
+      if (stamps >= 10) return { mood: "excited", text: "10 stamps! Should I start calling you two food critics?" };
+      if (stamps >= 5) return { mood: "excited", text: countries >= 5
+        ? `${countries} countries! You two are basically world travellers.`
+        : "5 stamps! You two are basically world travellers." };
+      if (stamps >= 1) return { mood: "happy", text: "First stamp! The adventure begins. Where to next?" };
+      return { mood: "sniffing", text: "Our passport is empty! Go somewhere fun and I'll stamp it the day after." };
+    }
+
+    // One stamp. entry = { stamp, visits, last } or null for one we don't have yet.
+    function stampHTML(stamp, entry, fresh) {
+      const tilt = ((hashOf(stamp.id) % 15) - 7) + "deg";
+      const pic = stamp.art ? artHTML(stamp.art, "globe", "") : icon("sparkle");
+      if (!entry) {
+        return `<div class="pp-stamp unstamped" style="--tilt:${tilt}" aria-label="${esc(stamp.label)}: no stamp yet">
+          <div class="pp-ring">${pic}</div><b>${esc(stamp.label)}</b></div>`;
+      }
+      const p = entry.last;
+      const date = planStart(p).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+      const paws = [1, 2, 3, 4, 5].map(n => PAW_SVG.replace("<svg", `<svg class="${n <= p.stars ? "" : "off"}"`)).join("");
+      const times = entry.visits.length > 1 ? `<span class="pp-times">×${entry.visits.length}</span>` : "";
+      return `<div class="pp-stamp ${fresh ? "fresh" : ""}" style="--tilt:${tilt}"
+          aria-label="${esc(stamp.label)}, ${esc(p.item.name)}, ${esc(date)}${p.stars ? `, ${p.stars} paws` : ""}">
+        <div class="pp-ring">${pic}${times}</div>
+        <b>${esc(stamp.label)}</b>
+        <small>${esc(p.item.name)}</small>
+        <small>${esc(date)}</small>
+        <div class="pp-paws" title="${p.stars ? p.stars + " paws" : "Not rated yet"}">${paws}</div>
+      </div>`;
+    }
+
+    function renderPassport() {
+      const got = collectStamps();
+      const { stamps, countries } = passportCounts(got);
+      document.getElementById("pp-names").textContent = `${personName("me")} & ${personName("her")}`;
+      document.getElementById("pp-count").textContent = `${stamps} stamp${stamps === 1 ? "" : "s"} · ${countries} countr${countries === 1 ? "y" : "ies"}`;
+
+      // Scotchie's message; a milestone we haven't celebrated yet gets confetti
+      const saved = readJSON(KEYS.passport) || {};
+      const reached = MILESTONES.filter(n => stamps >= n).pop() || 0;
+      const isNewMilestone = reached > (saved.milestone || 0);
+      const say = milestoneLine(stamps, countries);
+      setMood(document.getElementById("pp-cat"), say.mood, true);
+      const bubble = document.getElementById("pp-say");
+      bubble.textContent = say.text;
+      if (reached !== (saved.milestone || 0)) writeJSON(KEYS.passport, { ...saved, milestone: reached });
+
+      // Stamps we just got (since the last visit to the passport) thump on
+      const seenBefore = new Set(saved.seen || []);
+      const fresh = id => saved.seen && !seenBefore.has(id);
+      writeJSON(KEYS.passport, { ...(readJSON(KEYS.passport) || {}), seen: [...got.keys()] });
+
+      const page = (title, note, list) => list.length ? `<section class="passport-page">
+          <h2>${esc(title)}</h2><p class="page-note">${esc(note)}</p>
+          <div class="stamp-grid">${list.join("")}</div></section>` : "";
+      const bySection = sec => [...got.values()].filter(g => g.stamp.section === sec);
+      // Known cuisines/activities in their order (stamped or faded), then any other stamps we have
+      const collection = (defs, sec) => [
+        ...defs.map(d => stampHTML(d, got.get(d.id), fresh(d.id))),
+        ...bySection(sec).filter(g => !defs.includes(g.stamp)).map(g => stampHTML(g.stamp, g, fresh(g.stamp.id)))
+      ];
+      const foodHave = CUISINE_STAMPS.filter(d => got.has(d.id)).length;
+      const funHave = ACTIVITY_STAMPS.filter(d => got.has(d.id)).length;
+      document.getElementById("pp-pages").innerHTML =
+        page("Around the world", `${foodHave} of ${CUISINE_STAMPS.length} cuisines. Gotta taste them all!`, collection(CUISINE_STAMPS, "food")) +
+        page("Fun stuff", `${funHave} of ${ACTIVITY_STAMPS.length} kinds of fun`, collection(ACTIVITY_STAMPS, "fun")) +
+        page("Nights in", "Staying in counts too", bySection("in").map(g => stampHTML(g.stamp, g, fresh(g.stamp.id))));
+      if (isNewMilestone) {
+        popIn(bubble);
+        playSound("ching");
+        setTimeout(() => confettiBurst(document.getElementById("pp-cat")), 250);
+      }
+    }
+    document.getElementById("p-passport").addEventListener("click", () => go("passport"));
+
+    // ============================================================
     // MOVING BETWEEN SCREENS
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "share"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "passport", "share"];
     const RENDER = {
       welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut, stayin: renderStayIn,
       favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
-      ticket: renderTicket, pays: renderPays, plans: renderPlans, share: renderShare
+      ticket: renderTicket, pays: renderPays, plans: renderPlans, passport: renderPassport, share: renderShare
     };
     let currentScreen = null;
     let lastTab = "home";      // which bottom tab to light up on Details
@@ -6144,7 +6508,7 @@
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes"].includes(name)) lastTab = name;
       if (["goout", "stayin", "results", "surprise"].includes(name)) lastTab = "home";
-      if (name === "plans") lastTab = "favs";
+      if (name === "plans" || name === "passport") lastTab = "favs";
       if (name === "share") lastTab = "tastes";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
       if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
@@ -6191,7 +6555,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "7ca67431d623"; // set by publish.sh
+    const APP_VERSION = "d8a705541ceb"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

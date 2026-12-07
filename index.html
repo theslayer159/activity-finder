@@ -258,23 +258,24 @@
     @keyframes sc-wiggle  { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(calc(-8deg * var(--wig, 1))); } 45% { transform: rotate(calc(7deg * var(--wig, 1))); } 70% { transform: rotate(calc(-4deg * var(--wig, 1))); } 85% { transform: rotate(calc(2deg * var(--wig, 1))); } }
     /* A little speech bubble that floats above a Scotchie for a moment */
     .sc-say {
-      position: fixed; z-index: 40; max-width: 240px;
+      position: fixed; z-index: 45; max-width: min(85vw, 320px); box-sizing: border-box;
+      overflow-wrap: anywhere;
       background: #fff; color: var(--text); border: 2px solid var(--text);
       border-radius: 16px; padding: 8px 12px;
       font-weight: 800; font-size: 0.92rem; line-height: 1.3; text-align: center;
       box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
-      pointer-events: none; transform-origin: 50% 100%;
+      pointer-events: none; transform-origin: var(--tail, 50%) 0;
       animation: sc-pop 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) both;
     }
-    .sc-say::after {
-      content: ""; position: absolute; left: var(--tail, 50%); bottom: -9px; margin-left: -8px;
-      border: 8px solid transparent; border-bottom: none; border-top-color: var(--text);
+    .sc-say::after {               /* the pointer: on top, aimed up at Scotchie */
+      content: ""; position: absolute; left: var(--tail, 50%); top: -9px; margin-left: -8px;
+      border: 8px solid transparent; border-top: none; border-bottom-color: var(--text);
     }
-    .sc-say.below { transform-origin: 50% 0; }
-    .sc-say.below::after { bottom: auto; top: -9px; border: 8px solid transparent; border-top: none; border-bottom-color: var(--text); }
+    .sc-say.above { transform-origin: var(--tail, 50%) 100%; }
+    .sc-say.above::after { top: auto; bottom: -9px; border: 8px solid transparent; border-bottom: none; border-top-color: var(--text); }
     .sc-say.gold { background: #FFF6CC; border-color: #C99A06; color: #6B4E00; }
-    .sc-say.gold::after { border-top-color: #C99A06; }
-    .sc-say.gold.below::after { border-bottom-color: #C99A06; }
+    .sc-say.gold::after { border-bottom-color: #C99A06; }
+    .sc-say.gold.above::after { border-top-color: #C99A06; }
     /* Golden Scotchie */
     .scotchie.golden { position: relative; }
     .scotchie.golden > svg, .scotchie.golden > img {
@@ -1281,6 +1282,9 @@
     .when-x { width: 44px; height: 44px; flex: none; border: none; background: #fff; border-radius: 50%; display: grid; place-items: center;
       color: var(--muted); box-shadow: 0 2px 0 var(--border); }
     .when-x .ic { width: 20px; height: 20px; }
+    .when-now { width: 100%; margin-top: 10px; min-height: 64px; flex-direction: column; gap: 0; line-height: 1.15;
+      font-family: var(--heading); font-weight: 700; font-size: 1.3rem; }
+    .when-now small { font-family: var(--body); font-weight: 700; font-size: 0.82rem; opacity: 0.85; }
     .when-label { margin: 14px 0 8px; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
     .when-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .when-pills .pill { flex-direction: column; gap: 0; min-height: 52px; padding: 6px 8px; line-height: 1.15; }
@@ -1550,8 +1554,8 @@
           <input type="text" id="w-me" maxlength="30" placeholder="Your name" autocomplete="off" />
         </div>
         <div class="field">
-          <label class="field-label" for="w-her">Her name</label>
-          <input type="text" id="w-her" maxlength="30" placeholder="Her name" autocomplete="off" />
+          <label class="field-label" for="w-her">Your buddy's name</label>
+          <input type="text" id="w-her" maxlength="30" placeholder="Your buddy's name" autocomplete="off" />
         </div>
       </div>
 
@@ -1976,7 +1980,7 @@
 
       <div class="card" id="sh-send-card">
         <h2 class="group-title"><span data-icon="send"></span><span id="sh-send-title">Send yours</span></h2>
-        <p>This little code holds your name and tastes. Send it, and her phone will know what you like.</p>
+        <p>This little code holds your name and tastes. Send it, and <span id="sh-buddy-phone">your buddy's phone</span> will know what you like.</p>
         <div class="code-box" id="sh-code"></div>
         <div class="btn-row-2">
           <button class="btn yellow" id="sh-copy"><span data-icon="copy"></span> Copy code</button>
@@ -1985,10 +1989,10 @@
       </div>
 
       <div class="card">
-        <h2 class="group-title"><span data-icon="download"></span><span id="sh-get-title">Got her code?</span></h2>
+        <h2 class="group-title"><span data-icon="download"></span><span id="sh-get-title">Got your buddy's code?</span></h2>
         <p>Paste it here (the whole message is fine). It replaces the tastes from any older code.</p>
         <textarea id="sh-paste" aria-label="Taste code" placeholder="Paste the code here" autocomplete="off" spellcheck="false"></textarea>
-        <button class="btn coral" id="sh-import"><span data-icon="check"></span> <span id="sh-import-text">Import her tastes</span></button>
+        <button class="btn coral" id="sh-import"><span data-icon="check"></span> <span id="sh-import-text">Import your buddy's tastes</span></button>
         <p class="share-error" id="sh-error" role="alert" hidden></p>
         <div class="got-it" id="sh-got" role="status" hidden></div>
         <button class="btn white" id="sh-continue" style="margin-top:14px" hidden>Continue <span data-icon="arrow"></span></button>
@@ -2028,7 +2032,8 @@
           </div>
           <div class="ticket-row">
             <small>When</small>
-            <div class="ticket-when">
+            <b id="tk-now" hidden></b>
+            <div class="ticket-when" id="tk-when">
               <input type="date" id="tk-date" aria-label="Date" />
               <input type="time" id="tk-time" aria-label="Time" step="900" />
             </div>
@@ -2047,7 +2052,7 @@
       <div class="btn-stack">
         <button class="btn coral" id="tk-metro-btn"><span data-icon="metro"></span> Get there by metro</button>
         <button class="btn yellow" id="tk-cal"><span data-icon="calendar"></span> Add to calendar</button>
-        <button class="btn white" id="tk-send"><span data-icon="send"></span> <span id="tk-send-text">Send to her</span></button>
+        <button class="btn white" id="tk-send"><span data-icon="send"></span> <span id="tk-send-text">Send to your buddy</span></button>
       </div>
       <button class="link-btn" id="tk-plans">See all our plans</button>
       <button class="link-btn quiet" id="tk-cancel">Cancel this plan</button>
@@ -2188,6 +2193,7 @@
         <div><h2 id="when-title">When?</h2><p class="when-name" id="when-name"></p></div>
         <button class="when-x" id="when-close" aria-label="Close"><span data-icon="close"></span></button>
       </div>
+      <button class="pill when-now" id="when-now" aria-pressed="false">Right now<small id="when-now-sub"></small></button>
       <h3 class="when-label">Day</h3>
       <div class="when-pills" id="when-days"></div>
       <input type="date" id="when-date" aria-label="Pick a date" hidden />
@@ -2921,7 +2927,7 @@
     const tapStreak = { cat: null, times: [] };   // recent taps on the same Scotchie
     let lastSass = -1;
     let sayEl = null, sayTimer = null;
-    // Shows a speech bubble above (or below) a Scotchie for a few seconds
+    // Shows a speech bubble below (or, with no room, above) a Scotchie for a few seconds
     function scotchieSay(cat, text, gold = false, ms = 3000) {
       if (sayEl) sayEl.remove();
       clearTimeout(sayTimer);
@@ -2929,14 +2935,20 @@
       sayEl.className = "sc-say" + (gold ? " gold" : "");
       sayEl.textContent = text;
       document.body.appendChild(sayEl);
-      const c = cat.getBoundingClientRect(), b = sayEl.getBoundingClientRect();
+      // offsetWidth/Height: the real size (the pop-in animation starts at scale 0, which would measure 0)
+      const c = cat.getBoundingClientRect(), w = sayEl.offsetWidth, h = sayEl.offsetHeight;
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
       const mid = c.left + c.width / 2;
-      const left = Math.max(8, Math.min(window.innerWidth - b.width - 8, mid - b.width / 2));
-      let top = c.top - b.height - 10;
-      if (top < 8) { top = c.bottom + 10; sayEl.classList.add("below"); }
+      // Centred under Scotchie, then nudged sideways to stay inside the screen
+      const left = Math.max(8, Math.min(vw - w - 8, mid - w / 2));
+      // Below him; above only if there's no room below
+      let top = c.bottom + 10;
+      if (top + h > vh - 8 && c.top - h - 10 >= 8) { top = c.top - h - 10; sayEl.classList.add("above"); }
+      top = Math.max(8, Math.min(vh - h - 8, top));
       sayEl.style.left = left + "px";
       sayEl.style.top = top + "px";
-      sayEl.style.setProperty("--tail", Math.max(16, Math.min(b.width - 16, mid - left)) + "px");
+      // The pointer still aims at Scotchie (kept clear of the rounded corners)
+      sayEl.style.setProperty("--tail", Math.max(18, Math.min(w - 18, mid - left)) + "px");
       const mine = sayEl;
       sayTimer = setTimeout(() => { mine.remove(); if (sayEl === mine) sayEl = null; }, ms);
     }
@@ -3284,11 +3296,15 @@
       person.notes = lines.join("\n");
     }
 
+    // The second person's stand-in name until a real one is typed. (Their profile is stored as "her",
+    // a name kept from early versions so saved data still loads; people never see it.)
+    const BUDDY = "Buddy";
     function loadPeople() {
       const saved = readJSON(KEYS.people);
-      const people = { me: blankPerson("Me"), her: blankPerson("Her") };
+      const people = { me: blankPerson("Me"), her: blankPerson(BUDDY) };
       if (saved) {
         ["me", "her"].forEach(id => Object.assign(people[id], saved[id] || {}));
+        if (people.her.name === "Her") people.her.name = BUDDY;   // the old stand-in name
         return people;
       }
       const old = readJSON(KEYS.oldProfiles);
@@ -3502,11 +3518,11 @@
     function renderWelcome() {
       // Pre-fill names if they were already set before
       wMe.value  = people.me.name  === "Me"  ? "" : people.me.name;
-      wHer.value = people.her.name === "Her" ? "" : people.her.name;
+      wHer.value = people.her.name === BUDDY ? "" : people.her.name;
     }
     document.getElementById("w-next").addEventListener("click", () => {
       people.me.name  = wMe.value.trim()  || "Me";
-      people.her.name = wHer.value.trim() || "Her";
+      people.her.name = wHer.value.trim() || BUDDY;
       savePeople();
       tastesPerson = "me";
       go("tastes");
@@ -3582,7 +3598,7 @@
     });
 
     tName.addEventListener("input", () => {
-      people[tastesPerson].name = tName.value.trim() || (tastesPerson === "me" ? "Me" : "Her");
+      people[tastesPerson].name = tName.value.trim() || (tastesPerson === "me" ? "Me" : BUDDY);
       savePeople();
       document.querySelector(`#person-toggle [data-person="${tastesPerson}"]`).textContent = people[tastesPerson].name;
     });
@@ -5757,17 +5773,16 @@
           const rating = LETTER_RATE[parts[2][i]];
           if (rating && rating !== "ok") ratings[tag] = rating;
         });
-        return { name: parts[1].trim().slice(0, 30) || "Her", ratings, notes: parts.slice(3).join("\n").slice(0, 1000) };
+        return { name: parts[1].trim().slice(0, 30) || BUDDY, ratings, notes: parts.slice(3).join("\n").slice(0, 1000) };
       } catch { return null; }
     }
-    // Which profile a code belongs to: the one with the same name, otherwise "her" (the other person)
-    function matchingProfile(name) {
-      const same = id => people[id].name.trim().toLowerCase() === name.trim().toLowerCase();
-      if (same("her")) return "her";
-      if (same("me") && people.me.name !== "Me") return "me";
-      return "her";
+    // "Sam's" once the buddy has a name, otherwise "your buddy's"
+    const buddyLabel = () => people.her.name && people.her.name !== BUDDY ? people.her.name + "'s" : "your buddy's";
+    function renderBuddyLabels() {
+      document.getElementById("sh-buddy-phone").textContent = `${buddyLabel()} phone`;
+      document.getElementById("sh-get-title").textContent = `Got ${buddyLabel()} code?`;
+      document.getElementById("sh-import-text").textContent = `Import ${buddyLabel()} tastes`;
     }
-    const herLabel = () => people.her.name && people.her.name !== "Her" ? people.her.name + "'s" : "her";
 
     function renderShare() {
       const setup = isSetupDone();
@@ -5775,8 +5790,7 @@
       document.getElementById("sh-send-card").hidden = !setup;
       document.getElementById("sh-code").textContent = makeTasteCode(people.me);
       document.getElementById("sh-send-title").textContent = people.me.name !== "Me" ? `Send yours, ${people.me.name}` : "Send yours";
-      document.getElementById("sh-get-title").textContent = `Got ${herLabel()} code?`;
-      document.getElementById("sh-import-text").textContent = `Import ${herLabel()} tastes`;
+      renderBuddyLabels();
       document.getElementById("sh-error").hidden = true;
       document.getElementById("sh-got").hidden = true;
       document.getElementById("sh-continue").hidden = true;
@@ -5818,16 +5832,15 @@
         error.hidden = false;
         return;
       }
-      const id = matchingProfile(data.name);
-      // The newest code replaces whatever an older code (or typing) put there
-      people[id] = { ...people[id], name: data.name, ratings: data.ratings, notes: data.notes };
+      // A code always fills the buddy's profile on this phone.
+      // The newest code replaces whatever an older code (or typing) put there.
+      people.her = { ...people.her, name: data.name, ratings: data.ratings, notes: data.notes };
       savePeople();
       paste.value = "";
       error.hidden = true;
-      got.innerHTML = `${icon("check")}<span>Got it! ${esc(data.name)}'s tastes are saved${id === "me" ? " (as yours)" : ""}.</span>${scotchieHTML("excited", "", true)}`;
+      got.innerHTML = `${icon("check")}<span>Got it! ${esc(data.name)}'s tastes are saved.</span>${scotchieHTML("excited", "", true)}`;
       got.hidden = false;
-      document.getElementById("sh-get-title").textContent = `Got ${herLabel()} code?`;
-      document.getElementById("sh-import-text").textContent = `Import ${herLabel()} tastes`;
+      renderBuddyLabels();
       document.getElementById("sh-continue").hidden = isSetupDone();
     });
     // During setup (came from Welcome): back to Welcome, with the imported name filled in
@@ -5845,7 +5858,7 @@
     const PLAN_HOURS = 2;         // how long a plan lasts (calendar, and when it becomes "Been there")
     const pad2 = n => String(n).padStart(2, "0");
     const dateValue = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    const personName = who => (people[who] && people[who].name) || (who === "me" ? "You" : "Her");
+    const personName = who => (people[who] && people[who].name) || (who === "me" ? "You" : BUDDY);
 
     function planStart(p) {
       const [y, m, d] = p.date.split("-").map(Number);
@@ -5856,14 +5869,17 @@
     const isPast = p => planEnd(p) <= new Date();
     // "7 pm" / "7:30 pm"
     const clockText = d => (d.getHours() % 12 || 12) + (d.getMinutes() ? ":" + pad2(d.getMinutes()) : "") + (d.getHours() < 12 ? " am" : " pm");
-    // "Sat, Dec 6 · 7 pm"
+    // "Sat, Dec 6 · 7 pm" (a "Right now" plan: "Now · 8:15 pm" while it's on)
+    const isNowPlan = p => !!p.now && !isPast(p);
     const whenText = p => {
       const d = planStart(p);
+      if (isNowPlan(p)) return "Now · " + clockText(d);
       return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" }) + " · " + clockText(d);
     };
     // Countdown chip: "tonight!", "tomorrow", "in 2 days"…
     function countdown(p) {
       const start = planStart(p), now = new Date();
+      if (p.now) return { text: "now!", hot: true };
       if (now >= start) return { text: "happening now!", hot: true };
       const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const days = Math.round((dayOf(start) - dayOf(now)) / 86400000);
@@ -5931,7 +5947,9 @@
 
     function openWhen({ item = null, plan = null }) {
       const forItem = plan ? plan.item : item;
-      whenState = { item: forItem, plan, day: "tonight", time: "19:00", pickDate: "", pickTime: "19:00" };
+      whenState = { item: forItem, plan, now: false, day: "tonight", time: "19:00", pickDate: "", pickTime: "19:00" };
+      // "Right now" is picked first when the place is open now (or when moving a Right now plan)
+      if (plan ? isNowPlan(plan) : forItem.kind === "out" && openAt(forItem, new Date()) === true) whenState.now = true;
       if (plan) {
         // Moving a plan: start from its own day and time
         const day = whenDays().find(d => d[0] !== "pick" && d[2] === plan.date);
@@ -5962,21 +5980,38 @@
 
     function paintWhen() {
       const st = whenState;
+      const nowBtn = document.getElementById("when-now");
+      nowBtn.classList.toggle("on", st.now);
+      nowBtn.setAttribute("aria-pressed", st.now);
+      const openNow = st.item.kind === "out" ? openAt(st.item, new Date()) : null;
+      document.getElementById("when-now-sub").textContent =
+        (openNow === true ? "Open now · " : openNow === false ? "Closed now · " : "") + clockText(new Date());
+      const dayOn = key => !st.now && st.day === key, timeOn = key => !st.now && st.time === key;
       document.getElementById("when-days").innerHTML = whenDays().map(([key, label, date]) =>
-        `<button class="pill ${st.day === key ? "on" : ""}" data-day="${key}" aria-pressed="${st.day === key}">${label}
+        `<button class="pill ${dayOn(key) ? "on" : ""}" data-day="${key}" aria-pressed="${dayOn(key)}">${label}
           ${key === "weekend" ? `<small>${esc(shortDate(planStart({ date, time: "12:00" })))}</small>` : ""}</button>`).join("");
       document.getElementById("when-times").innerHTML = [...WHEN_TIMES, ["pick", "Pick a time"]].map(([key, label]) =>
-        `<button class="pill ${st.time === key ? "on" : ""}" data-time="${key}" aria-pressed="${st.time === key}">${label}
+        `<button class="pill ${timeOn(key) ? "on" : ""}" data-time="${key}" aria-pressed="${timeOn(key)}">${label}
           ${key !== "pick" ? `<small>${clockText(asDate("2000-01-01", key))}</small>` : ""}</button>`).join("");
       const dateIn = document.getElementById("when-date"), timeIn = document.getElementById("when-time");
-      dateIn.hidden = st.day !== "pick";
+      dateIn.hidden = st.now || st.day !== "pick";
       dateIn.min = dateValue(new Date());
       dateIn.value = st.pickDate;
-      timeIn.hidden = st.time !== "pick";
+      timeIn.hidden = st.now || st.time !== "pick";
       timeIn.value = st.pickTime;
 
-      const date = whenDate(), time = whenTime();
       const go = document.getElementById("when-go"), warn = document.getElementById("when-warn");
+      if (st.now) {
+        // (a Right now plan being moved keeps the time it started)
+        const start = st.plan && isNowPlan(st.plan) ? planStart(st.plan) : new Date();
+        document.getElementById("when-summary").textContent = "Now · " + clockText(start);
+        const note = openNow === false ? `Heads-up: ${st.item.name} looks closed right now. You can still go for it!` : "";
+        warn.hidden = !note;
+        warn.innerHTML = note ? icon("warn") + `<span>${esc(note)}</span>` : "";
+        go.disabled = false;
+        return;
+      }
+      const date = whenDate(), time = whenTime();
       const summary = document.getElementById("when-summary");
       if (!date || !time) {
         summary.textContent = "";
@@ -6001,6 +6036,7 @@
     document.getElementById("when-days").addEventListener("click", e => {
       const b = e.target.closest("[data-day]");
       if (!b) return;
+      whenState.now = false;
       whenState.day = b.dataset.day;
       paintWhen();
       if (whenState.day === "pick") { const inp = document.getElementById("when-date"); inp.focus(); try { inp.showPicker(); } catch { /* not every phone */ } }
@@ -6008,24 +6044,35 @@
     document.getElementById("when-times").addEventListener("click", e => {
       const b = e.target.closest("[data-time]");
       if (!b) return;
+      whenState.now = false;
       whenState.time = b.dataset.time;
       paintWhen();
       if (whenState.time === "pick") { const inp = document.getElementById("when-time"); inp.focus(); try { inp.showPicker(); } catch { /* not every phone */ } }
     });
+    document.getElementById("when-now").addEventListener("click", () => { whenState.now = true; paintWhen(); });
     document.getElementById("when-date").addEventListener("change", e => { whenState.pickDate = e.target.value; paintWhen(); });
     document.getElementById("when-time").addEventListener("change", e => { whenState.pickTime = e.target.value; paintWhen(); });
     document.getElementById("when-go").addEventListener("click", () => {
       const st = whenState;
       if (!st) return;
-      const when = { date: whenDate(), time: whenTime() };
-      if (!when.date || !when.time || asDate(when.date, when.time) <= new Date()) return;
+      let when;
+      if (st.now) {
+        // Right now: starts this minute (a plan already on "now" keeps its start time)
+        const keep = st.plan && isNowPlan(st.plan), d = new Date();
+        when = keep ? { date: st.plan.date, time: st.plan.time, now: true }
+                    : { date: dateValue(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), now: true };
+      } else {
+        when = { date: whenDate(), time: whenTime() };
+        if (!when.date || !when.time || asDate(when.date, when.time) <= new Date()) return;
+      }
       closeWhen();
       if (!st.plan) { createPlan(st.item, when); return; }
       st.plan.date = when.date;
       st.plan.time = when.time;
+      if (when.now) st.plan.now = true; else delete st.plan.now;
       savePlans();
       if (currentScreen === "plans") renderPlans();
-      toast("Moved to " + whenText(st.plan));
+      toast(when.now ? "Moved to right now!" : "Moved to " + whenText(st.plan));
     });
     document.getElementById("when-ticket").addEventListener("click", () => {
       const id = whenState && whenState.plan && whenState.plan.id;
@@ -6062,6 +6109,11 @@
       ].join("");
       document.getElementById("tk-metro").innerHTML = out ? metroChipHTML(item) : "";
       document.getElementById("tk-names").textContent = personName("me") + " & " + personName("her");
+      // A Right now plan shows "Now · 8:15 pm"; the others can change their day and time here
+      const nowPlan = isNowPlan(p);
+      document.getElementById("tk-now").hidden = !nowPlan;
+      document.getElementById("tk-now").textContent = nowPlan ? whenText(p) : "";
+      document.getElementById("tk-when").hidden = nowPlan;
       document.getElementById("tk-date").value = p.date;
       document.getElementById("tk-time").value = p.time;
       document.getElementById("tk-where").textContent = out ? (item.address && !item.sample ? item.address : "Montreal") : "Home sweet home";
@@ -6093,7 +6145,7 @@
       const p = ticketPlan();
       if (!p) return;
       const field = id === "tk-date" ? "date" : "time";
-      if (e.target.value) { p[field] = e.target.value; savePlans(); }
+      if (e.target.value) { p[field] = e.target.value; delete p.now; savePlans(); }
       else e.target.value = p[field];        // cleared: put the old value back
     }));
     // Google Maps directions to this exact place, by public transit
@@ -6123,7 +6175,7 @@
     document.getElementById("tk-send").addEventListener("click", async () => {
       const p = ticketPlan(), item = p.item, out = item.kind === "out";
       const name = cleanName(item.name);
-      const text = `Hey ${personName("her")}! It's a plan: ${name}${out ? "" : " (at home)"}, ${whenText(p)}. ${CAT_NAME} approved 🐾`;
+      const text = `Hey ${personName("her")}! It's a plan: ${name}${out ? "" : " (at home)"}, ${isNowPlan(p) ? "right now (" + clockText(planStart(p)) + ")" : whenText(p)}. ${CAT_NAME} approved 🐾`;
       const url = out ? mapsLinkFor(item) : "";
       if (navigator.share) {
         try { await navigator.share(url ? { text, url } : { text }); } catch { /* closed the menu: fine */ }
@@ -6792,6 +6844,29 @@
       const a = (i / 24) * Math.PI * 2;
       return `<circle cx="${(60 + 52 * Math.cos(a)).toFixed(1)}" cy="${(60 + 52 * Math.sin(a)).toFixed(1)}" r="5" fill="#F5C842" stroke="#B9801C" stroke-width="1.2"/>`;
     }).join("");
+    // Regulars: green laurel leaves hugging the lower sides of the ring (a branch each side, tips pointing up)
+    const LAUREL = (() => {
+      const leaf = (a, rad, tilt) => {             // a = angle on the ring (0 = right, 90 = bottom)
+        const t = a * Math.PI / 180, x = 60 + rad * Math.cos(t), y = 60 + rad * Math.sin(t);
+        return { x, y, rot: a - 90 + tilt };      // the long side follows the branch up the ring
+      };
+      const leaves = [];
+      [20, 34, 48, 62, 76].forEach(a => {
+        leaves.push(leaf(a, 55.5, -28), leaf(a + 6, 49.5, 28));   // an outer and an inner leaf
+      });
+      const draw = ({ x, y, rot }, mirror) => {
+        const cx = mirror ? 120 - x : x, deg = mirror ? 180 - rot : rot;
+        return `<ellipse cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" rx="6.2" ry="2.6" transform="rotate(${deg.toFixed(1)} ${cx.toFixed(1)} ${y.toFixed(1)})"/>`;
+      };
+      const stem = "M66.5 112.5A53 53 0 0 0 111 72M53.5 112.5A53 53 0 0 1 9 72";
+      return `<path d="${stem}" fill="none" stroke="#2F7A3A" stroke-width="1.6" stroke-linecap="round"/>
+        <g fill="#4FA54A" stroke="#2F7A3A" stroke-width="1">${leaves.map(l => draw(l, false) + draw(l, true)).join("")}</g>`;
+    })();
+    // A five-point star centred on (x, y)
+    const starPath = (x, y, outer, inner = outer * 0.45) => "M" + Array.from({ length: 10 }, (_, i) => {
+      const rad = i % 2 ? inner : outer, a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      return (x + rad * Math.cos(a)).toFixed(1) + " " + (y + rad * Math.sin(a)).toFixed(1);
+    }).join("L") + "z";
     const sparkle = (x, y, s, cls = "", stroke = true) =>
       `<path class="${cls}" d="M${x} ${y - 6 * s}l${2 * s} ${4 * s} ${4 * s} ${2 * s}-${4 * s} ${2 * s}-${2 * s} ${4 * s}-${2 * s}-${4 * s}-${4 * s}-${2 * s} ${4 * s}-${2 * s}z" fill="#FFFFFF"${stroke ? ' stroke="#2B2233" stroke-width="1"' : ""}/>`;
     // The drawing inside (or a line icon when there's no drawing)
@@ -6815,12 +6890,14 @@
           <circle cx="60" cy="60" r="40" fill="none" stroke="#D63A57" stroke-width="1.5" stroke-dasharray="2 3"/>
           ${stampPic(stamp, 31, 31, 58)}</g>`;
       } else if (lv === 2) {
-        // Teal double ring + a small number badge
+        // Teal double ring, green laurel leaves round the lower sides, a small gold star on top + a number badge
         body = `<g transform="rotate(6 60 60)">
           <circle cx="60" cy="60" r="50" fill="#E4F3EA" stroke="#2E8C8C" stroke-width="3.5"/>
+          ${LAUREL}
           <circle cx="60" cy="60" r="43" fill="none" stroke="#2E8C8C" stroke-width="2"/>
           <circle cx="60" cy="60" r="38" fill="#FFFFFF" stroke="#2E8C8C" stroke-width="1.2" stroke-dasharray="3 3"/>
           ${stampPic(stamp, 31, 31, 58)}
+          <path d="${starPath(60, 9, 8.5)}" fill="#F5C842" stroke="#B9801C" stroke-width="1.5" stroke-linejoin="round"/>
           <circle cx="60" cy="102" r="8" fill="#2E8C8C" stroke="#FFFFFF" stroke-width="1.5"/>
           <text x="60" y="105.5" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="9.5" text-anchor="middle" fill="#FFFFFF">${visits || 3}</text></g>`;
       } else if (lv === 3) {
@@ -6833,10 +6910,14 @@
           ${stampPic(stamp, 31, 31, 58)}
           ${sparkle(98, 22, 0.9, "", false)}${sparkle(22, 96, 0.9, "", false)}`;
       } else {
-        // Legendary: holographic rainbow star, crown, sparkles, a slow shine
+        // Legendary: holographic rainbow star, crown, sparkles, a slow shine,
+        // and a big purple ribbon with pink stripes behind it (like Gold's, but grander)
         body = `<defs><linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#F7A9B8"/><stop offset=".33" stop-color="#B9A3E3"/><stop offset=".66" stop-color="#8FD3E8"/><stop offset="1" stop-color="#C8E68A"/></linearGradient>
-            <clipPath id="${id}c"><polygon points="${STAR_POINTS}"/></clipPath></defs>
+            <clipPath id="${id}c"><polygon points="${STAR_POINTS}"/></clipPath>
+            <pattern id="${id}r" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+              <rect width="9" height="9" fill="#7B4FC8"/><rect width="3.2" height="9" fill="#F59BC0"/></pattern></defs>
+          <path d="M38 80L10 114l18-3 7 13 25-32zM82 80l28 34-18-3-7 13-25-32z" fill="url(#${id}r)" stroke="#2B2233" stroke-width="2.2" stroke-linejoin="round"/>
           <polygon points="${STAR_POINTS}" fill="url(#${id}h)" stroke="#2B2233" stroke-width="2.5" stroke-linejoin="round"/>
           <g clip-path="url(#${id}c)"><rect class="st-sweep" x="0" y="-10" width="22" height="140" fill="#FFFFFF" opacity=".55" transform="translate(-80 0)" style="transform-box: view-box"/></g>
           <circle cx="60" cy="62" r="40" fill="#FFFFFF" stroke="#2B2233" stroke-width="2"/>
@@ -7146,7 +7227,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "6ea409715d6d"; // set by publish.sh
+    const APP_VERSION = "e41638e6c7c3"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

@@ -1087,9 +1087,26 @@
     .pays-score { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; margin: 0 0 8px; }
     .pays-score:empty { display: none; }
     .pays-head { font-family: var(--heading); font-weight: 700; font-size: 1.7rem; line-height: 1.15; margin: 0 0 8px; overflow-wrap: anywhere; }
-    .pays-line { font-weight: 800; font-size: 1.05rem; margin: 0 auto 8px; max-width: 340px; }
+    /* Scotchie's speech bubble: white, rounded, soft shadow (pointer included), pointing up at him.
+       The wrap keeps its space so the coin doesn't jump when the bubble appears. */
+    .pays-say-wrap { min-height: 72px; margin: 2px 0 4px; }
+    .pays-say {
+      position: relative; margin: 10px auto 0; max-width: 300px; width: fit-content;
+      background: #fff; border-radius: 16px; padding: 10px 14px;
+      font-weight: 700; font-size: 1rem; line-height: 1.35;
+      filter: drop-shadow(0 4px 10px rgba(43, 34, 51, 0.14)); transform-origin: 50% 0;
+    }
+    .pays-say::before {
+      content: ""; position: absolute; top: -8px; left: 50%; margin-left: -8px;
+      border: 8px solid transparent; border-top: none; border-bottom-color: #fff;
+    }
+    .pays-say.pop { animation: say-pop 0.32s cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+    @keyframes say-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    /* A tiny head tilt when he talks */
+    .scotchie.tilt { animation: sc-tilt 0.9s ease-in-out; }
+    @keyframes sc-tilt { 0%, 100% { transform: rotate(0); } 30%, 65% { transform: rotate(-8deg); } }
     .pays-sub { color: var(--muted); font-weight: 800; margin: 0 0 16px; overflow-wrap: anywhere; }
-    .pays-head:empty, .pays-line:empty, .pays-sub:empty { display: none; }
+    .pays-head:empty, .pays-sub:empty { display: none; }
     .pays-verdict .btn-stack { margin-top: 4px; }
     /* Our plans: the "Who's paid more?" tally */
     .pays-board { margin-top: 6px; }
@@ -1148,7 +1165,7 @@
     @media (prefers-reduced-motion: reduce) {
       .pick-card.pop, .pick-card.flip, .stamp.thump, .ticket.shake, .sniff-screen { animation: none !important; }
       .sniff-scene * { animation: none !important; }
-      .pays-screen.active { animation: none; }
+      .pays-screen.active, .pays-say.pop, .scotchie.tilt { animation: none; }
       .sniff-line { transition: none; }
     }
 
@@ -1889,7 +1906,8 @@
       <!-- Steps 3 and 4: the flip, then the verdict -->
       <div class="pays-step s-flip pays-stage">
         <div class="scotchie" id="pays-cat" data-mood="thinking"></div>
-        <p class="pays-score" id="pays-score" aria-live="polite"></p>
+        <!-- Scotchie's comment, in a speech bubble pointing up at him -->
+        <div class="pays-say-wrap" aria-live="polite"><p class="pays-say" id="pays-line" hidden></p></div>
         <div class="big-coin" aria-hidden="true">
           <span class="coin-shadow" id="pays-shadow"></span>
           <span class="coin-toss" id="pays-coin">
@@ -1897,9 +1915,9 @@
             <span class="coin-edge"></span>
           </span>
         </div>
+        <p class="pays-score" id="pays-score" aria-live="polite"></p>
         <div class="pays-verdict" id="pays-verdict" aria-live="polite" hidden>
           <p class="pays-head" id="pays-head"></p>
-          <p class="pays-line" id="pays-line"></p>
           <p class="pays-sub" id="pays-sub"></p>
           <div class="btn-stack">
             <button class="btn yellow" id="pays-go"></button>
@@ -2687,7 +2705,7 @@
       }
     });
     document.addEventListener("animationend", e => {
-      if (e.target.classList && e.target.classList.contains("scotchie")) e.target.classList.remove("wiggle");
+      if (e.target.classList && e.target.classList.contains("scotchie")) e.target.classList.remove("wiggle", "tilt");
     });
 
     // ============================================================
@@ -5829,8 +5847,18 @@
 
     // What's shown under the coin. buttons: which of go / accept / bo3 / double to show
     function paintVerdict({ head = "", line = "", sub = "", go = "", buttons = [] }) {
-      document.getElementById("pays-head").textContent = head;
-      document.getElementById("pays-line").textContent = line;
+      document.getElementById("pays-head").textContent = glueNames(head);
+      // Scotchie's line pops into his bubble, and he tilts his head
+      const say = document.getElementById("pays-line");
+      say.textContent = glueNames(line);
+      say.hidden = !line;
+      say.classList.remove("pop");
+      paysCat.classList.remove("tilt");
+      if (line) {
+        void say.offsetWidth;                               // restarts the animations
+        say.classList.add("pop");
+        paysCat.classList.add("tilt");
+      }
       document.getElementById("pays-sub").textContent = sub;
       const goBtn = document.getElementById("pays-go");
       goBtn.textContent = go;
@@ -5840,6 +5868,11 @@
       document.getElementById("pays-double").hidden = !buttons.includes("double");
       document.getElementById("pays-verdict").hidden = false;
     }
+    // Keeps each name on the same line as the word before it (non-breaking spaces)
+    const glueNames = text => ["me", "her"].map(personName).filter(Boolean).reduce((t, n) => {
+      const nb = n.replace(/ /g, " ");
+      return t.split(n).join(nb).split(" " + nb).join(" " + nb);
+    }, text);
     const paintScore = () => {
       document.getElementById("pays-score").textContent = pays.bo3
         ? `${personName("me")} ${pays.bo3.me} – ${pays.bo3.her} ${personName("her")}` : "";
@@ -5863,6 +5896,7 @@
     function flipBigCoin() {
       if (pays.flight) return;
       document.getElementById("pays-verdict").hidden = true;
+      document.getElementById("pays-line").hidden = true;
       setMood(paysCat, "thinking", true);
       paintScore();
       const side = Math.random() < EDGE_CHANCE ? "edge" : Math.random() < 0.5 ? "paw" : "tail";
@@ -6157,7 +6191,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "8e2cbee46aa0"; // set by publish.sh
+    const APP_VERSION = "7ca67431d623"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

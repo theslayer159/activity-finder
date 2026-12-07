@@ -1180,59 +1180,114 @@
     .rate-card .link-btn { margin: 4px 0 0 4px; display: inline-block; font-size: 0.9rem; }
 
     /* ============================================================
-       FOOD PASSPORT: a little booklet of ink stamps
+       FOOD PASSPORT: a little booklet of ink stamps that level up
+       (First sniff 1 visit, Regulars 3, Gold paws 5, Legendary 10)
        ============================================================ */
     .passport-cover {
-      position: relative; text-align: center; color: #fff; background: var(--coral);
-      border-radius: 22px 22px 8px 8px; padding: 18px 16px 16px; box-shadow: 0 5px 0 var(--coral-shadow);
-      border: 3px solid var(--coral-shadow);
+      position: relative; display: flex; align-items: center; gap: 12px; color: #FFF6EE;
+      background: #B8304B; border-radius: 22px; padding: 18px; box-shadow: 0 5px 0 #8E2238; overflow: hidden;
     }
     .passport-cover::after {                       /* the gold line around the cover */
-      content: ""; position: absolute; inset: 8px; border: 2px solid rgba(255, 214, 107, 0.7); border-radius: 16px 16px 4px 4px; pointer-events: none;
+      content: ""; position: absolute; inset: 8px; border: 2px solid #F5C842; border-radius: 16px; pointer-events: none;
     }
-    .passport-cover .ic { width: 34px; height: 34px; color: var(--yellow); }
-    .passport-kicker { font-family: var(--heading); font-weight: 700; letter-spacing: 4px; font-size: 1.35rem; margin: 2px 0 0; color: var(--yellow); }
-    .passport-sub { font-weight: 800; font-size: 0.85rem; opacity: 0.9; margin: 0 0 8px; }
-    .passport-count { font-family: var(--heading); font-weight: 600; font-size: 1.25rem; margin: 0; }
-    .passport-say { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; }
-    .passport-say .bubble { flex: 1; box-shadow: var(--lift); }
+    .pp-cover-cat { position: relative; width: 78px; flex: none; }
+    .pp-cover-cat .scotchie { width: 78px; }
+    .pp-cover-cat img { width: 100%; display: block; }
+    .pp-cover-text { position: relative; min-width: 0; }
+    .passport-kicker { font-family: var(--heading); font-weight: 700; letter-spacing: 0.14em; font-size: 1.45rem; margin: 0; color: #F5C842; line-height: 1.1; }
+    .passport-sub { font-weight: 800; font-size: 0.82rem; margin: 2px 0 3px; overflow-wrap: anywhere; }
+    .passport-count { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; margin: 0; }
+    .pp-say { margin: 14px 0 0; box-shadow: var(--lift); }
+    .pp-say::before {                               /* the bubble points up at Scotchie */
+      left: 40px; top: -8px; transform: none; border: 8px solid transparent; border-top: none; border-bottom-color: #fff;
+    }
+    .pp-next {
+      width: 100%; margin-top: 14px; display: flex; align-items: center; gap: 12px; text-align: left;
+      background: #fff; border: none; border-radius: 18px; padding: 12px 14px; box-shadow: 0 3px 0 var(--border); color: var(--text);
+    }
+    .pp-next .pp-svg { width: 58px; height: 58px; flex: none; }
+    .pp-next-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .pp-next-body b { font-size: 0.85rem; font-weight: 800; overflow-wrap: anywhere; }
+    .pp-next-body small { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .pp-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .pp-bar span { display: block; height: 100%; border-radius: 999px; background: #E3A72F; }
+    .pp-tabs { display: flex; gap: 8px; margin-top: 14px; }
+    .pp-tabs button {
+      flex: 1; min-height: 40px; padding: 8px 4px; border-radius: 999px; border: none; font-weight: 800; font-size: 0.82rem;
+      background: #fff; color: var(--text); box-shadow: inset 0 0 0 2px var(--border); line-height: 1.15;
+    }
+    .pp-tabs button.on { background: var(--text); color: #fff; box-shadow: none; }
     .passport-page {
-      position: relative; margin-top: 16px; padding: 14px 12px 18px 22px;
-      background: repeating-linear-gradient(#FFFDF8 0 31px, #F7ECE1 31px 32px);
-      border: 2px solid var(--border); border-radius: 6px 20px 20px 6px; box-shadow: var(--lift);
+      margin-top: 14px; padding: 14px 12px 16px; border-radius: 22px; box-shadow: 0 3px 0 var(--border);
+      background: #FFFDF8 repeating-linear-gradient(#FFFDF8 0 27px, #F6EADF 27px 28px);
     }
-    .passport-page::before {                        /* the stitched spine */
-      content: ""; position: absolute; left: 8px; top: 12px; bottom: 12px; border-left: 2px dashed #E8C9B5;
+    .passport-page .page-note { color: var(--muted); font-weight: 800; font-size: 0.85rem; margin: 0 0 10px; text-align: center; }
+    .stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 4px; align-items: start; }
+    .pp-stamp { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0; }
+    .pp-svg { width: 92px; height: 92px; overflow: visible; display: block; }
+    .pp-stamp b { font-family: var(--heading); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;
+      line-height: 1.15; overflow-wrap: anywhere; color: var(--lv, #B9A99C); }
+    .pp-stamp small { font-weight: 800; font-size: 0.7rem; color: var(--muted); }
+    .pp-page-empty { text-align: center; color: var(--muted); font-weight: 700; margin: 10px 0 4px; }
+    .pp-page-empty .scotchie { width: 70px; margin: 0 auto 6px; }
+    .pp-legend { margin-top: 14px; background: #fff; border-radius: 18px; padding: 10px 8px; box-shadow: 0 3px 0 var(--border);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .pp-legend div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
+    .pp-legend .pp-svg { width: 44px; height: 44px; }
+    .pp-legend b { font-family: var(--heading); font-weight: 600; font-size: 0.74rem; color: var(--lv); line-height: 1.1; }
+    .pp-legend small { font-weight: 800; font-size: 0.68rem; color: var(--muted); }
+    /* New stamps thump on; stamps that went up a level flip over */
+    .pp-stamp.fresh .pp-svg { animation: stamp-in 0.45s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+    @keyframes stamp-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .pp-stamp.upgraded .pp-svg { animation: stamp-flip 0.8s cubic-bezier(0.3, 1.3, 0.6, 1) 0.2s both; }
+    @keyframes stamp-flip { from { transform: perspective(400px) rotateY(-180deg) scale(0.8); } to { transform: perspective(400px) rotateY(0) scale(1); } }
+    /* Legendary: a slow shine sweeps across, the sparkles twinkle */
+    .st-sweep { animation: st-sweep 5s ease-in-out infinite; }
+    @keyframes st-sweep { 0%, 55% { transform: translateX(-80px); } 100% { transform: translateX(200px); } }
+    .st-twinkle { transform-box: fill-box; transform-origin: center; animation: st-twinkle 2.6s ease-in-out infinite; }
+    .st-twinkle:nth-of-type(2n) { animation-delay: -1.3s; }
+    @keyframes st-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.55); opacity: 0.55; } }
+
+    /* LEVEL UP! The stamp flips over to its new level, Scotchie announces it */
+    .levelup {
+      position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px;
+      background: rgba(43, 34, 51, 0.45); animation: lu-fade 0.25s ease-out both;
     }
-    .passport-page h2 { font-family: var(--heading); font-weight: 600; font-size: 1.15rem; margin: 0 0 2px; }
-    .passport-page .page-note { color: var(--muted); font-weight: 700; font-size: 0.85rem; margin: 0 0 12px; }
-    .stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 8px; align-items: start; }
-    .pp-stamp { text-align: center; color: var(--coral); transform: rotate(var(--tilt, -4deg)); mix-blend-mode: multiply; }
-    .pp-ring {
-      position: relative; width: 84px; height: 84px; margin: 0 auto 5px; border-radius: 50%; display: grid; place-items: center;
-      border: 3px solid var(--coral); box-shadow: inset 0 0 0 3px #FFFDF8, inset 0 0 0 5px var(--coral);
-      background: rgba(255, 227, 232, 0.55);
+    .levelup[hidden] { display: none; }
+    body.no-scroll { overflow: hidden; }
+    @keyframes lu-fade { from { opacity: 0; } }
+    .levelup-card {
+      position: relative; width: min(100%, 360px); background: var(--cream, #FFF6EE); border-radius: 24px; padding: 18px 18px 14px;
+      text-align: center; box-shadow: 0 6px 0 #E8C9B5; animation: lu-pop 0.4s cubic-bezier(0.3, 1.4, 0.6, 1) both;
     }
-    .pp-ring img { width: 54px; height: 54px; object-fit: contain; }
-    .pp-ring .ic { width: 30px; height: 30px; }
-    .pp-times { position: absolute; right: -6px; top: -4px; background: var(--coral); color: #fff; border-radius: 999px;
-      font-weight: 800; font-size: 0.72rem; padding: 1px 6px; transform: rotate(8deg); }
-    .pp-stamp b { display: block; font-family: var(--heading); font-weight: 600; font-size: 0.78rem; text-transform: uppercase;
-      letter-spacing: 0.2px; line-height: 1.1; overflow-wrap: break-word; }
-    .pp-stamp small { display: block; font-weight: 800; font-size: 0.72rem; opacity: 0.85; overflow-wrap: anywhere; }
-    .pp-paws { display: flex; justify-content: center; gap: 1px; margin-top: 2px; }
-    .pp-paws svg { width: 12px; height: 12px; fill: currentColor; }
-    .pp-paws svg.off { opacity: 0.25; }
-    .pp-stamp.unstamped { color: #C4ABA0; mix-blend-mode: normal; }
-    .pp-stamp.unstamped .pp-ring { border: 2.5px dashed #DCC4B6; box-shadow: none; background: none; }
-    .pp-stamp.unstamped img { filter: grayscale(1); opacity: 0.28; }
-    .pp-stamp.fresh { animation: stamp-in 0.45s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
-    @keyframes stamp-in { from { transform: rotate(var(--tilt, -4deg)) scale(1.6); opacity: 0; } to { transform: rotate(var(--tilt, -4deg)) scale(1); opacity: 1; } }
+    @keyframes lu-pop { from { transform: scale(0.85); opacity: 0; } }
+    .lu-kicker { margin: 0; font-family: var(--heading); font-weight: 700; letter-spacing: 0.16em; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
+    .lu-stage { position: relative; width: 170px; height: 170px; margin: 6px auto 4px; perspective: 600px; }
+    .lu-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+    .lu-flip.go { animation: lu-flip 1s cubic-bezier(0.4, 1.35, 0.5, 1) 0.45s both; }
+    @keyframes lu-flip { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+    .lu-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+    .lu-face .pp-svg { width: 150px; height: 150px; }
+    .lu-back { transform: rotateY(180deg); }
+    .lu-flip.done { transform: rotateY(180deg); }
+    .lu-sparkles { position: absolute; inset: 0; pointer-events: none; }
+    .lu-sparkles svg { position: absolute; width: 22px; height: 22px; fill: #F5C842; opacity: 0; }
+    .lu-sparkles.go svg { animation: lu-spark 0.9s ease-out both; }
+    @keyframes lu-spark { 0% { opacity: 0; transform: scale(0.2) rotate(0); } 40% { opacity: 1; transform: scale(1.2) rotate(40deg); } 100% { opacity: 0; transform: scale(0.6) rotate(90deg); } }
+    .lu-level { margin: 2px 0 0; font-family: var(--heading); font-weight: 700; font-size: 1.6rem; color: var(--lv); }
+    .lu-what { margin: 0; font-weight: 800; color: var(--muted); font-size: 0.9rem; }
+    .lu-say { display: flex; align-items: center; gap: 10px; margin: 12px 0 12px; text-align: left; }
+    .lu-say .scotchie { width: 64px; flex: none; }
+    .lu-say .bubble { flex: 1; box-shadow: var(--lift); overflow-wrap: anywhere; }
+    .levelup .link-btn { margin-top: 8px; }
 
     @media (prefers-reduced-motion: reduce) {
       .pick-card.pop, .pick-card.flip, .stamp.thump, .ticket.shake, .sniff-screen { animation: none !important; }
       .sniff-scene * { animation: none !important; }
-      .pays-screen.active, .pays-say.pop, .scotchie.tilt, .say-pop, .rate-card.bye, .pp-stamp.fresh { animation: none; }
+      .pays-screen.active, .pays-say.pop, .scotchie.tilt, .say-pop, .rate-card.bye { animation: none; }
+      .pp-stamp.fresh .pp-svg, .pp-stamp.upgraded .pp-svg, .st-sweep, .st-twinkle,
+      .levelup, .levelup-card, .lu-flip.go, .lu-sparkles.go svg { animation: none !important; }
+      .st-sweep { display: none; }
       .sniff-line { transition: none; }
     }
 
@@ -2040,23 +2095,25 @@
       </div>
     </section>
 
-    <!-- ======================= FOOD PASSPORT (from Our plans) ======================= -->
+    <!-- ======================= FOOD PASSPORT (its own tab, and from Our plans) ======================= -->
     <section id="screen-passport" class="screen">
-      <div class="topbar">
-        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
-        <h1 class="title">Food passport</h1>
-      </div>
       <div class="passport-cover">
-        <span data-icon="globe"></span>
-        <p class="passport-kicker">PASSPORT</p>
-        <p class="passport-sub">Sniff &amp; Go · issued to <span id="pp-names"></span></p>
-        <p class="passport-count" id="pp-count"></p>
+        <div class="pp-cover-cat" id="pp-cat"></div>
+        <div class="pp-cover-text">
+          <h1 class="passport-kicker">PASSPORT</h1>
+          <p class="passport-sub">Sniff &amp; Go · <span id="pp-names"></span></p>
+          <p class="passport-count" id="pp-count"></p>
+        </div>
       </div>
-      <div class="passport-say">
-        <div class="scotchie small" id="pp-cat" data-mood="happy"></div>
-        <div class="bubble" id="pp-say"></div>
+      <div class="bubble pp-say" id="pp-say" aria-live="polite"></div>
+      <div id="pp-next"></div>
+      <div class="pp-tabs" id="pp-tabs">
+        <button data-pp-tab="food" aria-pressed="true">Around the world</button>
+        <button data-pp-tab="fun" aria-pressed="false">Fun stuff</button>
+        <button data-pp-tab="in" aria-pressed="false">Nights in</button>
       </div>
-      <div id="pp-pages"></div>
+      <section class="passport-page" id="pp-page"></section>
+      <div class="pp-legend" id="pp-legend" aria-label="Stamp levels"></div>
     </section>
   </main>
 
@@ -2064,6 +2121,7 @@
   <nav class="tabbar">
     <button data-tab="home"><span class="tab-icon" data-icon="home"></span>Home</button>
     <button data-tab="favs"><span class="tab-icon" data-icon="heart"></span>Favourites</button>
+    <button data-tab="passport"><span class="tab-icon" data-icon="passport"></span>Passport</button>
     <button data-tab="tastes"><span class="tab-icon" data-icon="sliders"></span>Our tastes</button>
   </nav>
 
@@ -2081,6 +2139,25 @@
   <div class="scotchie love-pop" id="love-pop" data-mood="love" aria-hidden="true"></div>
 
   <!-- Confetti for the Surprise reveal -->
+  <!-- LEVEL UP! (a stamp went up a level after a "How was it?" rating) -->
+  <div class="levelup" id="levelup" role="dialog" aria-modal="true" aria-labelledby="lu-level" hidden>
+    <div class="levelup-card">
+      <p class="lu-kicker">Level up!</p>
+      <div class="lu-stage">
+        <div class="lu-flip" id="lu-flip"><div class="lu-face lu-front" id="lu-front"></div><div class="lu-face lu-back" id="lu-back"></div></div>
+        <div class="lu-sparkles" id="lu-sparkles" aria-hidden="true"></div>
+      </div>
+      <h2 class="lu-level" id="lu-level"></h2>
+      <p class="lu-what" id="lu-what"></p>
+      <div class="lu-say">
+        <div class="scotchie" id="lu-cat" data-mood="excited"></div>
+        <div class="bubble" id="lu-line"></div>
+      </div>
+      <button class="btn coral" id="lu-ok">Yay!</button>
+      <button class="link-btn" id="lu-see">See our passport</button>
+    </div>
+  </div>
+
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <!-- Full-screen photo view (opens when you tap a photo on Details) -->
@@ -2168,6 +2245,7 @@
       send:    '<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
       book:    '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
       snow:    '<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
+      passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3.5"/><path d="M9 17h6"/>',
       metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>'
     };
     function icon(name) {
@@ -2896,6 +2974,7 @@
       } catch (err) {
         console.info("Drawings not available, using icons instead:", err.message);
       }
+      if (ART.ready) setUpLevels();     // passport stamp levels we already have count as celebrated
       if (ART.ready && RENDER[currentScreen]) RENDER[currentScreen]();
     }
 
@@ -6295,6 +6374,8 @@
       ratePaws.innerHTML = pawButtons(n);
       document.getElementById("h-rate-later").hidden = true;
       playSound(n >= 4 ? "ding" : n === 3 ? "boop" : "mrrp");
+      // Did this plan's passport stamp go up a level? Scotchie reacts first, then the stamp flips.
+      setTimeout(() => { if (currentScreen === "home") checkLevelUp(p); }, 1500);
       // After a moment the card says bye (and the next plan to rate, if any, takes its place)
       setTimeout(() => {
         const done = () => { rateThanks = null; paintRateCard(); };
@@ -6399,26 +6480,147 @@
       return { mood: "sniffing", text: "Our passport is empty! Go somewhere fun and I'll stamp it the day after." };
     }
 
-    // One stamp. entry = { stamp, visits, last } or null for one we don't have yet.
-    function stampHTML(stamp, entry, fresh) {
-      const tilt = ((hashOf(stamp.id) % 15) - 7) + "deg";
-      const pic = stamp.art ? artHTML(stamp.art, "globe", "") : icon("sparkle");
-      if (!entry) {
-        return `<div class="pp-stamp unstamped" style="--tilt:${tilt}" aria-label="${esc(stamp.label)}: no stamp yet">
-          <div class="pp-ring">${pic}</div><b>${esc(stamp.label)}</b></div>`;
+    // ---------- STAMP LEVELS: the more visits, the fancier the stamp ----------
+    // Level 0 = not yet (faded dotted outline). The colour is the stamp name's colour.
+    const LEVELS = [
+      { n: 0, name: "Not yet", colour: "#B9A99C" },
+      { n: 1, name: "First sniff", colour: "#B8304B" },
+      { n: 3, name: "Regulars", colour: "#2E8C8C" },
+      { n: 5, name: "Gold paws", colour: "#8A5A10" },
+      { n: 10, name: "Legendary", colour: "#6C4FB8" }
+    ];
+    const TOP_LEVEL = LEVELS.length - 1;
+    const levelOf = visits => LEVELS.reduce((lv, l, i) => visits >= l.n ? i : lv, 0);
+    // What Scotchie says when a stamp reaches a level ("Japanese places", "bowling spots"…)
+    const placesOf = s => s.section === "food" ? `${s.label} places` : `${s.label.toLowerCase()} spots`;
+    const LEVEL_LINES = [
+      null,
+      s => `FIRST SNIFF! ${s.label} is officially in our passport.`,
+      s => s.section === "in" ? `REGULARS! "${s.label}" nights are officially our thing.`
+        : `REGULARS! The ${placesOf(s)} are starting to know your names.`,
+      s => s.section === "in" ? `GOLD PAWS! Five "${s.label}" nights. You two basically live on the couch now.`
+        : `GOLD PAWS! You two basically live at ${placesOf(s)} now.`,
+      s => s.section === "in" ? `LEGENDARY! Ten "${s.label}" nights. The couch has your shape now.`
+        : `LEGENDARY! Ten times?! The ${placesOf(s)} should put up a plaque for you two.`
+    ];
+
+    // ---------- The stamps, drawn in code (viewBox 0 0 120 120), with the place's drawing inside ----------
+    let stampUid = 0;
+    const STAR_POINTS = Array.from({ length: 32 }, (_, i) => {
+      const r = i % 2 ? 47 : 56, a = (i / 32) * Math.PI * 2 - Math.PI / 2;
+      return (60 + r * Math.cos(a)).toFixed(1) + "," + (60 + r * Math.sin(a)).toFixed(1);
+    }).join(" ");
+    const SCALLOPS = Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2;
+      return `<circle cx="${(60 + 52 * Math.cos(a)).toFixed(1)}" cy="${(60 + 52 * Math.sin(a)).toFixed(1)}" r="5" fill="#F5C842" stroke="#B9801C" stroke-width="1.2"/>`;
+    }).join("");
+    const sparkle = (x, y, s, cls = "", stroke = true) =>
+      `<path class="${cls}" d="M${x} ${y - 6 * s}l${2 * s} ${4 * s} ${4 * s} ${2 * s}-${4 * s} ${2 * s}-${2 * s} ${4 * s}-${2 * s}-${4 * s}-${4 * s}-${2 * s} ${4 * s}-${2 * s}z" fill="#FFFFFF"${stroke ? ' stroke="#2B2233" stroke-width="1"' : ""}/>`;
+    // The drawing inside (or a line icon when there's no drawing)
+    function stampPic(stamp, x, y, size, faded = false) {
+      const op = faded ? ' opacity=".28"' : "";
+      if (stamp.art && ART.ready) return `<image href="${esc(artUrl(stamp.art))}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"${op}/>`;
+      const pad = size * 0.2;
+      return `<svg x="${x + pad}" y="${y + pad}" width="${size - 2 * pad}" height="${size - 2 * pad}" viewBox="0 0 24 24" fill="none" stroke="#2B2233"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${op}>${ICONS[stamp.icon || (stamp.section === "in" ? "sofa" : "sparkle")]}</svg>`;
+    }
+    // One stamp at a level (0-4). visits = the number in the Regulars badge.
+    function stampSVG(stamp, lv, visits = 0) {
+      const id = "st" + (++stampUid);
+      let body;
+      if (lv === 0) {
+        body = `<circle cx="60" cy="60" r="46" fill="none" stroke="#D9C9BC" stroke-width="2.5" stroke-dasharray="5 5"/>${stampPic(stamp, 32, 32, 56, true)}`;
+      } else if (lv === 1) {
+        // Coral ink, slightly tilted, the name around the ring
+        const name = stamp.label.toUpperCase();
+        const fs = Math.max(5.5, Math.min(9, (118 / name.length - 1) / 0.62)).toFixed(1);
+        body = `<g transform="rotate(-8 60 60)">
+          <path id="${id}t" d="M19 60a41 41 0 0 1 82 0" fill="none"/><path id="${id}b" d="M13 60a47 47 0 0 0 94 0" fill="none"/>
+          <circle cx="60" cy="60" r="51" fill="#FFF6EE" stroke="#D63A57" stroke-width="3"/>
+          <circle cx="60" cy="60" r="38" fill="none" stroke="#D63A57" stroke-width="1.5" stroke-dasharray="2 3"/>
+          <text font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="1" fill="#D63A57"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(name)}</textPath></text>
+          <text font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="7" letter-spacing="1.5" fill="#D63A57"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">★ SNIFF &amp; GO ★</textPath></text>
+          ${stampPic(stamp, 36, 36, 48)}</g>`;
+      } else if (lv === 2) {
+        // Teal double ring + a small number badge
+        body = `<g transform="rotate(6 60 60)">
+          <circle cx="60" cy="60" r="50" fill="#E4F3EA" stroke="#2E8C8C" stroke-width="3.5"/>
+          <circle cx="60" cy="60" r="43" fill="none" stroke="#2E8C8C" stroke-width="2"/>
+          <circle cx="60" cy="60" r="38" fill="#FFFFFF" stroke="#2E8C8C" stroke-width="1.2" stroke-dasharray="3 3"/>
+          ${stampPic(stamp, 31, 31, 58)}
+          <circle cx="60" cy="102" r="8" fill="#2E8C8C" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="60" y="105.5" font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="9.5" text-anchor="middle" fill="#FFFFFF">${visits || 3}</text></g>`;
+      } else if (lv === 3) {
+        // Gold coin: scalloped edge, coral ribbon, shine
+        body = `<path d="M38 100l-8 18 12-4 6 10 8-20zM82 100l8 18-12-4-6 10-8-20z" fill="#D63A57" stroke="#2B2233" stroke-width="2" stroke-linejoin="round"/>
+          ${SCALLOPS}
+          <circle cx="60" cy="60" r="50" fill="#F5C842" stroke="#B9801C" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="42" fill="#FFE59A" stroke="#B9801C" stroke-width="1.5"/>
+          <path d="M30 40a36 36 0 0 1 30-18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+          ${stampPic(stamp, 31, 31, 58)}
+          ${sparkle(98, 22, 0.9, "", false)}${sparkle(22, 96, 0.9, "", false)}`;
+      } else {
+        // Legendary: holographic rainbow star, crown, sparkles, a slow shine
+        body = `<defs><linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F7A9B8"/><stop offset=".33" stop-color="#B9A3E3"/><stop offset=".66" stop-color="#8FD3E8"/><stop offset="1" stop-color="#C8E68A"/></linearGradient>
+            <clipPath id="${id}c"><polygon points="${STAR_POINTS}"/></clipPath></defs>
+          <polygon points="${STAR_POINTS}" fill="url(#${id}h)" stroke="#2B2233" stroke-width="2.5" stroke-linejoin="round"/>
+          <g clip-path="url(#${id}c)"><rect class="st-sweep" x="0" y="-10" width="22" height="140" fill="#FFFFFF" opacity=".55" transform="translate(-80 0)" style="transform-box: view-box"/></g>
+          <circle cx="60" cy="62" r="40" fill="#FFFFFF" stroke="#2B2233" stroke-width="2"/>
+          <circle cx="60" cy="62" r="34" fill="none" stroke="url(#${id}h)" stroke-width="4"/>
+          ${stampPic(stamp, 33, 35, 54)}
+          <path d="M44 14l6 8 10-12 10 12 6-8-3 14H47z" fill="#F5C842" stroke="#2B2233" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="60" cy="9" r="2.5" fill="#D63A57"/>
+          ${sparkle(16, 30, 1, "st-twinkle")}${sparkle(104, 40, 1, "st-twinkle")}${sparkle(100, 100, 1, "st-twinkle")}${sparkle(18, 96, 1, "st-twinkle")}`;
       }
-      const p = entry.last;
-      const date = planStart(p).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
-      const paws = [1, 2, 3, 4, 5].map(n => PAW_SVG.replace("<svg", `<svg class="${n <= p.stars ? "" : "off"}"`)).join("");
-      const times = entry.visits.length > 1 ? `<span class="pp-times">×${entry.visits.length}</span>` : "";
-      return `<div class="pp-stamp ${fresh ? "fresh" : ""}" style="--tilt:${tilt}"
-          aria-label="${esc(stamp.label)}, ${esc(p.item.name)}, ${esc(date)}${p.stars ? `, ${p.stars} paws` : ""}">
-        <div class="pp-ring">${pic}${times}</div>
-        <b>${esc(stamp.label)}</b>
-        <small>${esc(p.item.name)}</small>
-        <small>${esc(date)}</small>
-        <div class="pp-paws" title="${p.stars ? p.stars + " paws" : "Not rated yet"}">${paws}</div>
-      </div>`;
+      return `<svg class="pp-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">${body}</svg>`;
+    }
+
+    // ---------- Which levels Scotchie has already celebrated (so each level-up happens once) ----------
+    function celebratedLevels() {
+      return (readJSON(KEYS.passport) || {}).levels || null;
+    }
+    function rememberLevels(changes) {
+      const saved = readJSON(KEYS.passport) || {};
+      writeJSON(KEYS.passport, { ...saved, levels: { ...(saved.levels || {}), ...changes } });
+    }
+    // The first time (after this update), everything we already have counts as celebrated
+    function setUpLevels() {
+      if (!ART.ready || celebratedLevels()) return;
+      const now = {};
+      collectStamps().forEach((g, id) => { now[id] = levelOf(g.visits.length); });
+      rememberLevels(now);
+    }
+
+    // ---------- The stamp closest to its next level ----------
+    function nextLevelPick(got) {
+      let best = null;
+      got.forEach(g => {
+        const v = g.visits.length, lv = levelOf(v);
+        if (lv >= TOP_LEVEL) return;
+        const target = LEVELS[lv + 1].n, togo = target - v;
+        const better = !best || togo < best.togo || (togo === best.togo && v / target > best.v / best.target) ||
+          (togo === best.togo && v / target === best.v / best.target && planStart(g.last) > planStart(best.g.last));
+        if (better) best = { g, v, lv, target, togo };
+      });
+      return best;
+    }
+
+    let ppTab = "food";     // Around the world / Fun stuff / Nights in
+    const PP_TABS = { food: "Around the world", fun: "Fun stuff", in: "Nights in" };
+
+    // One stamp on the page. entry = { stamp, visits, last } or null for one we don't have yet.
+    function stampHTML(stamp, entry, how = "") {
+      const v = entry ? entry.visits.length : 0, lv = levelOf(v);
+      const level = LEVELS[lv];
+      let label = `${stamp.label}: ${v ? `${level.name}, ${v} visit${v > 1 ? "s" : ""}` : "no stamp yet"}`;
+      if (entry) {
+        const p = entry.last;
+        const date = planStart(p).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+        label += `. Last time: ${p.item.name}, ${date}${p.stars ? `, ${p.stars} paws` : ""}`;
+      }
+      return `<div class="pp-stamp ${how}" style="--lv:${level.colour}" role="img" aria-label="${esc(label)}">
+        ${stampSVG(stamp, lv, v)}<b>${esc(stamp.label)}</b>${v ? `<small>${v} visit${v > 1 ? "s" : ""}</small>` : ""}</div>`;
     }
 
     function renderPassport() {
@@ -6427,43 +6629,157 @@
       document.getElementById("pp-names").textContent = `${personName("me")} & ${personName("her")}`;
       document.getElementById("pp-count").textContent = `${stamps} stamp${stamps === 1 ? "" : "s"} · ${countries} countr${countries === 1 ? "y" : "ies"}`;
 
+      // The cover: happy Scotchie (with his tuque in winter)
+      const cat = document.getElementById("pp-cat");
+      cat.innerHTML = WINTER
+        ? `<img src="${SCOTCHIE_DIR}scotchie-winter-happy.svg" alt="${esc(scotchieLabel("happy"))}" draggable="false">`
+        : scotchieHTML("happy");
+
       // Scotchie's message; a milestone we haven't celebrated yet gets confetti
       const saved = readJSON(KEYS.passport) || {};
       const reached = MILESTONES.filter(n => stamps >= n).pop() || 0;
-      const isNewMilestone = reached > (saved.milestone || 0);
-      const say = milestoneLine(stamps, countries);
-      setMood(document.getElementById("pp-cat"), say.mood, true);
+      const isNewMilestone = ART.ready && reached > (saved.milestone || 0);
       const bubble = document.getElementById("pp-say");
-      bubble.textContent = say.text;
-      if (reached !== (saved.milestone || 0)) writeJSON(KEYS.passport, { ...saved, milestone: reached });
+      bubble.textContent = milestoneLine(stamps, countries).text;
 
-      // Stamps we just got (since the last visit to the passport) thump on
+      // New stamps (since the last visit here) thump on; stamps that went up a level flip over
+      if (ART.ready) setUpLevels();
+      const levels = celebratedLevels() || {};
       const seenBefore = new Set(saved.seen || []);
-      const fresh = id => saved.seen && !seenBefore.has(id);
-      writeJSON(KEYS.passport, { ...(readJSON(KEYS.passport) || {}), seen: [...got.keys()] });
+      const how = id => {
+        const g = got.get(id);
+        if (!g || !ART.ready) return "";
+        if (saved.seen && !seenBefore.has(id)) return "fresh";
+        return levelOf(g.visits.length) > (levels[id] || 0) ? "upgraded" : "";
+      };
+      const upgraded = [...got.values()].filter(g => how(g.stamp.id) === "upgraded")
+        .sort((a, b) => levelOf(b.visits.length) - levelOf(a.visits.length))[0];
+      if (upgraded) bubble.textContent = LEVEL_LINES[levelOf(upgraded.visits.length)](upgraded.stamp);
 
-      const page = (title, note, list) => list.length ? `<section class="passport-page">
-          <h2>${esc(title)}</h2><p class="page-note">${esc(note)}</p>
-          <div class="stamp-grid">${list.join("")}</div></section>` : "";
+      // Next level card
+      const next = nextLevelPick(got);
+      document.getElementById("pp-next").innerHTML = next ? `<button class="pp-next" data-pp-go="${next.g.stamp.section}">
+          ${stampSVG(next.g.stamp, next.lv, next.v)}
+          <span class="pp-next-body">
+            <b>Next level: ${esc(next.g.stamp.label)} → ${esc(LEVELS[next.lv + 1].name)}</b>
+            <span class="pp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${next.target}" aria-valuenow="${next.v}"
+              aria-label="${next.v} of ${next.target} visits"><span style="width:${Math.round(next.v / next.target * 100)}%"></span></span>
+            <small>${next.v} of ${next.target} visits · ${next.togo} to go!</small>
+          </span></button>` : "";
+
+      // The page for the chosen tab
+      markOn(document.querySelectorAll("#pp-tabs button"), b => b.dataset.ppTab === ppTab);
+      document.querySelectorAll("#pp-tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ppTab === ppTab));
       const bySection = sec => [...got.values()].filter(g => g.stamp.section === sec);
       // Known cuisines/activities in their order (stamped or faded), then any other stamps we have
       const collection = (defs, sec) => [
-        ...defs.map(d => stampHTML(d, got.get(d.id), fresh(d.id))),
-        ...bySection(sec).filter(g => !defs.includes(g.stamp)).map(g => stampHTML(g.stamp, g, fresh(g.stamp.id)))
+        ...defs.map(d => stampHTML(d, got.get(d.id), how(d.id))),
+        ...bySection(sec).filter(g => !defs.includes(g.stamp)).map(g => stampHTML(g.stamp, g, how(g.stamp.id)))
       ];
-      const foodHave = CUISINE_STAMPS.filter(d => got.has(d.id)).length;
-      const funHave = ACTIVITY_STAMPS.filter(d => got.has(d.id)).length;
-      document.getElementById("pp-pages").innerHTML =
-        page("Around the world", `${foodHave} of ${CUISINE_STAMPS.length} cuisines. Gotta taste them all!`, collection(CUISINE_STAMPS, "food")) +
-        page("Fun stuff", `${funHave} of ${ACTIVITY_STAMPS.length} kinds of fun`, collection(ACTIVITY_STAMPS, "fun")) +
-        page("Nights in", "Staying in counts too", bySection("in").map(g => stampHTML(g.stamp, g, fresh(g.stamp.id))));
-      if (isNewMilestone) {
+      let note, list;
+      if (ppTab === "food") {
+        note = `${CUISINE_STAMPS.filter(d => got.has(d.id)).length} of ${CUISINE_STAMPS.length} cuisines. Gotta taste them all!`;
+        list = collection(CUISINE_STAMPS, "food");
+      } else if (ppTab === "fun") {
+        note = `${ACTIVITY_STAMPS.filter(d => got.has(d.id)).length} of ${ACTIVITY_STAMPS.length} kinds of fun`;
+        list = collection(ACTIVITY_STAMPS, "fun");
+      } else {
+        note = "Staying in counts too";
+        list = bySection("in").map(g => stampHTML(g.stamp, g, how(g.stamp.id)));
+      }
+      const page = document.getElementById("pp-page");
+      page.setAttribute("aria-label", PP_TABS[ppTab]);
+      page.innerHTML = `<p class="page-note">${esc(note)}</p>` + (list.length
+        ? `<div class="stamp-grid">${list.join("")}</div>`
+        : `<div class="pp-page-empty">${scotchieHTML("sleepy", "", true)}<p>No cozy nights stamped yet. Pick a Stay in idea, say "Let's do it!" and I'll stamp it the day after.</p></div>`);
+
+      // The little legend
+      const demo = { label: "", icon: "paw" };
+      document.getElementById("pp-legend").innerHTML = LEVELS.slice(1).map((l, i) =>
+        `<div style="--lv:${l.colour}">${stampSVG({ ...demo, label: "Sniff" }, i + 1, l.n)}<b>${esc(l.name)}</b><small>${l.n} visit${l.n > 1 ? "s" : ""}</small></div>`).join("");
+
+      // Remember what we've shown (only once the drawings are ready, so the stamps are the right ones)
+      if (ART.ready) {
+        const now = {};
+        got.forEach((g, id) => { now[id] = Math.max(levels[id] || 0, levelOf(g.visits.length)); });
+        rememberLevels(now);
+        writeJSON(KEYS.passport, { ...(readJSON(KEYS.passport) || {}), seen: [...got.keys()], milestone: reached });
+      }
+      if (isNewMilestone || upgraded) {
         popIn(bubble);
         playSound("ching");
-        setTimeout(() => confettiBurst(document.getElementById("pp-cat")), 250);
+        if (isNewMilestone || levelOf(upgraded.visits.length) >= 3) setTimeout(() => confettiBurst(cat), 250);
       }
     }
+    document.getElementById("pp-tabs").addEventListener("click", e => {
+      const b = e.target.closest("[data-pp-tab]");
+      if (!b || b.dataset.ppTab === ppTab) return;
+      ppTab = b.dataset.ppTab;
+      renderPassport();
+    });
+    document.getElementById("pp-next").addEventListener("click", e => {
+      const b = e.target.closest("[data-pp-go]");
+      if (!b) return;
+      ppTab = b.dataset.ppGo;
+      renderPassport();
+      document.getElementById("pp-tabs").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+    });
     document.getElementById("p-passport").addEventListener("click", () => go("passport"));
+
+    // ---------- LEVEL UP! After a "How was it?" rating, if that plan's stamp went up a level ----------
+    const levelUp = document.getElementById("levelup");
+    let levelUpTimers = [];
+    function checkLevelUp(plan) {
+      if (!ART.ready) return;
+      setUpLevels();
+      const s = stampOf(plan.item, planLook(plan).name);
+      const g = s && collectStamps().get(s.id);
+      if (!g) return;
+      const lv = levelOf(g.visits.length), had = (celebratedLevels() || {})[s.id] || 0;
+      if (lv <= had) return;
+      rememberLevels({ [s.id]: lv });
+      showLevelUp(g.stamp, had, lv, g.visits.length);
+    }
+    function showLevelUp(stamp, from, lv, visits) {
+      closeLevelUp();
+      const level = LEVELS[lv];
+      levelUp.style.setProperty("--lv", level.colour);
+      document.getElementById("lu-front").innerHTML = stampSVG(stamp, from, visits - 1);
+      document.getElementById("lu-back").innerHTML = stampSVG(stamp, lv, visits);
+      document.getElementById("lu-level").textContent = level.name + "!";
+      document.getElementById("lu-what").textContent = `${stamp.label} · ${visits} visit${visits > 1 ? "s" : ""}`;
+      document.getElementById("lu-line").textContent = LEVEL_LINES[lv](stamp);
+      setMood(document.getElementById("lu-cat"), lv >= 3 ? "love" : "excited", true);
+      const flip = document.getElementById("lu-flip"), sparks = document.getElementById("lu-sparkles");
+      // Sparkles all around the stamp
+      sparks.innerHTML = Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2, r = 78 + (i % 2) * 8;
+        return `<svg viewBox="0 0 24 24" style="left:${(85 + r * Math.cos(a) - 11).toFixed(0)}px;top:${(85 + r * Math.sin(a) - 11).toFixed(0)}px;animation-delay:${(0.95 + i * 0.05).toFixed(2)}s"><path d="${ICONS.sparkle.match(/d="([^"]+)"/)[1]}"/></svg>`;
+      }).join("");
+      flip.classList.remove("go", "done");
+      sparks.classList.remove("go");
+      levelUp.hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("lu-ok").focus({ preventScroll: true });
+      if (reduceMotion()) { flip.classList.add("done"); return; }
+      void flip.offsetWidth;
+      flip.classList.add("go");
+      sparks.classList.add("go");
+      levelUpTimers.push(setTimeout(() => playSound("ching"), 900));
+      if (lv >= 3) levelUpTimers.push(setTimeout(() => confettiBurst(document.getElementById("lu-flip")), 1100));
+      if (navigator.vibrate) levelUpTimers.push(setTimeout(() => navigator.vibrate(40), 950));
+    }
+    function closeLevelUp() {
+      levelUpTimers.forEach(clearTimeout);
+      levelUpTimers = [];
+      if (levelUp.hidden) return;
+      levelUp.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+    document.getElementById("lu-ok").addEventListener("click", closeLevelUp);
+    document.getElementById("lu-see").addEventListener("click", () => { closeLevelUp(); go("passport"); });
+    levelUp.addEventListener("click", e => { if (e.target === levelUp) closeLevelUp(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !levelUp.hidden) closeLevelUp(); });
 
     // ============================================================
     // MOVING BETWEEN SCREENS
@@ -6500,15 +6816,16 @@
       if (name !== "results") hideSniff();    // left while loading (e.g. phone's Back button)
       currentScreen = name;
       closeViewer();
+      closeLevelUp();
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
       const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
       document.body.classList.toggle("no-tabs", hideTabs);
       document.body.classList.toggle("on-welcome", name === "welcome");
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
-      if (["home", "favs", "tastes"].includes(name)) lastTab = name;
+      if (["home", "favs", "tastes", "passport"].includes(name)) lastTab = name;
       if (["goout", "stayin", "results", "surprise"].includes(name)) lastTab = "home";
-      if (name === "plans" || name === "passport") lastTab = "favs";
+      if (name === "plans") lastTab = "favs";
       if (name === "share") lastTab = "tastes";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
       if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
@@ -6555,7 +6872,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "d8a705541ceb"; // set by publish.sh
+    const APP_VERSION = "a2eafcff60cf"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

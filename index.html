@@ -1228,6 +1228,7 @@
     .pp-stamp b { font-family: var(--heading); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;
       line-height: 1.15; overflow-wrap: anywhere; color: var(--lv, #B9A99C); }
     .pp-stamp small { font-weight: 800; font-size: 0.7rem; color: var(--muted); }
+    .pp-stamp small.pp-lv { color: var(--lv); font-family: var(--heading); font-weight: 600; font-size: 0.74rem; }
     .pp-page-empty { text-align: center; color: var(--muted); font-weight: 700; margin: 10px 0 4px; }
     .pp-page-empty .scotchie { width: 70px; margin: 0 auto 6px; }
     .pp-legend { margin-top: 14px; background: #fff; border-radius: 18px; padding: 10px 8px; box-shadow: 0 3px 0 var(--border);
@@ -6531,16 +6532,11 @@
       if (lv === 0) {
         body = `<circle cx="60" cy="60" r="46" fill="none" stroke="#D9C9BC" stroke-width="2.5" stroke-dasharray="5 5"/>${stampPic(stamp, 32, 32, 56, true)}`;
       } else if (lv === 1) {
-        // Coral ink, slightly tilted, the name around the ring
-        const name = stamp.label.toUpperCase();
-        const fs = Math.max(5.5, Math.min(9, (118 / name.length - 1) / 0.62)).toFixed(1);
+        // Coral ink, slightly tilted, dotted inner ring
         body = `<g transform="rotate(-8 60 60)">
-          <path id="${id}t" d="M19 60a41 41 0 0 1 82 0" fill="none"/><path id="${id}b" d="M13 60a47 47 0 0 0 94 0" fill="none"/>
-          <circle cx="60" cy="60" r="51" fill="#FFF6EE" stroke="#D63A57" stroke-width="3"/>
-          <circle cx="60" cy="60" r="38" fill="none" stroke="#D63A57" stroke-width="1.5" stroke-dasharray="2 3"/>
-          <text font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="${fs}" letter-spacing="1" fill="#D63A57"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(name)}</textPath></text>
-          <text font-family="Fredoka, Arial, sans-serif" font-weight="700" font-size="7" letter-spacing="1.5" fill="#D63A57"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">★ SNIFF &amp; GO ★</textPath></text>
-          ${stampPic(stamp, 36, 36, 48)}</g>`;
+          <circle cx="60" cy="60" r="48" fill="#FFF6EE" stroke="#D63A57" stroke-width="3"/>
+          <circle cx="60" cy="60" r="40" fill="none" stroke="#D63A57" stroke-width="1.5" stroke-dasharray="2 3"/>
+          ${stampPic(stamp, 31, 31, 58)}</g>`;
       } else if (lv === 2) {
         // Teal double ring + a small number badge
         body = `<g transform="rotate(6 60 60)">
@@ -6620,7 +6616,7 @@
         label += `. Last time: ${p.item.name}, ${date}${p.stars ? `, ${p.stars} paws` : ""}`;
       }
       return `<div class="pp-stamp ${how}" style="--lv:${level.colour}" role="img" aria-label="${esc(label)}">
-        ${stampSVG(stamp, lv, v)}<b>${esc(stamp.label)}</b>${v ? `<small>${v} visit${v > 1 ? "s" : ""}</small>` : ""}</div>`;
+        ${stampSVG(stamp, lv, v)}<b>${esc(stamp.label)}</b><small class="pp-lv">${esc(level.name)}</small>${v ? `<small>${v} visit${v > 1 ? "s" : ""}</small>` : ""}</div>`;
     }
 
     function renderPassport() {
@@ -6696,7 +6692,7 @@
       // The little legend
       const demo = { label: "", icon: "paw" };
       document.getElementById("pp-legend").innerHTML = LEVELS.slice(1).map((l, i) =>
-        `<div style="--lv:${l.colour}">${stampSVG({ ...demo, label: "Sniff" }, i + 1, l.n)}<b>${esc(l.name)}</b><small>${l.n} visit${l.n > 1 ? "s" : ""}</small></div>`).join("");
+        `<div style="--lv:${l.colour}">${stampSVG(demo, i + 1, l.n)}<b>${esc(l.name)}</b><small>${l.n} visit${l.n > 1 ? "s" : ""}</small></div>`).join("");
 
       // Remember what we've shown (only once the drawings are ready, so the stamps are the right ones)
       if (ART.ready) {
@@ -6872,7 +6868,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "a2eafcff60cf"; // set by publish.sh
+    const APP_VERSION = "092a23dd9098"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

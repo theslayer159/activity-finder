@@ -1256,6 +1256,46 @@
     }
     .levelup[hidden] { display: none; }
     body.no-scroll { overflow: hidden; }
+
+    /* Prices we guessed from the kind of place: lighter, with "(usually)" */
+    .price-guess { color: var(--muted); opacity: 0.85; }
+    .price-guess small { font-size: 0.85em; font-weight: 700; }
+    .stat.price-guess b { color: var(--muted); opacity: 0.8; }
+
+    /* "WHEN?" sheet: pick the day and time before the ticket (also to move a plan) */
+    .when-sheet {
+      position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(43, 34, 51, 0.45); animation: lu-fade 0.2s ease-out both;
+    }
+    .when-sheet[hidden] { display: none; }
+    .when-card {
+      width: min(100%, 480px); max-height: 92vh; overflow-y: auto; background: var(--cream); border-radius: 24px 24px 0 0;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); animation: sheet-up 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    }
+    @media (min-width: 600px) { .when-sheet { align-items: center; } .when-card { border-radius: 24px; } }
+    .when-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .when-head .scotchie { width: 52px; flex: none; }
+    .when-head > div:nth-child(2) { flex: 1; min-width: 0; }
+    .when-head h2 { margin: 0; font-family: var(--heading); font-weight: 700; font-size: 1.5rem; }
+    .when-name { margin: 0; color: var(--muted); font-weight: 800; font-size: 0.9rem; overflow-wrap: anywhere; }
+    .when-x { width: 44px; height: 44px; flex: none; border: none; background: #fff; border-radius: 50%; display: grid; place-items: center;
+      color: var(--muted); box-shadow: 0 2px 0 var(--border); }
+    .when-x .ic { width: 20px; height: 20px; }
+    .when-label { margin: 14px 0 8px; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
+    .when-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .when-pills .pill { flex-direction: column; gap: 0; min-height: 52px; padding: 6px 8px; line-height: 1.15; }
+    .when-pills .pill small { font-weight: 700; font-size: 0.78rem; opacity: 0.8; }
+    #when-times .pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .when-sheet input[type="date"], .when-sheet input[type="time"] { margin-top: 8px; width: 100%; }
+    .when-summary { margin: 14px 0 0; text-align: center; font-family: var(--heading); font-weight: 600; font-size: 1.15rem; }
+    .when-warn { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 14px;
+      background: var(--yellow-soft); color: var(--text); font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+    .when-warn .ic { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+    .when-warn[hidden] { display: none; }
+    .when-sheet .btn { margin-top: 14px; }
+    .when-sheet .btn:disabled { opacity: 0.5; }
+    .when-sheet .link-btn { margin-top: 10px; }
+    @media (prefers-reduced-motion: reduce) { .when-sheet, .when-card { animation: none; } }
     @keyframes lu-fade { from { opacity: 0; } }
     .levelup-card {
       position: relative; width: min(100%, 360px); background: var(--cream, #FFF6EE); border-radius: 24px; padding: 18px 18px 14px;
@@ -2140,6 +2180,27 @@
   <div class="scotchie love-pop" id="love-pop" data-mood="love" aria-hidden="true"></div>
 
   <!-- Confetti for the Surprise reveal -->
+  <!-- WHEN? (after "Let's do it!", and to move a plan in Coming up) -->
+  <div class="when-sheet" id="when" role="dialog" aria-modal="true" aria-labelledby="when-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="when-cat" data-mood="thinking" aria-hidden="true"></div>
+        <div><h2 id="when-title">When?</h2><p class="when-name" id="when-name"></p></div>
+        <button class="when-x" id="when-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <h3 class="when-label">Day</h3>
+      <div class="when-pills" id="when-days"></div>
+      <input type="date" id="when-date" aria-label="Pick a date" hidden />
+      <h3 class="when-label">Time</h3>
+      <div class="when-pills" id="when-times"></div>
+      <input type="time" id="when-time" aria-label="Pick a time" step="900" hidden />
+      <p class="when-summary" id="when-summary" aria-live="polite"></p>
+      <p class="when-warn" id="when-warn" aria-live="polite" hidden></p>
+      <button class="btn coral" id="when-go">It's a plan!</button>
+      <button class="link-btn" id="when-ticket" hidden>See our ticket</button>
+    </div>
+  </div>
+
   <!-- LEVEL UP! (a stamp went up a level after a "How was it?" rating) -->
   <div class="levelup" id="levelup" role="dialog" aria-modal="true" aria-labelledby="lu-level" hidden>
     <div class="levelup-card">
@@ -2558,12 +2619,49 @@
 
     // ---------- Small text helpers ----------
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    // Rough cost for two (null = Google didn't say)
-    const costOf = item => item.kind === "in" ? item.cost : item.price == null ? null : PRICE_FOR_TWO[item.price];
+    // Rough cost for two (null = we don't know). Google's price level first; without one, its
+    // price range per person (the low end, times two). A guessed level never counts here.
+    const costOf = item => {
+      if (item.kind === "in") return item.cost;
+      if (item.price != null) return PRICE_FOR_TWO[item.price];
+      const r = item.priceRange;
+      return r && (r.start || r.end) ? 2 * (r.start || r.end) : null;
+    };
+    // "$20–30 per person", "$20+ per person", "up to $30 per person"
+    const rangeText = r => r.start && r.end ? `$${r.start}–${r.end} per person`
+      : r.start ? `$${r.start}+ per person` : `up to $${r.end} per person`;
+    // No price level and no range: a typical level for this kind of place (shown lighter, "(usually)")
+    const PRICE_GUESS = {
+      4: ["fine_dining_restaurant"],
+      3: ["steak_house", "spa", "day_spa", "wellness_center", "performing_arts_theater", "concert_hall", "opera_house"],
+      1: ["fast_food_restaurant", "hamburger_restaurant", "pizza_restaurant", "sandwich_shop", "meal_takeaway", "food_court",
+          "bakery", "bagel_shop", "coffee_shop", "cafe", "ice_cream_shop", "donut_shop", "dessert_shop", "juice_shop",
+          "confectionery", "chocolate_shop", "tea_house", "cafeteria", "snack_bar", "deli", "park", "hiking_area"],
+      2: ["restaurant", "bar_and_grill", "pub", "bar", "wine_bar", "cocktail_bar", "night_club", "brunch_restaurant",
+          "breakfast_restaurant", "movie_theater", "bowling_alley", "amusement_center", "karaoke", "museum", "art_gallery",
+          "comedy_club", "escape_room", "video_arcade", "miniature_golf_course"]
+    };
+    const GUESS_BY_TYPE = {};
+    Object.entries(PRICE_GUESS).forEach(([lv, types]) => types.forEach(t => { GUESS_BY_TYPE[t] = Number(lv); }));
+    const GUESS_BY_CAT = { restaurants: 2, cafes: 1, drinks: 2, cinema: 2, classes: 3, shows: 3, museums: 2, games: 2,
+      outdoors: 1, spa: 3, cheapeats: 1 };
+    function priceGuess(item) {
+      if (item.kind !== "out" || item.price != null || item.priceRange || usuallyFree(item)) return null;
+      for (const t of [item.primaryType, ...(item.types || [])]) if (t && GUESS_BY_TYPE[t]) return GUESS_BY_TYPE[t];
+      return GUESS_BY_CAT[item.cat] || 2;
+    }
     const costText = item => {
       if (item.kind === "in") return item.cost === 0 ? "Free" : "~$" + item.cost;
-      if (item.price == null) return usuallyFree(item) ? "Free?" : "Price unknown";
-      return item.price === 0 ? "Free" : "$".repeat(item.price);
+      if (item.price != null) return item.price === 0 ? "Free" : "$".repeat(item.price);
+      if (item.priceRange) return rangeText(item.priceRange);
+      if (usuallyFree(item)) return "Free?";
+      const guess = priceGuess(item);
+      return guess ? "$".repeat(guess) + " (usually)" : "Price unknown";
+    };
+    // The same, for cards: a guessed level is lighter
+    const costHTML = item => {
+      const guess = priceGuess(item);
+      return guess ? `<span class="price-guess">${"$".repeat(guess)} <small>(usually)</small></span>` : esc(costText(item));
     };
     const openText = p =>
       p.open === true  ? (p.closes ? "Open · closes " + p.closes : "Open now") :
@@ -3968,7 +4066,7 @@
       ? visibleCategories().map(([id]) => id).filter(id => id !== "rinks" && id !== "libraries")
       : ANY_CATS;
     // "Usually free, check before going": free-friendly places Google gives no price for (or calls free)
-    const usuallyFree = item => item.kind === "out" && FREE_CAT_IDS.includes(item.cat) && (item.price == null || item.price === 0);
+    const usuallyFree = item => item.kind === "out" && FREE_CAT_IDS.includes(item.cat) && !item.priceRange && (item.price == null || item.price === 0);
     const USUALLY_FREE = "Usually free, check before going";
 
     // The free-friendly tiles borrow sample places from these older tiles
@@ -3994,7 +4092,7 @@
         return (p.cat !== "restaurants" || plan.foodStyle === "any" || !p.sample || p.food === plan.foodStyle) &&
           (p.km == null || p.km * 1000 <= plan.radius) &&
           (!plan.openNow || p.open !== false) &&
-          (p.price == null || costOf(p) <= budgetLimit() || (p.cat === "cheapeats" && p.price <= 1)) &&
+          (costOf(p) == null || costOf(p) <= budgetLimit() || (p.cat === "cheapeats" && p.price != null && p.price <= 1)) &&
           (!walk || walk.mins <= plan.metroMins) &&
           (!seenKeys || !seenKeys.has(p.key)) &&
           (!stamped || !stamped.has((stampOf(p) || {}).id));
@@ -4121,7 +4219,7 @@
       "id", "displayName", "formattedAddress", "location", "types", "primaryType",
       "primaryTypeDisplayName", "googleMapsURI", "businessStatus",
       "rating", "userRatingCount", "priceLevel", "regularOpeningHours", "utcOffsetMinutes",
-      "nationalPhoneNumber", "websiteURI",
+      "nationalPhoneNumber", "websiteURI", "priceRange",
       "photos"   // photo references come free with the search; only loading an actual picture counts
     ];
     const BASIC_FIELDS = FULL_FIELDS.slice(0, 9);
@@ -4150,9 +4248,10 @@
         return await searchFn();
       } catch (err) {
         // Maybe the key doesn't allow some details: try again with only the basics
-        if (fieldList === FULL_FIELDS && !googleAuthFailed && /field|INVALID_ARGUMENT|PERMISSION/i.test(String(err && err.message))) {
-          fieldList = BASIC_FIELDS;
-          return await searchFn();
+        if (fieldList !== BASIC_FIELDS && !googleAuthFailed && /field|INVALID_ARGUMENT|PERMISSION/i.test(String(err && err.message))) {
+          // First without the price range (newest detail), then only the basics
+          fieldList = fieldList === FULL_FIELDS ? FULL_FIELDS.filter(f => f !== "priceRange") : BASIC_FIELDS;
+          return await safeSearch(searchFn);
         }
         throw err;
       }
@@ -4192,6 +4291,29 @@
       if (value === null || value === undefined) return null;
       const word = String(value).toUpperCase().replace(/[^A-Z]/g, "").replace(/^PRICELEVEL/, "");
       return word in PRICE_WORDS ? PRICE_WORDS[word] : null;
+    }
+    // Google's price range per person ({ startPrice, endPrice } in money) -> { start, end } in whole dollars
+    function toPriceRange(value) {
+      if (!value) return null;
+      const dollars = m => {
+        try {
+          if (!m) return null;
+          const n = Number(m.units ?? 0) + Number(m.nanos ?? 0) / 1e9;
+          return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+        } catch { return null; }
+      };
+      let start = null, end = null;
+      try { start = dollars(value.startPrice); end = dollars(value.endPrice); } catch { return null; }
+      return start || end ? { start, end } : null;
+    }
+    // The weekly opening hours as plain numbers (saved with plans, for the "When?" heads-up)
+    function toPeriods(hours) {
+      try {
+        const list = hours && hours.periods;
+        if (!list || !list.length) return null;
+        const pt = p => p ? { day: p.day, hour: p.hour || 0, minute: p.minute || 0 } : null;
+        return list.filter(p => p.open).map(p => ({ open: pt(p.open), close: pt(p.close) }));
+      } catch { return null; }
     }
     const prettyType = t => t ? t.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase()) : null;
     const CATEGORY_LABEL = Object.fromEntries(ALL_CATEGORIES.map(([id, label]) => [id, label]));
@@ -4339,6 +4461,8 @@
         rating: typeof rating === "number" ? rating : null,
         reviews: typeof reviews === "number" ? reviews : null,
         price: toPriceLevel(get("priceLevel")),
+        priceRange: toPriceLevel(get("priceLevel")) == null ? toPriceRange(get("priceRange")) : null,
+        periods: toPeriods(hours),
         open: open.open, closes: open.closes || null, opens: open.opens || null,
         hours: hours && hours.weekdayDescriptions ? [...hours.weekdayDescriptions] : null,
         phone: get("nationalPhoneNumber"),
@@ -4395,6 +4519,7 @@
         const rows = [
           ["Rating (stars)", "rating"], ["Number of ratings", "userRatingCount"], ["Price level", "priceLevel"],
           ["Opening hours", "regularOpeningHours"], ["Phone", "nationalPhoneNumber"], ["Website", "websiteURI"],
+          ["Price range (per person)", "priceRange"],
           ["Address", "formattedAddress"], ["Google Maps link", "googleMapsURI"]
         ];
         out.textContent =
@@ -4448,7 +4573,7 @@
       const stats = item.kind === "out"
         ? `<div class="result-stats">
              ${item.rating != null ? `<span class="stars">★ ${item.rating}</span>` : ""}
-             <span>${esc(costText(item))}</span>
+             <span>${costHTML(item)}</span>
              <span class="${item.open === true ? "open-yes" : "open-no"}">${esc(openText(item))}</span>
              ${item.km != null ? `<span class="dist">${esc(distanceText(item))}</span>` : ""}
            </div>
@@ -4863,6 +4988,11 @@
       return chips;
     }
 
+    // "https://www.batonrouge.ca/en/menu?utm_source=google" -> "batonrouge.ca" (the button still opens the full link)
+    function cleanDomain(url) {
+      try { return new URL(url).hostname.replace(/^www\./i, ""); }
+      catch { return String(url).replace(/^[a-z]+:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0]; }
+    }
     function infoRow(iconName, label, text) {
       const li = document.createElement("li");
       li.innerHTML = `${icon(iconName)}<div><small>${label}</small><span></span></div>`;
@@ -5201,9 +5331,11 @@
         if (item.rating != null) {
           stats.push(["★ " + item.rating, item.reviews != null ? item.reviews.toLocaleString("en-CA") + " ratings" : "rating"]);
         }
-        stats.push(item.price == null
-          ? (usuallyFree(item) ? ["Free?", "usually"] : ["?", "price unknown"])
-          : [costText(item), item.price === 0 ? "for two" : "~$" + costOf(item) + " for two"]);
+        const guess = priceGuess(item), r = item.priceRange;
+        stats.push(item.price != null ? [costText(item), item.price === 0 ? "for two" : "~$" + costOf(item) + " for two"]
+          : r ? [r.start && r.end ? `$${r.start}–${r.end}` : r.start ? `$${r.start}+` : `≤ $${r.end}`, "per person"]
+          : usuallyFree(item) ? ["Free?", "usually"]
+          : guess ? ["$".repeat(guess), "usually", "price-guess"] : ["?", "price unknown"]);
         if (item.km != null) stats.push([kmText(item.km), "from " + (item.from || fromLabel())]);
       } else {
         stats.push([costText(item), "for two"]);
@@ -5214,7 +5346,7 @@
       const statBox = document.getElementById("d-stats");
       statBox.style.gridTemplateColumns = `repeat(${stats.length}, 1fr)`;
       statBox.innerHTML = stats
-        .map(([big, small]) => `<div class="stat"><b>${esc(big)}</b><small>${esc(small)}</small></div>`).join("");
+        .map(([big, small, cls = ""]) => `<div class="stat ${cls}"><b>${esc(big)}</b><small>${esc(small)}</small></div>`).join("");
 
       document.getElementById("d-why-title").textContent =
         plan.whose === "both" ? "Why it fits you both" : "Why it fits " + people[plan.whose].name;
@@ -5230,7 +5362,7 @@
           infoRow("pin", "Address", item.address || "Not listed"),
           infoRow("phone", "Phone", item.phone || "Not listed")
         ];
-        if (item.website) rows.push(infoRow("globe", "Website", item.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")));
+        if (item.website) rows.push(infoRow("globe", "Website", cleanDomain(item.website)));
         info.replaceChildren(...rows);
       } else {
         const rows = [infoRow("bag", "What you'll need", item.need)];
@@ -5715,12 +5847,6 @@
     const dateValue = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const personName = who => (people[who] && people[who].name) || (who === "me" ? "You" : "Her");
 
-    // Today 7 pm, or tomorrow 7 pm if it's already late (after 6:30 pm)
-    function defaultWhen() {
-      const d = new Date();
-      if (d.getHours() * 60 + d.getMinutes() >= 18 * 60 + 30) d.setDate(d.getDate() + 1);
-      return { date: dateValue(d), time: "19:00" };
-    }
     function planStart(p) {
       const [y, m, d] = p.date.split("-").map(Number);
       const [h, min] = p.time.split(":").map(Number);
@@ -5756,14 +5882,159 @@
         openTicket(already.id, false);
         return;
       }
+      openWhen({ item });                         // "When?" first, then the ticket
+    }
+    function createPlan(item, when) {
       const { photos, ...copy } = item;          // photo addresses expire, so they're not saved
       const look = pickArt(item);
       const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item: copy,
-                  art: look, ...defaultWhen(), made: Date.now(), stars: 0 };
+                  art: look, ...when, made: Date.now(), stars: 0 };
       plans = [p, ...plans];
       savePlans();
       openTicket(p.id, true);
     }
+
+    // ---------- "WHEN?" sheet: the day and time, before the ticket (or to move a Coming up plan) ----------
+    const WHEN_TIMES = [["12:00", "Lunch"], ["15:00", "Afternoon"], ["19:00", "Evening"], ["21:00", "Late"]];
+    const whenSheet = document.getElementById("when");
+    let whenState = null;     // { item, plan (when moving one), day, time, pickDate, pickTime }
+    const midnight = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const plusDays = n => { const d = midnight(); d.setDate(d.getDate() + n); return d; };
+    const nextSaturday = () => plusDays(((6 - new Date().getDay() + 7) % 7) || 7);
+    const shortDate = d => d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
+    const whenDays = () => [
+      ["tonight", "Tonight", dateValue(plusDays(0))],
+      ["tomorrow", "Tomorrow", dateValue(plusDays(1))],
+      ["weekend", "This weekend", dateValue(nextSaturday())],
+      ["pick", "Pick a date", null]
+    ];
+    const whenDate = () => whenState.day === "pick" ? whenState.pickDate : whenDays().find(d => d[0] === whenState.day)[2];
+    const whenTime = () => whenState.time === "pick" ? whenState.pickTime : whenState.time;
+    const asDate = (date, time) => planStart({ date, time });
+
+    // Is the place open at that moment? (Google's weekly hours; null = we don't know)
+    function openAt(item, when) {
+      const periods = item.periods;
+      if (!periods || !periods.length) return null;
+      if (periods.length === 1 && periods[0].open && !periods[0].close) return true;     // open 24/7
+      const WEEK = 7 * 1440;
+      const at = when.getDay() * 1440 + when.getHours() * 60 + when.getMinutes();
+      const toMin = pt => pt.day * 1440 + pt.hour * 60 + pt.minute;
+      return periods.some(p => {
+        if (!p.open) return false;
+        const start = toMin(p.open);
+        let end = p.close ? toMin(p.close) : start + 1440;
+        if (end <= start) end += WEEK;
+        return (at >= start && at < end) || (at + WEEK >= start && at + WEEK < end);
+      });
+    }
+
+    function openWhen({ item = null, plan = null }) {
+      const forItem = plan ? plan.item : item;
+      whenState = { item: forItem, plan, day: "tonight", time: "19:00", pickDate: "", pickTime: "19:00" };
+      if (plan) {
+        // Moving a plan: start from its own day and time
+        const day = whenDays().find(d => d[0] !== "pick" && d[2] === plan.date);
+        whenState.day = day ? day[0] : "pick";
+        whenState.pickDate = plan.date;
+        const time = WHEN_TIMES.find(t => t[0] === plan.time);
+        whenState.time = time ? time[0] : "pick";
+        whenState.pickTime = plan.time;
+      } else if (asDate(dateValue(new Date()), "19:00") <= new Date()) {
+        whenState.day = "tomorrow";          // too late for tonight's 7 pm
+      }
+      whenState.pickDate = whenState.pickDate || dateValue(plusDays(whenState.day === "tomorrow" ? 1 : 0));
+      document.getElementById("when-name").textContent = forItem.name;
+      document.getElementById("when-go").textContent = plan ? "Save" : "It's a plan!";
+      document.getElementById("when-ticket").hidden = !plan;
+      setMood(document.getElementById("when-cat"), "thinking");
+      paintWhen();
+      whenSheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("when-go").focus({ preventScroll: true });
+    }
+    function closeWhen() {
+      if (whenSheet.hidden) return;
+      whenSheet.hidden = true;
+      whenState = null;
+      document.body.classList.remove("no-scroll");
+    }
+
+    function paintWhen() {
+      const st = whenState;
+      document.getElementById("when-days").innerHTML = whenDays().map(([key, label, date]) =>
+        `<button class="pill ${st.day === key ? "on" : ""}" data-day="${key}" aria-pressed="${st.day === key}">${label}
+          ${key === "weekend" ? `<small>${esc(shortDate(planStart({ date, time: "12:00" })))}</small>` : ""}</button>`).join("");
+      document.getElementById("when-times").innerHTML = [...WHEN_TIMES, ["pick", "Pick a time"]].map(([key, label]) =>
+        `<button class="pill ${st.time === key ? "on" : ""}" data-time="${key}" aria-pressed="${st.time === key}">${label}
+          ${key !== "pick" ? `<small>${clockText(asDate("2000-01-01", key))}</small>` : ""}</button>`).join("");
+      const dateIn = document.getElementById("when-date"), timeIn = document.getElementById("when-time");
+      dateIn.hidden = st.day !== "pick";
+      dateIn.min = dateValue(new Date());
+      dateIn.value = st.pickDate;
+      timeIn.hidden = st.time !== "pick";
+      timeIn.value = st.pickTime;
+
+      const date = whenDate(), time = whenTime();
+      const go = document.getElementById("when-go"), warn = document.getElementById("when-warn");
+      const summary = document.getElementById("when-summary");
+      if (!date || !time) {
+        summary.textContent = "";
+        warn.hidden = true;
+        go.disabled = true;
+        return;
+      }
+      const when = asDate(date, time);
+      summary.textContent = whenText({ date, time });
+      let note = "";
+      if (when <= new Date()) note = "That time has already passed. Pick a later time or another day.";
+      else if (st.item.kind === "out" && openAt(st.item, when) === false) {
+        const days = when.toLocaleDateString("en-CA", { weekday: "long" }) + "s";
+        const allDay = !st.item.periods.some(p => p.open && p.open.day === when.getDay());
+        note = `Heads-up: ${st.item.name} is closed ${allDay ? "" : "at " + clockText(when) + " "}on ${days}. You can still go for it!`;
+      }
+      warn.hidden = !note;
+      warn.innerHTML = note ? icon(when <= new Date() ? "clock" : "warn") + `<span>${esc(note)}</span>` : "";
+      go.disabled = when <= new Date();
+    }
+
+    document.getElementById("when-days").addEventListener("click", e => {
+      const b = e.target.closest("[data-day]");
+      if (!b) return;
+      whenState.day = b.dataset.day;
+      paintWhen();
+      if (whenState.day === "pick") { const inp = document.getElementById("when-date"); inp.focus(); try { inp.showPicker(); } catch { /* not every phone */ } }
+    });
+    document.getElementById("when-times").addEventListener("click", e => {
+      const b = e.target.closest("[data-time]");
+      if (!b) return;
+      whenState.time = b.dataset.time;
+      paintWhen();
+      if (whenState.time === "pick") { const inp = document.getElementById("when-time"); inp.focus(); try { inp.showPicker(); } catch { /* not every phone */ } }
+    });
+    document.getElementById("when-date").addEventListener("change", e => { whenState.pickDate = e.target.value; paintWhen(); });
+    document.getElementById("when-time").addEventListener("change", e => { whenState.pickTime = e.target.value; paintWhen(); });
+    document.getElementById("when-go").addEventListener("click", () => {
+      const st = whenState;
+      if (!st) return;
+      const when = { date: whenDate(), time: whenTime() };
+      if (!when.date || !when.time || asDate(when.date, when.time) <= new Date()) return;
+      closeWhen();
+      if (!st.plan) { createPlan(st.item, when); return; }
+      st.plan.date = when.date;
+      st.plan.time = when.time;
+      savePlans();
+      if (currentScreen === "plans") renderPlans();
+      toast("Moved to " + whenText(st.plan));
+    });
+    document.getElementById("when-ticket").addEventListener("click", () => {
+      const id = whenState && whenState.plan && whenState.plan.id;
+      closeWhen();
+      if (id) openTicket(id, false);
+    });
+    document.getElementById("when-close").addEventListener("click", closeWhen);
+    whenSheet.addEventListener("click", e => { if (e.target === whenSheet) closeWhen(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !whenSheet.hidden) closeWhen(); });
     function openTicket(id, fresh) {
       ticketId = id;
       ticketFresh = fresh;
@@ -5787,7 +6058,7 @@
       document.getElementById("tk-type").textContent = out ? [item.type, item.area].filter(Boolean).join(" · ") : typeText(item);
       document.getElementById("tk-stats").innerHTML = [
         out && item.rating != null ? `<span class="stars">★ ${esc(item.rating)}</span>` : "",
-        `<span>${esc(costText(item))}</span>`
+        `<span>${costHTML(item)}</span>`
       ].join("");
       document.getElementById("tk-metro").innerHTML = out ? metroChipHTML(item) : "";
       document.getElementById("tk-names").textContent = personName("me") + " & " + personName("her");
@@ -6297,12 +6568,18 @@
           toast(STAR_LINES[p.stars - 1]);
           return;
         }
-        openTicket(card.dataset.id, false);
+        openPlan(card.dataset.id);
       });
       list.addEventListener("keydown", e => {
-        if (e.key === "Enter" && e.target.classList.contains("plan-card")) openTicket(e.target.dataset.id, false);
+        if (e.key === "Enter" && e.target.classList.contains("plan-card")) openPlan(e.target.dataset.id);
       });
     });
+    // Coming up: change the day/time ("When?" sheet, which also links to the ticket). Been there: the ticket.
+    function openPlan(id) {
+      const p = plans.find(x => x.id === id);
+      if (p && !isPast(p)) openWhen({ plan: p });
+      else openTicket(id, false);
+    }
     document.getElementById("p-surprise").addEventListener("click", surpriseFromHome);
     document.getElementById("f-plans").addEventListener("click", () => go("plans"));
     // The "Our plans" button on Favourites: "2 coming up · 1 been there"
@@ -6813,6 +7090,7 @@
       currentScreen = name;
       closeViewer();
       closeLevelUp();
+      closeWhen();
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
       const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
@@ -6868,7 +7146,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "092a23dd9098"; // set by publish.sh
+    const APP_VERSION = "6ea409715d6d"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

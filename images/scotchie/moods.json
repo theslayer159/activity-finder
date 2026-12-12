@@ -42,5 +42,9 @@
  "peeking": {
   "name": "Peeking",
   "useFor": "Results strip, \"Can't decide?\""
+ },
+ "wanttotry": {
+  "name": "Looking out",
+  "useFor": "Want to try (binoculars). Winter: scotchie-wanttotry-winter.svg"
  }
 }

@@ -82,25 +82,10 @@
     .sg-go { color: var(--coral); }
     .sg-trail { display: flex; gap: 0.25em; margin-top: 0.05em; }
     .sg-trail .paw { flex-shrink: 0; }
-    /* Title animations (gentle). walk = the paw prints appear one by one, left to right (~1 s),
-       when a screen opens or the title is tapped. sniff = every ~10 s while idle, the sniff lines
-       pulse outward once and "Go!" does a tiny hop. They use "scale"/"translate" so the paws keep their tilt. */
+    /* Title animations: played from code (see titleAnim), so they restart every time */
     .sg-title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .sg-go { display: inline-block; }
     .sg-lines { transform-origin: 0 50%; }
-    @keyframes sg-paw-in { 0% { opacity: 0; scale: 0.4; } 60% { opacity: 1; scale: 1.15; } 100% { opacity: 1; scale: 1; } }
-    @keyframes sg-sniff { 0%, 100% { scale: 1; opacity: 1; } 40% { scale: 1.28 1.15; opacity: 0.75; } }
-    @keyframes sg-hop { 0%, 100% { translate: 0 0; } 35% { translate: 0 -0.12em; } 60% { translate: 0 0; } 78% { translate: 0 -0.03em; } }
-    .sg-title.walk .paw { animation: sg-paw-in 0.3s ease-out both; }
-    .sg-title.walk .paw:nth-child(2) { animation-delay: 0.17s; }
-    .sg-title.walk .paw:nth-child(3) { animation-delay: 0.34s; }
-    .sg-title.walk .paw:nth-child(4) { animation-delay: 0.51s; }
-    .sg-title.walk .paw:nth-child(5) { animation-delay: 0.68s; }
-    .sg-title.sniff .sg-lines { animation: sg-sniff 0.7s ease-in-out; }
-    .sg-title.sniff .sg-go { animation: sg-hop 0.6s ease-out 0.35s; }
-    @media (prefers-reduced-motion: reduce) {
-      .sg-title .paw, .sg-title .sg-lines, .sg-title .sg-go { animation: none !important; }
-    }
     .brand { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; }
     .brand .sg-title { font-size: 24px; }
     .welcome .sg-title { font-size: 40px; margin: 0 auto 6px; }
@@ -871,9 +856,6 @@
     .btn.white { background: #fff; color: var(--text); border: 2px solid var(--border); --sh: var(--border); }
     /* "Hidden gem 🤫" once we've tagged the bar */
     .btn.white.gem-on { border-color: var(--coral); color: var(--coral); --sh: var(--coral); }
-    /* A tile that shows a drawing instead of a line icon (Hidden bars) */
-    .tile .tile-icon.tile-art { background: #E6E9FB; }
-    .tile .tile-icon.tile-art img { width: 38px; height: 38px; object-fit: contain; }
     .speakeasy-chip { background: #2E2A47; color: #fff; }
     .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
@@ -1933,7 +1915,7 @@
       <div class="results-list" id="w-list"></div>
       <button class="link-btn want-spin" id="w-spin" hidden>Can't choose? Spin from this list</button>
       <div class="card fav-empty" id="w-empty">
-        <div class="scotchie" data-mood="peeking"></div>
+        <div class="scotchie" data-mood="wanttotry"></div>
         <div>
           <h3>Nothing on the list yet</h3>
           <p>Spotted somewhere you're curious about? Tap the bookmark and I'll keep an eye on it for you two.</p>
@@ -2404,6 +2386,8 @@
       utensils:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3"/><path d="M17 21V3c-2 1-3.5 4-3.5 8H17"/>',
       coffee:  '<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1a2.5 2.5 0 0 1 0 5h-1.5"/><path d="M8 3v3M12 3v3"/>',
       glass:   '<path d="M5 4h14l-7 8z"/><path d="M12 12v8M8 20h8"/>',
+      // Hidden bars tile: a door with a peephole slot (replaced by images/icons/icon-hidden-bars.svg when that file exists)
+      speakeasy: '<path d="M6 21V10a6 6 0 0 1 12 0v11"/><path d="M3.5 21h17"/><path d="M10 9.5h4"/><circle cx="15" cy="15.5" r="0.9" fill="currentColor"/>',
       film:    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
       pencil:  '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
       music:   '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -2444,7 +2428,10 @@
       bookmark:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.6L5.5 21V4.5a1 1 0 0 1 1-1z"/>',
       plus:    '<path d="M12 5v14M5 12h14"/>'
     };
+    // Line icons that come from a file (images/icons/…): name -> the drawing's SVG code, once loaded
+    const FILE_ICONS = {};
     function icon(name) {
+      if (FILE_ICONS[name]) return FILE_ICONS[name];
       return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
     }
@@ -2472,7 +2459,7 @@
       ["restaurants", "Restaurants", "utensils"],
       ["cafes", "Cafés & desserts", "coffee"],
       ["drinks", "Drinks", "glass"],
-      ["hidden", "Hidden bars", "glass", "Speakeasies & secret bars", null, "speakeasy"],
+      ["hidden", "Hidden bars", "speakeasy", "Speakeasies & secret bars"],
       ["cinema", "Cinema", "film"],
       ["classes", "Classes", "pencil"],
       ["shows", "Concerts & shows", "music"],
@@ -2977,15 +2964,22 @@
     const WINTER = WINTER_CHANCE > 0;                 // in season (or forced on)
     const winterToss = () => Math.random() < WINTER_CHANCE;
     const WINTER_CAT = winterToss();                  // the tuque, for this visit
-    const WINTER_FILES = { hello: "winter-dots", happy: "winter-happy", love: "winter-love", sleepy: "winter-sleepy" };
+    const WINTER_FILES = { hello: "winter-dots", happy: "winter-happy", love: "winter-love", sleepy: "winter-sleepy",
+                           wanttotry: "wanttotry-winter" };
+    // If a mood's drawing is missing: the winter look falls back to the normal one, then to this mood
+    const MOOD_BACKUP = { wanttotry: "happy" };
+    const scotchieBackupFile = mood => SCOTCHIE_DIR + "scotchie-" + encodeURIComponent(mood) + ".svg";
     const scotchieFile = mood => SCOTCHIE_DIR + "scotchie-" + encodeURIComponent((WINTER_CAT && WINTER_FILES[mood]) || mood) + ".svg";
     const SCOTCHIE = {
       svg: {},            // mood -> the drawing's SVG code, once loaded
       names: { hello: "Hello", happy: "Happy", love: "In love", sniffing: "Sniffing", thinking: "Thinking",
-               excited: "Ta-da!", sleepy: "Sleepy", flop: "Flop", judging: "Judging", confused: "Confused", peeking: "Peeking" }
+               excited: "Ta-da!", sleepy: "Sleepy", flop: "Flop", judging: "Judging", confused: "Confused", peeking: "Peeking",
+               wanttotry: "Looking out" }
     };
+    // data-backup: the picture to try if this one is missing (winter -> normal -> backup mood)
     const scotchieInner = mood => SCOTCHIE.svg[mood] ||
-      `<img src="${scotchieFile(mood)}" alt="" draggable="false">`;
+      `<img src="${scotchieFile(mood)}" alt="" draggable="false" data-backup="${
+        scotchieFile(mood) !== scotchieBackupFile(mood) ? scotchieBackupFile(mood) : MOOD_BACKUP[mood] ? scotchieFile(MOOD_BACKUP[mood]) : ""}">`;
     const scotchieLabel = mood => `${CAT_NAME}: ${(SCOTCHIE.names[mood] || mood).toLowerCase()}`;
     // Markup for a Scotchie made in code (decorative = screen readers skip it)
     function scotchieHTML(mood, size = "", decorative = false) {
@@ -3022,10 +3016,15 @@
       } catch (err) { console.info("moods.json not available:", err.message); }
       await Promise.all(Object.keys(SCOTCHIE.names).map(async mood => {
         try {
-          const svg = await fetchDrawing(scotchieFile(mood));
+          const svg = await fetchDrawing(scotchieFile(mood)) ||
+            (scotchieFile(mood) !== scotchieBackupFile(mood) ? await fetchDrawing(scotchieBackupFile(mood)) : null);
           if (svg) SCOTCHIE.svg[mood] = svg.outerHTML;
         } catch { /* the picture version keeps showing */ }
       }));
+      // Moods still missing their drawing borrow their backup mood's
+      Object.entries(MOOD_BACKUP).forEach(([mood, backup]) => {
+        if (!SCOTCHIE.svg[mood] && SCOTCHIE.svg[backup]) SCOTCHIE.svg[mood] = SCOTCHIE.svg[backup];
+      });
       fillScotchies();
     }
     // Downloads a drawing and reads it as a drawing, keeping only the drawing (never anything that could run)
@@ -3402,6 +3401,8 @@
     document.addEventListener("error", e => {
       const img = e.target;
       if (img.tagName === "IMG" && img.dataset.fallback) img.outerHTML = icon(img.dataset.fallback);
+      // A missing Scotchie picture: try its backup once
+      else if (img.tagName === "IMG" && img.dataset.backup) { const b = img.dataset.backup; img.dataset.backup = ""; img.src = b; }
     }, true);
 
     // ---------- Reading and writing the phone's storage ----------
@@ -3961,13 +3962,23 @@
     let catGridSet = "";
     function paintCatGrid() {
       const cats = visibleCategories();
-      const ids = cats.map(([id]) => id).join() + (ART.ready ? " art" : "");
+      const ids = cats.map(([id]) => id).join();
       if (ids === catGridSet) return;              // already showing these tiles
       catGridSet = ids;
-      // A 6th entry (e.g. "speakeasy") shows that drawing in place of the line icon, once the drawings are loaded
-      catGrid.innerHTML = cats.map(([id, label, ic, extra, , art]) =>
-        `<button class="tile" data-cat="${id}"><span class="tile-icon${art && ART.ready ? " tile-art" : ""}">${art && ART.ready ? artHTML(art, ic) : icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}</button>`).join("");
+      catGrid.innerHTML = cats.map(([id, label, ic, extra]) =>
+        `<button class="tile" data-cat="${id}"><span class="tile-icon">${icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}</button>`).join("");
     }
+    // The Hidden bars tile's line icon file (stroke currentColor, like the others). Until it exists, our own door icon shows.
+    (async () => {
+      try {
+        const svg = await fetchDrawing("images/icons/icon-hidden-bars.svg");
+        if (!svg) return;
+        svg.setAttribute("class", "ic");
+        FILE_ICONS.speakeasy = svg.outerHTML;
+        catGridSet = "";                         // paint the tiles again with it
+        paintCatGrid();
+      } catch { /* our own icon keeps showing */ }
+    })();
     catGrid.addEventListener("click", e => {
       const tile = e.target.closest(".tile");
       if (!tile) return;
@@ -4971,26 +4982,54 @@
     ];
     const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    // ---------- "Sniff & Go!" title animation (see the .sg-title CSS) ----------
-    // name = "walk" (paw prints appear one by one) or "sniff" (sniff lines pulse, "Go!" hops).
-    // Only the title that's showing (top bar, or the big one on Welcome). Nothing with reduce-motion.
+    // ---------- "Sniff & Go!" title animation ----------
+    //   walk  = the 5 paw prints appear one by one, left to right (~1 s)
+    //   sniff = the orange sniff lines pulse outward once
+    //   hop   = "Go!" does a tiny hop
+    // Played on the title that's showing (top bar, or the big one on Welcome), with the browser's
+    // animation tool so it restarts cleanly every time. "scale"/"translate" keep the paws' tilt.
+    // Nothing moves with reduce-motion.
+    const TITLE_MOVES = {
+      walk: title => title.querySelectorAll(".sg-trail .paw").forEach((paw, i) => paw.animate(
+        [{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.15, offset: 0.6 }, { opacity: 1, scale: 1 }],
+        { duration: 300, delay: i * 170, easing: "ease-out", fill: "backwards" })),
+      sniff: title => title.querySelectorAll(".sg-lines").forEach(lines => lines.animate(
+        [{ scale: 1, opacity: 1 }, { scale: "1.28 1.15", opacity: 0.75, offset: 0.4 }, { scale: 1, opacity: 1 }],
+        { duration: 700, easing: "ease-in-out" })),
+      hop: title => title.querySelectorAll(".sg-go").forEach(go => go.animate(
+        [{ translate: "0 0" }, { translate: "0 -0.12em", offset: 0.35 }, { translate: "0 0", offset: 0.6 },
+         { translate: "0 -0.03em", offset: 0.78 }, { translate: "0 0" }],
+        { duration: 600, easing: "ease-out" }))
+    };
     function titleAnim(name) {
-      if (reduceMotion()) return;
-      const title = [...document.querySelectorAll(".sg-title")].find(t => t.offsetParent !== null);
-      if (!title) return;
-      title.classList.remove(name);
-      void title.offsetWidth;                // restart the animation if it's already playing
-      title.classList.add(name);
+      if (reduceMotion() || document.hidden) return;
+      const title = [...document.querySelectorAll(".sg-title")].find(t => t.getClientRects().length > 0);
+      if (!title || !title.animate) return;
+      title.querySelectorAll(".paw, .sg-lines, .sg-go").forEach(el => el.getAnimations().forEach(a => a.cancel()));
+      TITLE_MOVES[name](title);
     }
     // Tapping the title: the paw prints walk again
     document.addEventListener("click", e => { if (e.target.closest(".sg-title")) titleAnim("walk"); });
-    // Every ~10 seconds while nobody is touching the app: one sniff
-    let lastTouch = Date.now();
+    // ONE timer for the whole app: every ~10 s it plays the next move (walk, sniff, hop, walk…).
+    // It keeps going across screens, stops while the app is in the background, and is never doubled.
+    // A move is skipped while someone is touching or scrolling (it waits for a quiet moment).
+    const IDLE_MOVES = ["walk", "sniff", "hop"];
+    let idleMove = 0, titleTimer = null, lastTouch = 0;
     ["pointerdown", "keydown", "scroll", "wheel"].forEach(type =>
       addEventListener(type, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
-    setInterval(() => {
-      if (!document.hidden && Date.now() - lastTouch >= 9000) titleAnim("sniff");
-    }, 10000);
+    function startTitleTimer() {
+      clearInterval(titleTimer);
+      titleTimer = setInterval(() => {
+        if (Date.now() - lastTouch < 2000) return;
+        titleAnim(IDLE_MOVES[idleMove]);
+        idleMove = (idleMove + 1) % IDLE_MOVES.length;
+      }, 10000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { clearInterval(titleTimer); titleTimer = null; }
+      else startTitleTimer();
+    });
+    if (!document.hidden) startTitleTimer();
     const shuffled = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     const sniffEl = document.getElementById("sniff");
     const sniffLine = document.getElementById("sniff-line");
@@ -7693,7 +7732,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "1d3e2d09acdf"; // set by publish.sh
+    const APP_VERSION = "36a017c68db5"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

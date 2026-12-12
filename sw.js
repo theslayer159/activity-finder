@@ -9,7 +9,7 @@
 // VERSION is filled in by publish.sh on every publish ("dev" on this computer). A new version
 // means a new sw.js, so phones install it, and the saved copies of older versions are thrown away.
 
-const VERSION = "1d3e2d09acdf"; // set by publish.sh
+const VERSION = "36a017c68db5"; // set by publish.sh
 const SAVED = "sniff-and-go-" + VERSION;
 
 self.addEventListener("install", () => self.skipWaiting());          // a new version takes over right away

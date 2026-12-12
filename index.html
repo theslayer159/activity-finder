@@ -1520,6 +1520,80 @@
     .add-sheet input[type="date"] { width: 100%; }
     .when-sheet .link-btn { margin-top: 10px; }
     @media (prefers-reduced-motion: reduce) { .when-sheet, .when-card { animation: none; } }
+    /* "OUR 2026 IN SNIFFS": home banner, passport button, full-screen slides */
+    .recap-banner {
+      display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 4px; padding: 10px 14px; text-align: left;
+      border: none; border-radius: 22px; color: #FFFFFF; background: linear-gradient(120deg, #D63A57, #E8913A);
+      box-shadow: 0 4px 0 #A82A44; font: inherit;
+    }
+    .recap-banner[hidden] { display: none; }
+    .recap-banner:active { transform: translateY(2px); box-shadow: 0 2px 0 #A82A44; }
+    .recap-banner .scotchie { width: 58px; flex: none; }
+    .recap-banner-text { flex: 1; min-width: 0; }
+    .recap-banner b { display: block; font-family: var(--heading); font-weight: 700; font-size: 1.25rem; }
+    .recap-banner small { display: block; font-weight: 800; font-size: 0.85rem; opacity: 0.92; }
+    .recap-banner > .ic { width: 22px; height: 22px; flex: none; }
+    .pp-recap { margin-top: 10px; }
+    .recap {
+      position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; overflow: hidden;
+      --bg: #D63A57; --fg: #FFFFFF; --acc: #FFD66B; background: var(--bg); color: var(--fg);
+      transition: background-color 0.35s; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+      padding: calc(10px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));
+    }
+    .recap[hidden] { display: none; }
+    .recap[data-theme="count"]     { --bg: #FFD66B; --fg: #2B2233; --acc: #D63A57; }
+    .recap[data-theme="top"]       { --bg: #2E8C8C; --fg: #FFFFFF; --acc: #FFD66B; }
+    .recap[data-theme="hood"]      { --bg: #2B2233; --fg: #FFFFFF; --acc: #FFD66B; }
+    .recap[data-theme="paws"]      { --bg: #FFE3E8; --fg: #2B2233; --acc: #D63A57; }
+    .recap[data-theme="fancy"]     { --bg: #3D2A5C; --fg: #FFFFFF; --acc: #F5C842; }
+    .recap[data-theme="firstlast"] { --bg: #FFF6EE; --fg: #2B2233; --acc: #2E8C8C; }
+    .recap[data-theme="final"]     { --bg: #E8913A; --fg: #FFFFFF; --acc: #FFFFFF; background: linear-gradient(160deg, #D63A57, #E8913A); }
+    .rc-bars { display: flex; gap: 5px; margin-right: 54px; }
+    .rc-bars span { flex: 1; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 25%, transparent); overflow: hidden; }
+    .rc-bars span.done { background: var(--fg); }
+    .rc-close { position: absolute; top: calc(4px + env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border: none; border-radius: 50%;
+      background: color-mix(in srgb, var(--fg) 15%, transparent); color: var(--fg); display: grid; place-items: center; }
+    .rc-close .ic { width: 22px; height: 22px; }
+    .rc-stage { flex: 1; min-height: 0; display: flex; }
+    .rc-slide { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 480px; margin: 0 auto; width: 100%; }
+    .rc-slide.in { animation: rc-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    .rc-slide.in-back { animation: rc-back 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    @keyframes rc-in { from { opacity: 0; transform: translateX(40px) scale(0.97); } }
+    @keyframes rc-back { from { opacity: 0; transform: translateX(-40px) scale(0.97); } }
+    .rc-body { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .rc-kicker { margin: 0; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.9rem; opacity: 0.85; }
+    .rc-title { margin: 6px 0 0; font-family: var(--heading); font-weight: 700; font-size: clamp(2.6rem, 12vw, 3.6rem); line-height: 1.02; }
+    .rc-big { font-family: var(--heading); font-weight: 700; font-size: clamp(6rem, 34vw, 9rem); line-height: 1; color: var(--acc); }
+    .rc-line { margin: 0; font-family: var(--heading); font-weight: 600; font-size: 1.4rem; }
+    .rc-small { margin: 4px 0 0; font-weight: 800; opacity: 0.85; }
+    .rc-name { margin: 4px 0 0; font-family: var(--heading); font-weight: 700; font-size: clamp(1.9rem, 9vw, 2.6rem); line-height: 1.1; overflow-wrap: anywhere; color: var(--acc); }
+    .rc-stamp svg { width: 170px; height: 170px; display: block; }
+    .rc-pin { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--acc) 20%, transparent); color: var(--acc); }
+    .rc-pin .ic { width: 64px; height: 64px; }
+    .rc-art { width: 130px; height: 130px; border-radius: 28px; display: grid; place-items: center; overflow: hidden; flex: none; box-shadow: 0 5px 0 rgba(0,0,0,0.12); }
+    .rc-art img { width: 116px; height: 116px; }
+    .rc-art .ic { width: 52px; height: 52px; color: #2B2233; }
+    .rc-paws .mini-paws svg { width: 34px; height: 34px; }
+    .rc-note { margin: 4px 0 0; font-weight: 800; font-size: 1.05rem; font-style: italic; overflow-wrap: anywhere; }
+    .rc-price { font-family: var(--heading); font-weight: 700; font-size: 3rem; color: var(--acc); letter-spacing: 0.05em; }
+    .rc-price span { opacity: 0.25; }
+    .rc-when { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #FFFFFF; border-radius: 22px; padding: 10px;
+      box-shadow: 0 4px 0 #F3DCCB; margin-top: 8px; }
+    .rc-when .rc-art { width: 76px; height: 76px; border-radius: 18px; box-shadow: none; }
+    .rc-when .rc-art img { width: 68px; height: 68px; }
+    .rc-when small { display: block; font-weight: 800; color: var(--acc); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .rc-when b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1.3rem; line-height: 1.15; overflow-wrap: anywhere; }
+    .rc-say { display: flex; align-items: center; gap: 12px; }
+    .rc-say .scotchie { width: 96px; flex: none; }
+    .rc-say .bubble { flex: 1; color: #2B2233; background: #FFFFFF; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+    .rc-say .bubble::before { border-right-color: #FFFFFF; }
+    .rc-share { margin-top: 18px; color: #D63A57; border-color: #FFFFFF; --sh: #A82A44; }
+    .rc-again { color: #FFFFFF; }
+    .rc-hint { margin: 0; text-align: center; font-weight: 800; font-size: 0.85rem; opacity: 0.75; }
+    .rc-hint[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .recap { transition: none; } }
+    .confetti { z-index: 70; }
+
     /* SEND TO BUDDY: the button on Details / Surprise / Want to try cards, and the two sheets */
     .send-link { display: flex; align-items: center; gap: 6px; margin: 0 auto; width: fit-content; }
     .send-link .ic { width: 18px; height: 18px; }
@@ -1873,6 +1947,13 @@
           <button class="dice-btn" id="h-dice" aria-label="Surprise us"><span data-icon="dice"></span></button>
         </div>
       </div>
+
+      <!-- "Our 2026 in sniffs" (Dec 15 to Jan 15, when we have stamps that year) -->
+      <button class="recap-banner" id="h-recap" hidden>
+        <span class="scotchie" data-mood="excited" aria-hidden="true"></span>
+        <span class="recap-banner-text"><b id="h-recap-title">Our year in sniffs</b><small>Scotchie made us a recap! Tap to watch</small></span>
+        <span data-icon="arrow"></span>
+      </button>
 
       <div class="home-grid">
         <div>
@@ -2427,6 +2508,7 @@
       <div class="bubble pp-say" id="pp-say" aria-live="polite"></div>
       <div id="pp-next"></div>
       <button class="btn white pp-add" id="pp-add"><span data-icon="plus"></span> Add a place we've been</button>
+      <button class="btn yellow pp-recap" id="pp-recap"><span data-icon="sparkle"></span> <span id="pp-recap-text">Our year in sniffs</span></button>
       <div class="pp-tabs" id="pp-tabs">
         <button data-pp-tab="food" aria-pressed="true">Around the world</button>
         <button data-pp-tab="fun" aria-pressed="false">Fun stuff</button>
@@ -2584,6 +2666,14 @@
       <button class="btn coral" id="lu-ok">Yay!</button>
       <button class="link-btn" id="lu-see">See our passport</button>
     </div>
+  </div>
+
+  <!-- "OUR 2026 IN SNIFFS": full-screen recap slides -->
+  <div class="recap" id="recap" role="dialog" aria-modal="true" aria-label="Our year in sniffs" hidden>
+    <div class="rc-bars" id="rc-bars" aria-hidden="true"></div>
+    <button class="rc-close" id="rc-close" aria-label="Close"><span data-icon="close"></span></button>
+    <div class="rc-stage" id="rc-stage" aria-live="polite"></div>
+    <p class="rc-hint" id="rc-hint" aria-hidden="true">Tap or swipe →</p>
   </div>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
@@ -8181,7 +8271,9 @@
       closeWhen();
       closePaws(false);
       closeSend();
+      closeRecap();
       paintSendLabels();
+      paintRecapEntry();
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
       const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
@@ -8401,6 +8493,275 @@
       openGot(s, item);
     }
 
+    // ============================================================
+    // "OUR 2026 IN SNIFFS": a year recap built from the passport (Our plans that are Been there).
+    // Full-screen slides: tap the right side (or swipe left) for the next one, the left side to go back.
+    // Slides with nothing to show are skipped. In January it's still last year's recap.
+    // The home banner shows from Dec 15 to Jan 15; the Passport button is always there.
+    // ============================================================
+    const recapYear = (now = new Date()) => now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const recapTitle = year => `Our ${year} in sniffs`;
+    const inRecapSeason = (now = new Date()) =>
+      (now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 15);
+    const recapVisits = year => plans.filter(p => isPast(p) && planStart(p).getFullYear() === year)
+      .sort((a, b) => planStart(a) - planStart(b));
+    const recapDate = p => planStart(p).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    // Our paws for a visit (the average of what we each gave), or the older "How was it?" stars
+    function pawScore(p) {
+      const given = [p.paws && p.paws.me, p.paws && p.paws.her].filter(Boolean);
+      return given.length ? given.reduce((a, b) => a + b, 0) / given.length : p.stars || 0;
+    }
+    // Which neighbourhood a place is in: the closest centre within 2.5 km (or the sample's area name)
+    function hoodOf(item) {
+      if (item.kind !== "out") return null;
+      if (item.lat != null && item.lng != null) {
+        let best = null;
+        for (const [name, [lat, lng]] of Object.entries(NEIGHBOURHOODS)) {
+          const km = kmBetween({ lat: item.lat, lng: item.lng }, { lat, lng });
+          if (km <= 2.5 && (!best || km < best.km)) best = { name, km };
+        }
+        if (best) return best.name;
+      }
+      return item.area && NEIGHBOURHOODS[item.area] ? item.area : null;
+    }
+    // The most common value (ties: the one we did most recently)
+    function topOf(visits, keyOf) {
+      const counts = new Map();
+      visits.forEach(p => {
+        const k = keyOf(p);
+        if (!k) return;
+        const c = counts.get(k) || { n: 0, last: p };
+        c.n++; c.last = p;
+        counts.set(k, c);
+      });
+      let best = null;
+      counts.forEach((c, k) => { if (!best || c.n > best.n || (c.n === best.n && planStart(c.last) >= planStart(best.last))) best = { key: k, ...c }; });
+      return best;
+    }
+    // Everything the slides (and the share picture) need
+    function recapData(year) {
+      const visits = recapVisits(year);
+      const outs = visits.filter(p => p.item.kind === "out");
+      const stamps = new Map();
+      visits.forEach(p => { const s = stampOf(p.item, planLook(p).name); if (s) stamps.set(p.id, s); });
+      const top = topOf(visits, p => stamps.has(p.id) ? stamps.get(p.id).id : null);
+      const hood = topOf(outs, p => hoodOf(p.item));
+      const rated = visits.filter(p => pawScore(p) > 0);
+      const best = rated.reduce((b, p) => !b || pawScore(p) > pawScore(b) || (pawScore(p) === pawScore(b) && planStart(p) >= planStart(b)) ? p : b, null);
+      const priced = outs.filter(p => typeof p.item.price === "number" && p.item.price >= 1);
+      const fancy = priced.reduce((b, p) => !b || p.item.price > b.item.price || (p.item.price === b.item.price && planStart(p) >= planStart(b)) ? p : b, null);
+      return {
+        year, visits,
+        places: new Set(outs.map(p => p.item.key)).size,
+        nightsIn: visits.length - outs.length,
+        top: top ? { stamp: stamps.get(top.last.id), n: top.n } : null,
+        hood: hood ? { name: hood.key, n: hood.n } : null,
+        best, fancy,
+        first: visits[0] || null,
+        latest: visits.length > 1 ? visits[visits.length - 1] : null
+      };
+    }
+
+    // A place's little picture (the same drawing as on its passport line)
+    const recapArt = p => { const look = planLook(p);
+      return `<span class="rc-art art" style="background:${tintAt(look.tint)}">${artHTML(look.name, iconFor(p.item))}</span>`; };
+    const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+
+    // The slides: { mood, theme, say, html }. Each one has its own Scotchie mood.
+    function recapSlides(d) {
+      const slides = [];
+      const names = `${esc(personName("me"))} &amp; ${esc(personName("her"))}`;
+      slides.push({ mood: "hello", theme: "intro", say: d.visits.length ? "Ready? I kept count all year 🐾" : "Hmm, our passport is still empty this year…",
+        html: `<p class="rc-kicker">${names}</p><h2 class="rc-title">Our ${d.year}<br>in sniffs</h2>` });
+      if (d.places || d.nightsIn) slides.push({ mood: "excited", theme: "count",
+        say: d.places >= 10 ? "That's a LOT of sniffing. My nose is tired." : "Every single one stamped!",
+        html: d.places
+          ? `<p class="rc-kicker">This year we went to</p><div class="rc-big">${d.places}</div><p class="rc-line">${d.places === 1 ? "place" : "places"} together</p>` +
+            (d.nightsIn ? `<p class="rc-small">…plus ${plural(d.nightsIn, "cozy night")} in</p>` : "")
+          : `<p class="rc-kicker">This year we had</p><div class="rc-big">${d.nightsIn}</div><p class="rc-line">cozy ${d.nightsIn === 1 ? "night" : "nights"} in</p>` });
+      if (d.top) slides.push({ mood: "sniffing", theme: "top",
+        say: d.top.stamp.country ? `Like a little trip to ${d.top.stamp.country}!` : "You two know what you like.",
+        html: `<p class="rc-kicker">Our top pick</p><div class="rc-stamp">${stampSVG(d.top.stamp, levelOf(d.top.n))}</div>
+          <h2 class="rc-name">${esc(d.top.stamp.label)}</h2><p class="rc-line">${plural(d.top.n, "visit")}</p>` });
+      if (d.hood) slides.push({ mood: "peeking", theme: "hood", say: "Our favourite corner of the city.",
+        html: `<p class="rc-kicker">Our favourite neighbourhood</p><div class="rc-pin">${icon("pin")}</div>
+          <h2 class="rc-name">${esc(d.hood.name)}</h2><p class="rc-line">${plural(d.hood.n, "visit")}</p>` });
+      if (d.best) {
+        const p = d.best, paws = Math.round(pawScore(p));
+        slides.push({ mood: "love", theme: "paws", say: "Best. Outing. Ever. (Says me.)",
+          html: `<p class="rc-kicker">Our highest-rated</p>${recapArt(p)}<h2 class="rc-name">${esc(p.item.name)}</h2>
+            <div class="rc-paws">${miniPaws(paws)}</div>${p.note ? `<p class="rc-note">“${esc(p.note)}”</p>` : `<p class="rc-line">${esc(recapDate(p))}</p>`}` });
+      }
+      if (d.fancy) {
+        const p = d.fancy;
+        slides.push({ mood: "judging", theme: "fancy", say: "Pinkies up. Very fancy.",
+          html: `<p class="rc-kicker">Our fanciest outing</p>${recapArt(p)}<h2 class="rc-name">${esc(p.item.name)}</h2>
+            <div class="rc-price">${"$".repeat(p.item.price)}<span>${"$".repeat(4 - p.item.price)}</span></div><p class="rc-line">${esc(recapDate(p))}</p>` });
+      }
+      if (d.first) {
+        const box = (label, p) => `<div class="rc-when">${recapArt(p)}<div><small>${label} · ${esc(recapDate(p))}</small><b>${esc(p.item.name)}</b></div></div>`;
+        slides.push({ mood: "thinking", theme: "firstlast", say: d.latest ? "Look how far we've come!" : "And it all started here…",
+          html: `<p class="rc-kicker">${d.latest ? "Where it started, and where we are" : "Our first stamp"}</p>
+            ${box("First stamp", d.first)}${d.latest ? box("Latest stamp", d.latest) : ""}` });
+      }
+      slides.push({ mood: "happy", theme: "final", say: "Same time next year? 🐾", final: true,
+        html: `<h2 class="rc-title">Here's to more sniffs in ${d.year + 1}!</h2>
+          <button class="btn white rc-share" id="rc-share"><span data-icon="share"></span> Share</button>
+          <button class="link-btn rc-again" id="rc-again">Watch again</button>` });
+      return slides;
+    }
+
+    // ---------- The full-screen player ----------
+    const recapEl = document.getElementById("recap");
+    const rcStage = document.getElementById("rc-stage");
+    let rc = null;          // { data, slides, i }
+    function openRecap() {
+      const data = recapData(recapYear());
+      rc = { data, slides: recapSlides(data), i: 0 };
+      document.getElementById("rc-bars").innerHTML = rc.slides.map(() => "<span><i></i></span>").join("");
+      recapEl.hidden = false;
+      document.body.classList.add("no-scroll");
+      paintRecap();
+      document.getElementById("rc-close").focus({ preventScroll: true });
+    }
+    function closeRecap() {
+      if (!rc) return;
+      rc = null;
+      recapEl.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+    function paintRecap(dir = 1) {
+      const s = rc.slides[rc.i];
+      recapEl.dataset.theme = s.theme;
+      document.querySelectorAll("#rc-bars > span").forEach((bar, i) => bar.classList.toggle("done", i <= rc.i));
+      rcStage.innerHTML = `<div class="rc-slide ${reduceMotion() ? "" : dir < 0 ? "in-back" : "in"}">
+        <div class="rc-body">${s.html}</div>
+        <div class="rc-say">${scotchieHTML(s.mood, "", false)}<p class="bubble">${esc(s.say)}</p></div></div>`;
+      fillIcons(rcStage);
+      document.getElementById("rc-hint").hidden = rc.i > 0;
+      if (s.final) {
+        document.getElementById("rc-share").addEventListener("click", shareRecap);
+        document.getElementById("rc-again").addEventListener("click", () => { rc.i = 0; paintRecap(-1); });
+        if (rc.data.visits.length) setTimeout(() => { if (rc && rc.slides[rc.i].final) confettiBurst(rcStage); }, 250);
+      }
+      playSound(s.final ? "ding" : "boop");
+    }
+    function stepRecap(dir) {
+      if (!rc) return;
+      const next = rc.i + dir;
+      if (next < 0) return;
+      if (next >= rc.slides.length) { closeRecap(); return; }
+      rc.i = next;
+      paintRecap(dir);
+    }
+    document.getElementById("rc-close").addEventListener("click", closeRecap);
+    // Tap: left third = back, the rest = next (buttons on a slide do their own thing)
+    let rcSwiped = false, rcStart = null;
+    recapEl.addEventListener("pointerdown", e => { rcStart = { x: e.clientX, y: e.clientY }; rcSwiped = false; });
+    recapEl.addEventListener("pointerup", e => {
+      if (!rcStart) return;
+      const dx = e.clientX - rcStart.x, dy = e.clientY - rcStart.y;
+      rcStart = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { rcSwiped = true; stepRecap(dx < 0 ? 1 : -1); }
+    });
+    recapEl.addEventListener("click", e => {
+      if (rcSwiped) { rcSwiped = false; return; }
+      if (e.target.closest("button")) return;
+      stepRecap(e.clientX < window.innerWidth / 3 ? -1 : 1);
+    });
+    document.addEventListener("keydown", e => {
+      if (!rc) return;
+      if (e.key === "Escape") closeRecap();
+      else if (e.key === "ArrowRight") stepRecap(1);
+      else if (e.key === "ArrowLeft") stepRecap(-1);
+    });
+    document.getElementById("pp-recap").addEventListener("click", openRecap);
+    document.getElementById("h-recap").addEventListener("click", openRecap);
+    function paintRecapEntry() {
+      const year = recapYear();
+      document.getElementById("pp-recap-text").textContent = recapTitle(year);
+      document.getElementById("h-recap-title").textContent = recapTitle(year);
+      document.getElementById("h-recap").hidden = !(inRecapSeason() && recapVisits(year).length > 0);
+    }
+
+    // ---------- Share: a summary picture (drawn here, nothing is uploaded) ----------
+    const loadImage = src => new Promise((ok, fail) => { const img = new Image(); img.onload = () => ok(img); img.onerror = fail; img.src = src; });
+    async function recapImage(d) {
+      // Our numbers, one row each (the picture grows taller if there are many)
+      const rows = [];
+      if (d.places || d.nightsIn) rows.push(["Places we went", [d.places ? plural(d.places, "place") : "", d.nightsIn ? plural(d.nightsIn, "night") + " in" : ""].filter(Boolean).join(" + ")]);
+      if (d.top) rows.push(["Top pick", d.top.stamp.label]);
+      if (d.hood) rows.push(["Favourite neighbourhood", d.hood.name]);
+      if (d.best) rows.push(["Highest-rated", d.best.item.name + "  " + "🐾".repeat(Math.round(pawScore(d.best)))]);
+      if (d.fancy) rows.push(["Fanciest outing", d.fancy.item.name + "  " + "$".repeat(d.fancy.item.price)]);
+      if (d.first) rows.push(["First stamp", d.first.item.name]);
+      if (!rows.length) rows.push(["Stamps", "Next year's our year!"]);
+      const top = 540, rowH = 96, cardH = rows.length * rowH + 50;
+      const W = 1080, H = Math.max(1350, top + cardH + 220);
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const g = c.getContext("2d");
+      try { await Promise.all(["700 80px Fredoka", "600 40px Fredoka", "800 36px Nunito"].map(f => document.fonts.load(f))); } catch { /* system font then */ }
+      const bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#D63A57"); bg.addColorStop(1, "#E8913A");
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      // Faint paw prints in the background
+      g.fillStyle = "rgba(255,255,255,0.08)";
+      const paw = (x, y, r) => { g.beginPath(); g.ellipse(x, y + r * 0.5, r * 0.75, r * 0.6, 0, 0, Math.PI * 2);
+        [[-0.9, -0.3], [-0.35, -0.9], [0.35, -0.9], [0.9, -0.3]].forEach(([a, b]) => { g.moveTo(x + a * r + r * 0.32, y + b * r); g.arc(x + a * r, y + b * r, r * 0.32, 0, Math.PI * 2); }); g.fill(); };
+      [[120, 180, 40], [960, 260, 54], [880, 1150, 46], [160, 1080, 36], [540, 90, 30]].forEach(p => paw(...p));
+      // Scotchie
+      try { const cat = await loadImage(scotchieFile("happy")); g.drawImage(cat, W / 2 - 130, 60, 260, 260); } catch { /* no picture: fine */ }
+      g.textAlign = "center"; g.fillStyle = "#FFFFFF";
+      g.font = "700 92px Fredoka, system-ui, sans-serif";
+      g.fillText(recapTitle(d.year), W / 2, 420);
+      g.font = "800 38px Nunito, system-ui, sans-serif";
+      g.fillStyle = "rgba(255,255,255,0.9)";
+      g.fillText(`${personName("me")} & ${personName("her")}`, W / 2, 480);
+      // The card with our numbers
+      g.fillStyle = "#FFF6EE";
+      g.beginPath(); g.roundRect(80, top, W - 160, cardH, 40); g.fill();
+      const fit = (text, max) => { let t = text; while (g.measureText(t).width > max && t.length > 1) t = t.slice(0, -2) + "…"; return t; };
+      rows.forEach(([label, value], i) => {
+        const y = top + 50 + i * rowH;
+        g.textAlign = "left"; g.fillStyle = "#7A5E68"; g.font = "800 28px Nunito, system-ui, sans-serif";
+        g.fillText(label.toUpperCase(), 130, y + 20);
+        g.fillStyle = "#2B2233"; g.font = "600 42px Fredoka, system-ui, sans-serif";
+        g.fillText(fit(value, W - 260), 130, y + 66);
+      });
+      g.textAlign = "center"; g.fillStyle = "#FFFFFF";
+      g.font = "600 46px Fredoka, system-ui, sans-serif";
+      g.fillText(`Here's to more sniffs in ${d.year + 1}!`, W / 2, top + cardH + 100);
+      g.font = "800 30px Nunito, system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,0.85)";
+      g.fillText("Sniff & Go 🐾", W / 2, H - 50);
+      return new Promise(done => c.toBlob(done, "image/png"));
+    }
+    async function shareRecap() {
+      if (!rc) return;
+      const d = rc.data;
+      let blob = null;
+      try { blob = await recapImage(d); } catch (err) { console.warn("Couldn't draw the recap picture:", err); }
+      const text = `${recapTitle(d.year)} 🐾 ` + [d.places ? plural(d.places, "place") : "", d.top ? "top pick: " + d.top.stamp.label : ""].filter(Boolean).join(", ");
+      const fileName = `our-${d.year}-in-sniffs.png`;
+      if (blob) {
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: recapTitle(d.year), text }); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        // No share menu for pictures: save it to the phone / computer instead
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = fileName;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        toast("Picture saved! 🐾");
+        return;
+      }
+      if (navigator.share) { try { await navigator.share({ text }); } catch { /* closed: fine */ } return; }
+      toast(await copyText(text) ? "Copied! Paste it in a message" : "Sharing isn't available on this device");
+    }
+
     // ---------- Start ----------
     fillIcons(document);
     updateModeBadge();
@@ -8436,7 +8797,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "aac8ece065e8"; // set by publish.sh
+    const APP_VERSION = "733693bba42d"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

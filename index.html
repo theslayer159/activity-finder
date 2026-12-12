@@ -678,6 +678,9 @@
       place-items: center;
     }
     .heart-btn.on svg path { fill: currentColor; }
+    /* The bookmark ("Want to try") sits under the heart */
+    .heart-btn.mark-btn { top: 56px; color: #2E8C8C; }
+    .heart-btn.mark-btn.on svg path { fill: currentColor; }
 
     .cat-strip {
       display: flex;
@@ -768,6 +771,7 @@
     .frame .ic { width: 64px; height: 64px; opacity: 0.6; }
     .gallery .back-btn { position: absolute; top: 12px; left: 12px; z-index: 2; }
     .gallery .heart-btn { top: 12px; right: 12px; z-index: 2; width: 46px; height: 46px; background: #fff; box-shadow: 0 3px 0 var(--border); }
+    .gallery .heart-btn.mark-btn { top: 66px; }
     .dots { display: flex; justify-content: center; min-height: 16px; margin: 4px 0 8px; }
     .dot { width: 24px; height: 28px; border: none; background: none; padding: 0; display: grid; place-items: center; }
     .dot::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #E9C9B6; transition: width 0.2s; }
@@ -1298,6 +1302,48 @@
     .when-warn[hidden] { display: none; }
     .when-sheet .btn { margin-top: 14px; }
     .when-sheet .btn:disabled { opacity: 0.5; }
+
+    /* FAVOURITES tab: two sections, Favourites (hearts) and Want to try (bookmarks) */
+    .fav-section { display: flex; align-items: center; gap: 8px; margin: 22px 2px 10px; font-family: var(--heading); font-weight: 600; font-size: 1.2rem; }
+    .fav-section .ic { width: 22px; height: 22px; color: var(--coral); flex: none; }
+    .fav-section.want .ic { color: #2E8C8C; }
+    .fav-section small { font-family: var(--body); font-weight: 800; font-size: 0.85rem; color: var(--muted); }
+    .fav-empty { display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 4px; }
+    .fav-empty .scotchie { width: 64px; flex: none; margin: 0; }
+    .fav-empty h3 { margin: 0 0 2px; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
+    .fav-empty p { margin: 0; color: var(--muted); font-weight: 700; font-size: 0.9rem; line-height: 1.35; }
+    .fav-empty .link-btn { margin: 4px 0 0; padding: 8px 0; text-align: left; }
+    .want-spin { margin: 4px auto 0; }
+    /* Home: "From our want-to-try list" under Surprise us */
+    #h-surprise-wants { margin: 6px auto 0; display: flex; width: fit-content; align-items: center; gap: 6px; }
+    #h-surprise-wants .ic { width: 18px; height: 18px; }
+
+    /* PASSPORT: "+ Add a place we've been" and its sheet */
+    .pp-add { margin-top: 14px; }
+    .pp-add .ic { width: 22px; height: 22px; }
+    .add-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .add-search { display: flex; gap: 8px; margin-top: 12px; }
+    .add-search input { flex: 1; }
+    .add-search .btn { width: auto; flex: none; min-height: 48px; margin: 0; padding: 8px 16px; font-size: 1rem; }
+    .add-note { margin: 12px 2px 0; color: var(--muted); font-weight: 700; font-size: 0.9rem; text-align: center; }
+    .add-note .scotchie { width: 56px; margin: 0 auto 4px; display: block; }
+    .add-results { display: grid; gap: 10px; margin-top: 12px; }
+    .add-pick {
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; text-align: left;
+      background: #fff; border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 3px 0 var(--border); padding: 8px 10px; color: var(--text);
+    }
+    .add-pick:active { transform: translateY(2px); }
+    .add-pick.on { border-color: var(--coral); box-shadow: 0 3px 0 var(--coral-shadow); }
+    .add-pick .plan-art { width: 52px; height: 52px; border-radius: 12px; }
+    .add-pick .plan-art img { width: 46px; height: 46px; }
+    .add-pick b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .add-pick small { display: block; color: var(--muted); font-weight: 700; font-size: 0.8rem; line-height: 1.3;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .add-change { margin: 6px auto 0; }
+    .add-sheet .paw-row { justify-content: center; margin: 0; }
+    .add-sheet .btn { margin-top: 14px; }
+    .add-sheet .btn:disabled { opacity: 0.5; }
+    .add-sheet input[type="date"] { width: 100%; }
     .when-sheet .link-btn { margin-top: 10px; }
     @media (prefers-reduced-motion: reduce) { .when-sheet, .when-card { animation: none; } }
     @keyframes lu-fade { from { opacity: 0; } }
@@ -1676,6 +1722,8 @@
             <button class="btn coral" id="h-find"><span data-icon="search"></span> Find something</button>
             <button class="btn yellow" id="h-surprise"><span data-icon="dice"></span> Surprise us!</button>
           </div>
+          <!-- Only shown when the Want to try list has at least 2 places -->
+          <button class="link-btn" id="h-surprise-wants" hidden><span data-icon="bookmark"></span> From our want-to-try list</button>
         </div>
       </div>
     </section>
@@ -1845,13 +1893,26 @@
         <span><b>Our plans</b><small id="f-plans-text">Dates you said yes to</small></span>
         <span data-icon="arrow"></span>
       </button>
-      <p class="results-meta" id="f-meta" hidden></p>
+      <h2 class="fav-section"><span data-icon="heart"></span>Favourites <small id="f-meta"></small></h2>
       <div class="results-list" id="f-list"></div>
-      <div class="card empty" id="f-empty">
+      <div class="card fav-empty" id="f-empty">
         <div class="scotchie" data-mood="love"></div>
-        <h2>No favourites yet</h2>
-        <p>When you find a place you love, tap the heart and I'll keep it safe right here. Purr-omise!</p>
-        <button class="btn coral" id="f-find"><span data-icon="search"></span> Let's find some</button>
+        <div>
+          <h3>No favourites yet</h3>
+          <p>When you find a place you love, tap the heart and I'll keep it safe right here. Purr-omise!</p>
+          <button class="link-btn" id="f-find">Let's find some</button>
+        </div>
+      </div>
+
+      <h2 class="fav-section want"><span data-icon="bookmark"></span>Want to try <small id="w-meta"></small></h2>
+      <div class="results-list" id="w-list"></div>
+      <button class="link-btn want-spin" id="w-spin" hidden>Can't choose? Spin from this list</button>
+      <div class="card fav-empty" id="w-empty">
+        <div class="scotchie" data-mood="peeking"></div>
+        <div>
+          <h3>Nothing on the list yet</h3>
+          <p>Spotted somewhere you're curious about? Tap the bookmark and I'll keep an eye on it for you two.</p>
+        </div>
       </div>
     </section>
 
@@ -1909,6 +1970,7 @@
           <div class="gallery-track" id="d-track" aria-label="Photos"></div>
           <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
           <button class="heart-btn" id="d-heart" aria-label="Save to favourites"><span data-icon="heart"></span></button>
+          <button class="heart-btn mark-btn" id="d-mark" aria-label="Add to want to try"><span data-icon="bookmark"></span></button>
         </div>
         <div class="dots" id="d-dots"></div>
         <p class="photo-nap" id="d-nap" hidden></p>
@@ -2153,6 +2215,7 @@
       </div>
       <div class="bubble pp-say" id="pp-say" aria-live="polite"></div>
       <div id="pp-next"></div>
+      <button class="btn white pp-add" id="pp-add"><span data-icon="plus"></span> Add a place we've been</button>
       <div class="pp-tabs" id="pp-tabs">
         <button data-pp-tab="food" aria-pressed="true">Around the world</button>
         <button data-pp-tab="fun" aria-pressed="false">Fun stuff</button>
@@ -2207,6 +2270,40 @@
     </div>
   </div>
 
+  <!-- ADD A PLACE WE'VE BEEN (from the Passport): a place found on Google, or a Stay in idea we did -->
+  <div class="when-sheet add-sheet" id="addbeen" role="dialog" aria-modal="true" aria-labelledby="ab-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="ab-cat" data-mood="sniffing" aria-hidden="true"></div>
+        <div><h2 id="ab-title">Where did we go?</h2><p class="when-name">It goes in our passport, like any other visit</p></div>
+        <button class="when-x" id="ab-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <!-- Step 1: find it -->
+      <div id="ab-find">
+        <div class="add-kind" id="ab-kind">
+          <button class="pill on" data-kind="out" aria-pressed="true"><span data-icon="pin"></span> We went out</button>
+          <button class="pill" data-kind="in" aria-pressed="false"><span data-icon="sofa"></span> A night in</button>
+        </div>
+        <form class="add-search" id="ab-form">
+          <input type="text" id="ab-query" autocomplete="off" enterkeyhint="search" aria-label="Name of the place" />
+          <button class="btn coral" id="ab-go" type="submit" aria-label="Search"><span data-icon="search"></span></button>
+        </form>
+        <div class="add-note" id="ab-note" aria-live="polite"></div>
+        <div class="add-results" id="ab-results"></div>
+      </div>
+      <!-- Step 2: when, and how was it -->
+      <div id="ab-details" hidden>
+        <div class="add-results" id="ab-picked"></div>
+        <button class="link-btn add-change" id="ab-change">Pick another one</button>
+        <h3 class="when-label">When did we go?</h3>
+        <input type="date" id="ab-date" aria-label="Date of the visit" />
+        <h3 class="when-label">How was it?</h3>
+        <div class="paw-row" id="ab-paws"></div>
+        <button class="btn coral" id="ab-save" disabled>Stamp our passport!</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LEVEL UP! (a stamp went up a level after a "How was it?" rating) -->
   <div class="levelup" id="levelup" role="dialog" aria-modal="true" aria-labelledby="lu-level" hidden>
     <div class="levelup-card">
@@ -2251,6 +2348,7 @@
       plan:        "activityFinder.plan",       // home + going-out choices
       setupDone:   "activityFinder.setupDone",  // "yes" once welcome + tastes are done
       favs:        "activityFinder.favourites", // hearted ideas and places
+      wants:       "activityFinder.wantToTry",  // bookmarked places: our "Want to try" list
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
       plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
       passport:    "activityFinder.passport",   // Food passport: the last milestone Scotchie celebrated
@@ -2314,7 +2412,9 @@
       book:    '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
       snow:    '<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
       passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3.5"/><path d="M9 17h6"/>',
-      metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>'
+      metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>',
+      bookmark:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.6L5.5 21V4.5a1 1 0 0 1 1-1z"/>',
+      plus:    '<path d="M12 5v14M5 12h14"/>'
     };
     function icon(name) {
       return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -3661,6 +3761,7 @@
       document.getElementById("free-note").hidden = !free;
       budgetSlider.value = plan.budget;
       document.getElementById("budget-value").textContent = moneyText(plan.budget);
+      document.getElementById("h-surprise-wants").hidden = wants.length < 2;
       paintRateCard();
     }
 
@@ -3690,6 +3791,7 @@
     });
     document.getElementById("h-surprise").addEventListener("click", surpriseFromHome);
     document.getElementById("h-dice").addEventListener("click", surpriseFromHome);
+    document.getElementById("h-surprise-wants").addEventListener("click", () => surpriseFromWants());
 
     // ============================================================
     // 2b. STAYING IN
@@ -4444,20 +4546,46 @@
       }).filter(p => p && p.big);
     }
 
-    function placeToItem(place, cat, center) {
+    // The kind of place (one of our tiles) from Google's types, for places found by name
+    const TYPE_CATS = [
+      ["cafes", /^(cafe|coffee_shop|bakery|ice_cream_shop|dessert_shop|dessert_restaurant|tea_house|donut_shop|chocolate_shop|confectionery|juice_shop|bagel_shop|cat_cafe)$/],
+      ["drinks", /^(bar|pub|night_club|wine_bar|cocktail_bar|brewery|lounge_bar|beer_garden)$/],
+      ["restaurants", /restaurant|^(meal_takeaway|meal_delivery|food_court|diner|steak_house|sandwich_shop|bar_and_grill)$/],
+      ["cinema", /^movie_theater$/],
+      ["museums", /^(museum|art_gallery|planetarium|historical_landmark|cultural_center)$/],
+      ["shows", /^(performing_arts_theater|concert_hall|comedy_club|opera_house|live_music_venue|amphitheatre|event_venue)$/],
+      ["games", /^(bowling_alley|amusement_center|amusement_park|video_arcade|casino|escape_room|karaoke|go_karting_venue|miniature_golf_course)$/],
+      ["spa", /^(spa|sauna|massage|wellness_center)$/],
+      ["outdoors", /^(park|hiking_area|national_park|state_park|zoo|aquarium|botanical_garden|garden|ski_resort|ice_skating_rink|marina|beach|tourist_attraction|observation_deck)$/],
+      ["libraries", /^(library|book_store)$/]
+    ];
+    function catFromTypes(name, primaryType, types) {
+      for (const t of [primaryType, ...types].filter(Boolean)) {
+        const hit = TYPE_CATS.find(([, re]) => re.test(t));
+        if (hit) return hit[0];
+      }
+      if (/\bclass|cours|atelier|workshop|studio/i.test(name)) return "classes";
+      return types.includes("food") ? "restaurants" : "games";
+    }
+
+    // keepAll = keep places a normal search skips (closed, shops, hotels): used for visits we already made
+    function placeToItem(place, cat, center, keepAll = false) {
       // Reading a detail Google didn't send must never break the app
       const get = field => { try { return place[field] ?? null; } catch { return null; } };
       const id = get("id"), name = get("displayName");
       if (!id || !name) return null;
       const status = get("businessStatus");
-      if (status && !/OPERATIONAL/i.test(String(status))) return null;   // closed for good / for now
+      if (!keepAll && status && !/OPERATIONAL/i.test(String(status))) return null;   // closed for good / for now
 
       const location = get("location");
       const spot = location ? { lat: location.lat(), lng: location.lng() } : null;
       const types = get("types") || [];
-      if (isStoreFood(String(name), types)) return null;                 // e.g. IKEA Restaurant
-      if (isRegularShop(String(name), get("primaryType"), types)) return null;   // malls, clothing stores…
-      if (isHotel(String(name), get("primaryType"), types)) return null;         // hotels (not their restaurants)
+      if (!cat) cat = catFromTypes(String(name), get("primaryType"), types);
+      if (!keepAll) {
+        if (isStoreFood(String(name), types)) return null;                 // e.g. IKEA Restaurant
+        if (isRegularShop(String(name), get("primaryType"), types)) return null;   // malls, clothing stores…
+        if (isHotel(String(name), get("primaryType"), types)) return null;         // hotels (not their restaurants)
+      }
       const hours = get("regularOpeningHours");
       const open = openInfo(hours, get("utcOffsetMinutes"));
       const address = get("formattedAddress");
@@ -4472,7 +4600,7 @@
         address,
         area: address ? address.split(",")[0] : null,
         km: spot ? Math.round(kmBetween(center, spot) * 100) / 100 : null,
-        from: fromLabel(),                                            // "4.9 km from Namur"
+        from: keepAll ? "downtown" : fromLabel(),                     // "4.9 km from Namur"
         lat: spot ? spot.lat : null, lng: spot ? spot.lng : null,     // used for the nearest metro
         rating: typeof rating === "number" ? rating : null,
         reviews: typeof reviews === "number" ? reviews : null,
@@ -4571,9 +4699,42 @@
       writeJSON(KEYS.favs, favs.map(({ photos, ...rest }) => rest));
       if (RENDER[currentScreen]) RENDER[currentScreen]();
     }
+
+    // ============================================================
+    // WANT TO TRY (bookmarks): places we're curious about. Saved like favourites.
+    // Making a plan for one takes it off the list (see createPlan and the Passport's "Add a place").
+    // ============================================================
+    let wants = readJSON(KEYS.wants) || [];
+    const isWant = item => wants.some(w => w.key === item.key);
+    const saveWants = () => writeJSON(KEYS.wants, wants.map(({ photos, ...rest }) => rest));
+    function toggleWant(item) {
+      if (isWant(item)) {
+        wants = wants.filter(w => w.key !== item.key);
+        toast("Off the want-to-try list");
+      } else {
+        wants = [item, ...wants];
+        toast("Added to our want-to-try list!");
+        playSound("boop");
+      }
+      saveWants();
+      if (RENDER[currentScreen]) RENDER[currentScreen]();
+    }
+    // A plan was made for this item: it's not a "want to try" any more. Returns true if it was on the list.
+    function wantDone(item) {
+      if (!isWant(item)) return false;
+      wants = wants.filter(w => w.key !== item.key);
+      saveWants();
+      return true;
+    }
+    // Surprise us from the Want to try list (any of them, whatever the budget: we picked them ourselves)
+    function surpriseFromWants() {
+      if (wants.length < 2) { toast("Bookmark at least 2 places first!"); return; }
+      startSurprise(wants.map(item => ({ item, score: 0 })), true);
+    }
+
     const findItem = key =>
       currentList.find(i => i.key === key) || STAY_IN.find(i => i.key === key) ||
-      PLACES.find(p => p.key === key) || favs.find(f => f.key === key);
+      PLACES.find(p => p.key === key) || favs.find(f => f.key === key) || wants.find(w => w.key === key);
 
     // Remember which drawing and tint each card showed, so Details starts with the same one
     const shownArt = new Map();   // key -> { name, tint }
@@ -4609,7 +4770,9 @@
           ${stats}
         </div>
         <button class="heart-btn ${isFav(item) ? "on" : ""}" aria-pressed="${isFav(item)}"
-          aria-label="${isFav(item) ? "Remove from" : "Save to"} favourites">${icon("heart")}</button>`;
+          aria-label="${isFav(item) ? "Remove from" : "Save to"} favourites">${icon("heart")}</button>
+        <button class="heart-btn mark-btn ${isWant(item) ? "on" : ""}" aria-pressed="${isWant(item)}"
+          aria-label="${isWant(item) ? "Remove from" : "Add to"} want to try">${icon("bookmark")}</button>`;
       return card;
     }
     // Fill a list with cards. Neighbours (beside and above, in two columns) never get the same drawing.
@@ -4625,13 +4788,14 @@
         return card;
       }));
     }
-    // Clicking a card opens Details; clicking its heart saves it
+    // Clicking a card opens Details; clicking its heart saves it, its bookmark adds it to Want to try
     function handleListClick(e, getItem) {
       const card = e.target.closest(".result");
       if (!card) return;
       const item = getItem(card.dataset.key);
       if (!item) return;
-      if (e.target.closest(".heart-btn")) toggleFav(item, e.target.closest(".heart-btn"));
+      if (e.target.closest(".mark-btn")) toggleWant(item);
+      else if (e.target.closest(".heart-btn")) toggleFav(item, e.target.closest(".heart-btn"));
       else openDetails(item);
     }
     function handleListKey(e, getItem) {
@@ -4641,17 +4805,24 @@
     }
 
     const favList = document.getElementById("f-list");
+    const wantList = document.getElementById("w-list");
     function renderFavs() {
       fillList(favList, favs);
       document.getElementById("f-empty").hidden = favs.length > 0;
-      const meta = document.getElementById("f-meta");
-      meta.hidden = favs.length === 0;
-      meta.textContent = favs.length === 1 ? "1 saved idea" : favs.length + " saved ideas";
+      document.getElementById("f-meta").textContent = favs.length ? favs.length : "";
+      fillList(wantList, wants);
+      document.getElementById("w-empty").hidden = wants.length > 0;
+      document.getElementById("w-meta").textContent = wants.length ? wants.length : "";
+      document.getElementById("w-spin").hidden = wants.length < 2;
       plansSummary();
     }
+    // A card can be in both lists: look in the list it was clicked in
     favList.addEventListener("click", e => handleListClick(e, key => favs.find(f => f.key === key)));
     favList.addEventListener("keydown", e => handleListKey(e, key => favs.find(f => f.key === key)));
+    wantList.addEventListener("click", e => handleListClick(e, key => wants.find(w => w.key === key)));
+    wantList.addEventListener("keydown", e => handleListKey(e, key => wants.find(w => w.key === key)));
     document.getElementById("f-find").addEventListener("click", () => go("home"));
+    document.getElementById("w-spin").addEventListener("click", surpriseFromWants);
 
     // ============================================================
     // 3. RESULTS
@@ -5331,6 +5502,10 @@
       heart.classList.toggle("on", isFav(item));
       heart.setAttribute("aria-pressed", isFav(item));
       heart.setAttribute("aria-label", (isFav(item) ? "Remove from" : "Save to") + " favourites");
+      const mark = document.getElementById("d-mark");
+      mark.classList.toggle("on", isWant(item));
+      mark.setAttribute("aria-pressed", isWant(item));
+      mark.setAttribute("aria-label", (isWant(item) ? "Remove from" : "Add to") + " want to try");
 
       document.getElementById("d-name").textContent = item.name;
       const sub = document.getElementById("d-sub");
@@ -5401,6 +5576,7 @@
     }
 
     document.getElementById("d-heart").addEventListener("click", e => toggleFav(detailItem, e.currentTarget));
+    document.getElementById("d-mark").addEventListener("click", () => toggleWant(detailItem));
     // The place's name + address, for Google Maps searches ("Montreal" for sample places)
     const mapsQuery = item => cleanName(item.name) + (item.address && !item.sample ? ", " + item.address : ", Montreal");
     // A link to this exact place in Google Maps (or a search, for sample places)
@@ -5460,7 +5636,9 @@
     const sCard = document.getElementById("s-card");
 
     // pool = list of matches, or a promise of one (when Google is searching)
-    async function startSurprise(pool) {
+    let surpriseAny = false;      // true = every item in the pool has the same chance (Want to try list)
+    async function startSurprise(pool, any = false) {
+      surpriseAny = any;
       surprisePick = null;
       surprisePool = [];
       surpriseLoading = true;
@@ -5503,7 +5681,7 @@
     // Pick at random among the better half of the matches (never the same one twice in a row)
     function spin() {
       const sorted = sortMatches(surprisePool, "match");
-      let good = sorted.slice(0, Math.max(3, Math.ceil(sorted.length / 2)));
+      let good = surpriseAny ? sorted : sorted.slice(0, Math.max(3, Math.ceil(sorted.length / 2)));
       if (good.length > 1 && surprisePick) good = good.filter(m => m.item.key !== surprisePick.key);
       surprisePick = good[Math.floor(Math.random() * good.length)].item;
     }
@@ -5866,13 +6044,16 @@
       return new Date(y, m - 1, d, h, min);
     }
     const planEnd = p => new Date(planStart(p).getTime() + PLAN_HOURS * 3600000);
-    const isPast = p => planEnd(p) <= new Date();
+    // (a visit added from the Passport, "added", is always in the past)
+    const isPast = p => !!p.added || planEnd(p) <= new Date();
     // "7 pm" / "7:30 pm"
     const clockText = d => (d.getHours() % 12 || 12) + (d.getMinutes() ? ":" + pad2(d.getMinutes()) : "") + (d.getHours() < 12 ? " am" : " pm");
     // "Sat, Dec 6 · 7 pm" (a "Right now" plan: "Now · 8:15 pm" while it's on)
     const isNowPlan = p => !!p.now && !isPast(p);
     const whenText = p => {
       const d = planStart(p);
+      if (p.added) return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric",
+        ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
       if (isNowPlan(p)) return "Now · " + clockText(d);
       return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" }) + " · " + clockText(d);
     };
@@ -5907,6 +6088,7 @@
                   art: look, ...when, made: Date.now(), stars: 0 };
       plans = [p, ...plans];
       savePlans();
+      if (wantDone(item)) toast("It's a plan! Off the want-to-try list it goes.");
       openTicket(p.id, true);
     }
 
@@ -6116,6 +6298,9 @@
       document.getElementById("tk-when").hidden = nowPlan;
       document.getElementById("tk-date").value = p.date;
       document.getElementById("tk-time").value = p.time;
+      document.getElementById("tk-time").hidden = !!p.added;
+      document.getElementById("tk-when").style.gridTemplateColumns = p.added ? "1fr" : "";
+      document.getElementById("tk-date").max = p.added ? dateValue(new Date()) : "";
       document.getElementById("tk-where").textContent = out ? (item.address && !item.sample ? item.address : "Montreal") : "Home sweet home";
       document.getElementById("tk-metro-btn").hidden = !out;
       document.getElementById("tk-send-text").textContent = "Send to " + personName("her");
@@ -7062,6 +7247,172 @@
     });
     document.getElementById("p-passport").addEventListener("click", () => go("passport"));
 
+    // ---------- "+ ADD A PLACE WE'VE BEEN" (Passport): visits we made without the app ----------
+    // We went out: ONE Google text search near Montreal (only when Search is pressed), pick from the top results.
+    // A night in: pick from the Stay in ideas (no Google). Then the day (today or before) and 1-5 paws.
+    // It's saved as a Been there plan (added: true), so it stamps the passport and counts for levels.
+    const abSheet = document.getElementById("addbeen");
+    const abQuery = document.getElementById("ab-query");
+    const AB_RESULTS = 5;          // Google results shown
+    const AB_IDEAS = 40;           // Stay in ideas shown at once
+    let ab = null;                 // { kind, results, pick, date, stars, note, searching, ticket }
+
+    function openAddBeen() {
+      ab = { kind: "out", results: [], pick: null, date: dateValue(new Date()), stars: 0, note: "", searching: false, ticket: 0 };
+      abQuery.value = "";
+      paintAddBeen();
+      abSheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      abQuery.focus({ preventScroll: true });
+    }
+    function closeAddBeen() {
+      if (abSheet.hidden) return;
+      abSheet.hidden = true;
+      ab = null;
+      document.body.classList.remove("no-scroll");
+    }
+    // One result to pick (or the one picked, on step 2)
+    function addPickHTML(item, i, picked = false) {
+      const look = pickArt(item);
+      const sub = item.kind === "in" ? ["Stay in", item.catLabel].filter(Boolean).join(" · ")
+        : [item.type, item.address && !item.sample ? item.address : null].filter(Boolean).join(" · ");
+      const tag = picked ? "div" : "button";
+      return `<${tag} class="add-pick ${picked ? "on" : ""}" ${picked ? "" : `type="button" data-i="${i}"`}>
+        <span class="plan-art art" style="background:${tintAt(look.tint)}">${artHTML(look.name, iconFor(item))}</span>
+        <span><b>${esc(item.name)}</b><small>${esc(sub)}</small></span></${tag}>`;
+    }
+    // Stay in ideas whose name has the typed words
+    function matchingIdeas() {
+      const q = plain(abQuery.value).trim();
+      return STAY_IN.filter(i => !q || plain(i.name).includes(" " + q)).sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function paintAddBeen() {
+      if (!ab) return;
+      const out = ab.kind === "out";
+      const cat = document.getElementById("ab-cat");
+      document.querySelectorAll("#ab-kind .pill").forEach(b => {
+        b.classList.toggle("on", b.dataset.kind === ab.kind);
+        b.setAttribute("aria-pressed", b.dataset.kind === ab.kind);
+      });
+      document.getElementById("ab-find").hidden = !!ab.pick;
+      document.getElementById("ab-details").hidden = !ab.pick;
+      document.getElementById("ab-title").textContent = ab.pick ? "When was it?" : out ? "Where did we go?" : "What did we do?";
+      if (ab.pick) {
+        setMood(cat, "happy");
+        document.getElementById("ab-picked").innerHTML = addPickHTML(ab.pick, 0, true);
+        const date = document.getElementById("ab-date");
+        date.max = dateValue(new Date());
+        date.value = ab.date;
+        document.getElementById("ab-paws").innerHTML = [1, 2, 3, 4, 5].map(n =>
+          `<button class="paw-btn ${n <= ab.stars ? "on" : ""}" data-paws="${n}" aria-label="${n} paw${n > 1 ? "s" : ""}"
+             aria-pressed="${n <= ab.stars}">${PAW_SVG}</button>`).join("");
+        document.getElementById("ab-save").disabled = !ab.stars || !ab.date || ab.date > dateValue(new Date());
+        return;
+      }
+      setMood(cat, ab.searching ? "sniffing" : "thinking");
+      abQuery.placeholder = out ? "Name of the place" : "Search our Stay in ideas";
+      document.getElementById("ab-go").hidden = !out;      // ideas filter as you type
+      let list = ab.results, note = ab.note;
+      if (!out) {
+        const all = matchingIdeas();
+        list = all.slice(0, AB_IDEAS);
+        note = !STAY_IN.length ? "Fetching our ideas…"
+          : !all.length ? "No idea by that name. Try another word!"
+          : all.length > AB_IDEAS ? `${all.length} ideas · type to narrow it down` : "Which one did we do?";
+      }
+      const noteEl = document.getElementById("ab-note");
+      noteEl.innerHTML = ab.searching ? `${scotchieHTML("sniffing", "", true)}Sniffing around Montreal…` : esc(note);
+      document.getElementById("ab-results").innerHTML = ab.searching ? "" : list.map((item, i) => addPickHTML(item, i)).join("");
+      ab.shown = list;
+    }
+    // Google: one text search, near Montreal
+    async function searchBeen() {
+      const query = abQuery.value.trim();
+      if (!ab || ab.kind !== "out" || ab.searching) return;
+      if (query.length < 2) { ab.note = "Type the name of the place first."; paintAddBeen(); return; }
+      const ticket = ++ab.ticket;
+      ab.searching = true;
+      ab.results = [];
+      paintAddBeen();
+      let items = [], note = "";
+      try {
+        if (useSamples) {
+          const q = plain(query).trim();
+          items = PLACES.filter(p => plain(p.name).includes(" " + q)).slice(0, AB_RESULTS);
+        } else {
+          const { Place } = await loadPlaces();
+          const places = await safeSearch(async () => (await Place.searchByText({
+            fields: fieldList, language: "en", region: "ca", textQuery: query,
+            locationBias: { center: DOWNTOWN, radius: 30000 }, maxResultCount: AB_RESULTS
+          })).places || []);
+          if (googleAuthFailed) throw new Error("API key not accepted");
+          items = places.map(pl => placeToItem(pl, null, DOWNTOWN, true)).filter(Boolean);
+        }
+        note = items.length ? "Which one?" : "Hmm, I couldn't sniff that one out. Try another spelling, or add the street.";
+      } catch (err) {
+        console.error(err);
+        note = friendlyError(err);
+      }
+      if (!ab || ticket !== ab.ticket) return;          // closed (or searched again) meanwhile
+      ab.searching = false;
+      ab.results = items;
+      ab.note = note;
+      paintAddBeen();
+    }
+    function saveBeen() {
+      if (!ab || !ab.pick || !ab.stars || !ab.date || ab.date > dateValue(new Date())) return;
+      const item = ab.pick;
+      const { photos, ...copy } = item;               // photo addresses expire, so they're not saved
+      const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item: copy,
+                  art: pickArt(item), date: ab.date, time: "12:00", made: Date.now(), stars: ab.stars, added: true };
+      plans = [p, ...plans];
+      savePlans();
+      const wasWant = wantDone(item);
+      closeAddBeen();
+      playSound("thump");
+      toast(wasWant ? "Stamped! And off the want-to-try list." : "Stamped! " + STAR_LINES[p.stars - 1]);
+      const s = stampOf(p.item, planLook(p).name);
+      if (s) ppTab = s.section;                       // show the page with the new stamp
+      checkLevelUp(p);                                // First sniff, Regulars…: the stamp flips, like after a rating
+      if (currentScreen === "passport") renderPassport();
+    }
+
+    document.getElementById("pp-add").addEventListener("click", openAddBeen);
+    document.getElementById("ab-close").addEventListener("click", closeAddBeen);
+    abSheet.addEventListener("click", e => { if (e.target === abSheet) closeAddBeen(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !abSheet.hidden) closeAddBeen(); });
+    document.getElementById("ab-kind").addEventListener("click", e => {
+      const b = e.target.closest("[data-kind]");
+      if (!b || !ab || b.dataset.kind === ab.kind) return;
+      ab.kind = b.dataset.kind;
+      ab.ticket++;                                    // forget a Google search still on its way
+      ab.searching = false;
+      ab.results = [];
+      ab.note = "";
+      abQuery.value = "";
+      if (ab.kind === "in") loadStayIn().then(paintAddBeen);
+      paintAddBeen();
+      abQuery.focus({ preventScroll: true });
+    });
+    document.getElementById("ab-form").addEventListener("submit", e => { e.preventDefault(); searchBeen(); });
+    abQuery.addEventListener("input", () => { if (ab && ab.kind === "in") paintAddBeen(); });
+    document.getElementById("ab-results").addEventListener("click", e => {
+      const b = e.target.closest("[data-i]");
+      if (!b || !ab || !ab.shown) return;
+      ab.pick = ab.shown[Number(b.dataset.i)];
+      if (ab.pick) paintAddBeen();
+    });
+    document.getElementById("ab-change").addEventListener("click", () => { if (ab) { ab.pick = null; ab.stars = 0; paintAddBeen(); } });
+    document.getElementById("ab-date").addEventListener("change", e => { if (ab) { ab.date = e.target.value; paintAddBeen(); } });
+    document.getElementById("ab-paws").addEventListener("click", e => {
+      const b = e.target.closest("[data-paws]");
+      if (!b || !ab) return;
+      ab.stars = Number(b.dataset.paws);
+      playSound("boop");
+      paintAddBeen();
+    });
+    document.getElementById("ab-save").addEventListener("click", saveBeen);
+
     // ---------- LEVEL UP! After a "How was it?" rating, if that plan's stamp went up a level ----------
     const levelUp = document.getElementById("levelup");
     let levelUpTimers = [];
@@ -7209,7 +7560,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "57b0a49c84ba"; // set by publish.sh
+    const APP_VERSION = "0d84a461afca"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

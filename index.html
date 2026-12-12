@@ -1257,6 +1257,32 @@
     .pp-stamp small { font-weight: 800; font-size: 0.7rem; color: var(--muted); }
     .pp-stamp small.pp-lv { color: var(--lv); font-family: var(--heading); font-weight: 600; font-size: 0.74rem; }
     .pp-page-empty { text-align: center; color: var(--muted); font-weight: 700; margin: 10px 0 4px; }
+    /* Our visits: every place in this tab, with our paws and note (tap to rate or edit) */
+    .pp-visits-title { font-family: var(--heading); font-weight: 600; font-size: 1rem; margin: 20px 0 8px; text-align: center; }
+    .pp-visits { display: grid; gap: 8px; }
+    .pp-visit {
+      display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; text-align: left;
+      background: #fff; border: 2px solid var(--border); border-radius: 16px; box-shadow: 0 2px 0 var(--border); padding: 8px 10px; color: var(--text);
+    }
+    .pp-visit:active { transform: translateY(2px); }
+    .pp-visit .plan-art { width: 48px; height: 48px; border-radius: 12px; }
+    .pp-visit .plan-art img { width: 42px; height: 42px; }
+    .pp-visit b { display: block; font-family: var(--heading); font-weight: 600; font-size: 0.95rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .pp-visit small { display: block; color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+    .pp-paws { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-weight: 800; font-size: 0.78rem; color: var(--muted); }
+    .pp-paws > span:first-child { width: 6.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-paws { display: inline-flex; gap: 1px; }
+    .mini-paws svg { width: 15px; height: 15px; fill: #E9CFBF; }
+    .mini-paws svg.on { fill: var(--coral); }
+    .pp-note { display: block; margin-top: 4px; font-style: italic; font-weight: 700; font-size: 0.85rem; overflow-wrap: anywhere; }
+    .pp-rate-it { display: inline-block; margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: var(--coral); color: #fff; font-weight: 800; font-size: 0.8rem; }
+    /* "How many paws?" sheet */
+    .paws-sheet .paw-row { justify-content: center; margin: 0; }
+    .paws-sheet .when-label { text-align: center; overflow-wrap: anywhere; }
+    .paws-sheet input[type="text"] { width: 100%; box-sizing: border-box; }
+    .pw-count { text-align: right; margin: 4px 2px 0; color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+    .paws-sheet .btn { margin-top: 14px; }
+    .paws-sheet .link-btn { display: block; margin: 8px auto 0; }
     .pp-page-empty .scotchie { width: 70px; margin: 0 auto 6px; }
     .pp-legend { margin-top: 14px; background: #fff; border-radius: 18px; padding: 10px 8px; box-shadow: 0 3px 0 var(--border);
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -2321,10 +2347,28 @@
         <button class="link-btn add-change" id="ab-change">Pick another one</button>
         <h3 class="when-label">When did we go?</h3>
         <input type="date" id="ab-date" aria-label="Date of the visit" />
-        <h3 class="when-label">How was it?</h3>
-        <div class="paw-row" id="ab-paws"></div>
         <button class="btn coral" id="ab-save" disabled>Stamp our passport!</button>
       </div>
+    </div>
+  </div>
+
+  <!-- HOW MANY PAWS? (after a place is stamped, or tapping a place on the Passport): each of us rates, plus a short note -->
+  <div class="when-sheet paws-sheet" id="pawsheet" role="dialog" aria-modal="true" aria-labelledby="pw-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="pw-cat" data-mood="thinking" aria-hidden="true"></div>
+        <div><h2 id="pw-title">How many paws?</h2><p class="when-name" id="pw-name"></p></div>
+        <button class="when-x" id="pw-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <h3 class="when-label" id="pw-me-label"></h3>
+      <div class="paw-row" id="pw-me" data-who="me"></div>
+      <h3 class="when-label" id="pw-her-label"></h3>
+      <div class="paw-row" id="pw-her" data-who="her"></div>
+      <h3 class="when-label"><label for="pw-note">A little note (optional)</label></h3>
+      <input type="text" id="pw-note" maxlength="80" autocomplete="off" placeholder="Best dumplings of our lives…" />
+      <p class="pw-count" id="pw-count" aria-live="polite">0 / 80</p>
+      <button class="btn coral" id="pw-save">Save</button>
+      <button class="link-btn" id="pw-skip">Skip</button>
     </div>
   </div>
 
@@ -7048,7 +7092,7 @@
     const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const daysSince = p => Math.round((dayOf(new Date()) - dayOf(planStart(p))) / 86400000);
     function rateCandidate() {
-      return plans.filter(p => !p.stars && isPast(p) && !rateLater.has(p.id) && daysSince(p) >= 1 && daysSince(p) <= RATE_DAYS)
+      return plans.filter(p => !p.stars && !p.added && isPast(p) && !rateLater.has(p.id) && daysSince(p) >= 1 && daysSince(p) <= RATE_DAYS)
         .sort((a, b) => planStart(b) - planStart(a))[0] || null;
     }
     const RATE_REACT = {
@@ -7355,6 +7399,25 @@
         ${stampSVG(stamp, lv)}<b>${esc(stamp.label)}</b><small class="pp-lv">${esc(level.name)}</small>${v ? `<small>${v} visit${v > 1 ? "s" : ""}</small>` : ""}</div>`;
     }
 
+    // Five small paws, n of them coloured
+    const miniPaws = n => `<span class="mini-paws">${[1, 2, 3, 4, 5].map(i =>
+      `<svg class="${i <= n ? "on" : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS.paw}</svg>`).join("")}</span>`;
+    // One place on the Passport page: our paws and note, or "Rate it"
+    function visitHTML(p) {
+      const look = planLook(p);
+      const date = planStart(p).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+      const paws = p.paws || {};
+      const pawLine = who => `<span class="pp-paws"><span>${esc(personName(who))}</span>${miniPaws(paws[who] || 0)}</span>`;
+      const label = hasPaws(p)
+        ? `${p.item.name}, ${date}. ${["me", "her"].map(w => `${personName(w)}: ${paws[w] ? paws[w] + " paws" : "not rated"}`).join(", ")}${p.note ? ". Note: " + p.note : ""}. Tap to edit.`
+        : `${p.item.name}, ${date}. Rate it.`;
+      return `<button class="pp-visit" type="button" data-plan="${esc(p.id)}" aria-label="${esc(label)}">
+        <span class="plan-art art" style="background:${tintAt(look.tint)}">${artHTML(look.name, iconFor(p.item))}</span>
+        <span><b>${esc(p.item.name)}</b><small>${esc(date)}</small>
+          ${hasPaws(p) ? pawLine("me") + pawLine("her") + (p.note ? `<span class="pp-note">“${esc(p.note)}”</span>` : "")
+            : `<span class="pp-rate-it">Rate it</span>`}</span></button>`;
+    }
+
     function renderPassport() {
       const got = collectStamps();
       const { stamps, countries } = passportCounts(got);
@@ -7424,6 +7487,8 @@
       page.innerHTML = `<p class="page-note">${esc(note)}</p>` + (list.length
         ? `<div class="stamp-grid">${list.join("")}</div>`
         : `<div class="pp-page-empty">${scotchieHTML("sleepy", "", true)}<p>No cozy nights stamped yet. Pick a Stay in idea, say "Let's do it!" and I'll stamp it the day after.</p></div>`);
+      const visits = bySection(ppTab).flatMap(g => g.visits).sort((a, b) => planStart(b) - planStart(a));
+      if (visits.length) page.innerHTML += `<h3 class="pp-visits-title">Our visits</h3><div class="pp-visits">${visits.map(visitHTML).join("")}</div>`;
 
       // The little legend
       const demo = { label: "", icon: "paw" };
@@ -7442,7 +7507,13 @@
         playSound("ching");
         if (isNewMilestone || levelOf(upgraded.visits.length) >= 3) setTimeout(() => confettiBurst(cat), 250);
       }
+      maybeAskPaws();
     }
+    document.getElementById("pp-page").addEventListener("click", e => {
+      const b = e.target.closest("[data-plan]");
+      const p = b && plans.find(x => x.id === b.dataset.plan);
+      if (p) openPaws(p);
+    });
     document.getElementById("pp-tabs").addEventListener("click", e => {
       const b = e.target.closest("[data-pp-tab]");
       if (!b || b.dataset.ppTab === ppTab) return;
@@ -7514,10 +7585,7 @@
         const date = document.getElementById("ab-date");
         date.max = dateValue(new Date());
         date.value = ab.date;
-        document.getElementById("ab-paws").innerHTML = [1, 2, 3, 4, 5].map(n =>
-          `<button class="paw-btn ${n <= ab.stars ? "on" : ""}" data-paws="${n}" aria-label="${n} paw${n > 1 ? "s" : ""}"
-             aria-pressed="${n <= ab.stars}">${PAW_SVG}</button>`).join("");
-        document.getElementById("ab-save").disabled = !ab.stars || !ab.date || ab.date > dateValue(new Date());
+        document.getElementById("ab-save").disabled = !ab.date || ab.date > dateValue(new Date());
         return;
       }
       setMood(cat, ab.searching ? "sniffing" : "thinking");
@@ -7571,21 +7639,22 @@
       paintAddBeen();
     }
     function saveBeen() {
-      if (!ab || !ab.pick || !ab.stars || !ab.date || ab.date > dateValue(new Date())) return;
+      if (!ab || !ab.pick || !ab.date || ab.date > dateValue(new Date())) return;
       const item = ab.pick;
       const { photos, ...copy } = item;               // photo addresses expire, so they're not saved
       const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item: copy,
-                  art: pickArt(item), date: ab.date, time: "12:00", made: Date.now(), stars: ab.stars, added: true };
+                  art: pickArt(item), date: ab.date, time: "12:00", made: Date.now(), stars: 0, added: true, pawsAsked: true };
       plans = [p, ...plans];
       savePlans();
       const wasWant = wantDone(item);
       closeAddBeen();
       playSound("thump");
-      toast(wasWant ? "Stamped! And off the want-to-try list." : "Stamped! " + STAR_LINES[p.stars - 1]);
+      toast(wasWant ? "Stamped! And off the want-to-try list." : "Stamped!");
       const s = stampOf(p.item, planLook(p).name);
       if (s) ppTab = s.section;                       // show the page with the new stamp
-      checkLevelUp(p);                                // First sniff, Regulars…: the stamp flips, like after a rating
       if (currentScreen === "passport") renderPassport();
+      // Then: how many paws? (optional). After that, First sniff, Regulars…: the stamp flips
+      openPaws(p, () => checkLevelUp(p));
     }
 
     document.getElementById("pp-add").addEventListener("click", openAddBeen);
@@ -7613,16 +7682,105 @@
       ab.pick = ab.shown[Number(b.dataset.i)];
       if (ab.pick) paintAddBeen();
     });
-    document.getElementById("ab-change").addEventListener("click", () => { if (ab) { ab.pick = null; ab.stars = 0; paintAddBeen(); } });
+    document.getElementById("ab-change").addEventListener("click", () => { if (ab) { ab.pick = null; paintAddBeen(); } });
     document.getElementById("ab-date").addEventListener("change", e => { if (ab) { ab.date = e.target.value; paintAddBeen(); } });
-    document.getElementById("ab-paws").addEventListener("click", e => {
-      const b = e.target.closest("[data-paws]");
-      if (!b || !ab) return;
-      ab.stars = Number(b.dataset.paws);
-      playSound("boop");
-      paintAddBeen();
-    });
     document.getElementById("ab-save").addEventListener("click", saveBeen);
+
+    // ---------- HOW MANY PAWS? Each of us gives 1-5 paws, plus an optional note (max 80 characters) ----------
+    // Saved on the plan: paws = { me, her } (0 = not rated), note. stars (the shared rating that
+    // "How was it?", Our plans and the search boost use) becomes the average of our paws.
+    // A newly stamped place asks once (pawsAsked); tapping a place on the Passport edits it any time.
+    const pawSheet = document.getElementById("pawsheet");
+    const pwNote = document.getElementById("pw-note");
+    const NOTE_MAX = 80;
+    let pw = null;                 // { plan, me, her, after }
+    const hasPaws = p => !!(p.paws && (p.paws.me || p.paws.her)) || !!p.note;
+    function openPaws(p, after = null) {
+      closePaws(false);
+      if (!p.pawsAsked) { p.pawsAsked = true; savePlans(); }
+      const old = p.paws || {};
+      // Older plans rated only together ("How was it?"): start from that rating
+      const start = hasPaws(p) ? null : p.stars || 0;
+      pw = { plan: p, me: start ?? (old.me || 0), her: start ?? (old.her || 0), after };
+      document.getElementById("pw-name").textContent = p.item.name;
+      document.getElementById("pw-me-label").textContent = personName("me");
+      document.getElementById("pw-her-label").textContent = personName("her");
+      pwNote.value = (p.note || "").slice(0, NOTE_MAX);
+      paintPaws();
+      pawSheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("pw-save").focus({ preventScroll: true });
+    }
+    function paintPaws() {
+      if (!pw) return;
+      ["me", "her"].forEach(who => {
+        const on = pw[who];
+        document.getElementById("pw-" + who).innerHTML = [1, 2, 3, 4, 5].map(n =>
+          `<button class="paw-btn ${n <= on ? "on" : ""}" data-paws="${n}" aria-label="${esc(personName(who))}: ${n} paw${n > 1 ? "s" : ""}"
+             aria-pressed="${n <= on}">${PAW_SVG}</button>`).join("");
+      });
+      const given = [pw.me, pw.her].filter(Boolean);
+      const avg = given.length ? Math.round(given.reduce((a, b) => a + b, 0) / given.length) : 0;
+      setMood(document.getElementById("pw-cat"), avg ? (RATE_REACT[avg] || { mood: "judging" }).mood : "thinking");
+      document.getElementById("pw-count").textContent = `${pwNote.value.length} / ${NOTE_MAX}`;
+    }
+    // done = saved or skipped: what comes next (e.g. a level-up) runs either way
+    function closePaws(runAfter = true) {
+      if (!pw) return;
+      const after = pw.after;
+      pw = null;
+      pawSheet.hidden = true;
+      document.body.classList.remove("no-scroll");
+      if (runAfter && after) setTimeout(after, 250);
+    }
+    function savePaws() {
+      if (!pw) return;
+      const p = pw.plan, note = pwNote.value.trim().slice(0, NOTE_MAX);
+      if (pw.me || pw.her) p.paws = { me: pw.me, her: pw.her };
+      else delete p.paws;
+      if (note) p.note = note; else delete p.note;
+      const given = [pw.me, pw.her].filter(Boolean);
+      if (given.length) p.stars = Math.round(given.reduce((a, b) => a + b, 0) / given.length);
+      savePlans();
+      closePaws();
+      if (given.length) { toast(STAR_LINES[p.stars - 1]); playSound(p.stars >= 4 ? "ding" : p.stars === 3 ? "boop" : "mrrp"); }
+      else if (note) toast("Note saved!");
+      if (currentScreen === "passport") renderPassport();
+      if (currentScreen === "plans") renderPlans();
+    }
+    ["pw-me", "pw-her"].forEach(id => document.getElementById(id).addEventListener("click", e => {
+      const b = e.target.closest("[data-paws]");
+      if (!b || !pw) return;
+      const who = e.currentTarget.dataset.who, n = Number(b.dataset.paws);
+      pw[who] = pw[who] === n ? 0 : n;              // tapping the same paw again clears it
+      playSound("boop");
+      paintPaws();
+    }));
+    pwNote.addEventListener("input", paintPaws);
+    pwNote.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); savePaws(); } });
+    document.getElementById("pw-save").addEventListener("click", savePaws);
+    document.getElementById("pw-skip").addEventListener("click", () => closePaws());
+    document.getElementById("pw-close").addEventListener("click", () => closePaws());
+    pawSheet.addEventListener("click", e => { if (e.target === pawSheet) closePaws(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && pw) closePaws(); });
+    // Places stamped before this existed don't ask (they show "Rate it" on the Passport instead)
+    if (!(readJSON(KEYS.passport) || {}).pawStep) {
+      plans.forEach(p => { if (isPast(p)) p.pawsAsked = true; });
+      savePlans();
+      writeJSON(KEYS.passport, { ...(readJSON(KEYS.passport) || {}), pawStep: true });
+    }
+    // On the Passport: a place that just got stamped asks once (the newest first, one at a time)
+    let askTimer = null;
+    function maybeAskPaws() {
+      clearTimeout(askTimer);
+      if (!ART.ready) return;
+      askTimer = setTimeout(() => {
+        if (currentScreen !== "passport" || pw || !abSheet.hidden || !levelUp.hidden) return;
+        const p = plans.filter(x => isPast(x) && !x.pawsAsked && stampOf(x.item, planLook(x).name))
+          .sort((a, b) => planStart(b) - planStart(a))[0];
+        if (p) openPaws(p);
+      }, 1200);
+    }
 
     // ---------- LEVEL UP! After a "How was it?" rating, if that plan's stamp went up a level ----------
     const levelUp = document.getElementById("levelup");
@@ -7716,6 +7874,7 @@
       closeViewer();
       closeLevelUp();
       closeWhen();
+      closePaws(false);
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
       const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
@@ -7772,7 +7931,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "57dbc22ee18a"; // set by publish.sh
+    const APP_VERSION = "ac972378789b"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

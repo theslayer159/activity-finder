@@ -1520,6 +1520,22 @@
     .add-sheet input[type="date"] { width: 100%; }
     .when-sheet .link-btn { margin-top: 10px; }
     @media (prefers-reduced-motion: reduce) { .when-sheet, .when-card { animation: none; } }
+    /* SEND TO BUDDY: the button on Details / Surprise / Want to try cards, and the two sheets */
+    .send-link { display: flex; align-items: center; gap: 6px; margin: 0 auto; width: fit-content; }
+    .send-link .ic { width: 18px; height: 18px; }
+    .heart-btn.send-btn { top: 104px; }
+    #w-list .result { min-height: 156px; }
+    .got-top { text-align: center; }
+    .got-top .scotchie { width: 110px; margin: 0 auto; }
+    .got-top h2 { margin: 4px 0 10px; font-family: var(--heading); font-weight: 700; font-size: 1.5rem; overflow-wrap: anywhere; }
+    .got-place { background: var(--card); border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 3px 0 var(--border);
+      padding: 12px 14px; text-align: center; }
+    .got-place b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .got-place small { display: block; color: var(--muted); font-weight: 700; font-size: 0.85rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .got-place small:empty { display: none; }
+    .got-msg { margin: 16px 0 0; text-align: center; overflow-wrap: anywhere; box-shadow: var(--lift); }
+    .got-msg::before { left: 50%; top: -8px; transform: translateX(-50%); border: 8px solid transparent; border-top: none; border-bottom-color: var(--card); }
+    .got-msg[hidden] { display: none; }
     @keyframes lu-fade { from { opacity: 0; } }
     .levelup-card {
       position: relative; width: min(100%, 360px); background: var(--cream, #FFF6EE); border-radius: 24px; padding: 18px 18px 14px;
@@ -2191,6 +2207,7 @@
             <button class="btn white" id="d-web"><span data-icon="globe"></span> Website</button>
             <button class="btn white" id="d-call"><span data-icon="phone"></span> Call</button>
           </div>
+          <button class="btn white" id="d-send" hidden><span data-icon="send"></span> <span class="send-to-text">Send to your buddy</span></button>
           <button class="btn white" id="d-gem" hidden aria-pressed="false">Hidden gem 🤫</button>
           <button class="btn coral" id="d-ideas"><span data-icon="search"></span> Get ideas online</button>
           <button class="btn white" id="d-next">Not feeling it — next idea <span data-icon="arrow"></span></button>
@@ -2223,6 +2240,7 @@
         <button class="btn coral" id="s-yes"><span data-icon="check"></span> Let's do it!</button>
         <button class="btn white" id="s-again"><span data-icon="dice"></span> Nah, spin again</button>
         <button class="link-btn" id="s-details">See all the details</button>
+        <button class="link-btn send-link" id="s-send" hidden><span data-icon="send"></span> <span class="send-to-text">Send to your buddy</span></button>
       </div>
     </section>
 
@@ -2512,6 +2530,40 @@
       <p class="pw-count" id="pw-count" aria-live="polite">0 / 80</p>
       <button class="btn coral" id="pw-save">Save</button>
       <button class="link-btn" id="pw-skip">Skip</button>
+    </div>
+  </div>
+
+  <!-- SEND TO BUDDY: a link with the place (and an optional message) for the phone's share menu -->
+  <div class="when-sheet send-sheet" id="sendsheet" role="dialog" aria-modal="true" aria-labelledby="sd-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="sd-cat" data-mood="happy" aria-hidden="true"></div>
+        <div><h2 id="sd-title">Send to your buddy</h2><p class="when-name" id="sd-name"></p></div>
+        <button class="when-x" id="sd-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <h3 class="when-label"><label for="sd-note">A little message (optional)</label></h3>
+      <input type="text" id="sd-note" maxlength="80" autocomplete="off" placeholder="This Friday? 👀" />
+      <p class="pw-count" id="sd-count" aria-live="polite">0 / 80</p>
+      <button class="btn coral" id="sd-go"><span data-icon="send"></span> Send</button>
+    </div>
+  </div>
+
+  <!-- "SAM SENT YOU A PLAN!" (opened from a link a buddy sent) -->
+  <div class="when-sheet got-sheet" id="gotsheet" role="dialog" aria-modal="true" aria-labelledby="gp-title" hidden>
+    <div class="when-card">
+      <div class="got-top">
+        <div class="scotchie" id="gp-cat" data-mood="excited" aria-hidden="true"></div>
+        <h2 id="gp-title">Your buddy sent you a plan!</h2>
+      </div>
+      <div class="got-place">
+        <b id="gp-name"></b>
+        <small id="gp-type"></small>
+        <small id="gp-address"></small>
+      </div>
+      <p class="bubble got-msg" id="gp-msg" hidden></p>
+      <button class="btn coral" id="gp-want"><span data-icon="bookmark"></span> Add to Want to try</button>
+      <button class="btn white" id="gp-open"><span data-icon="arrow"></span> Open details</button>
+      <button class="link-btn" id="gp-close">Not now</button>
     </div>
   </div>
 
@@ -5190,6 +5242,11 @@
       document.getElementById("f-empty").hidden = favs.length > 0;
       document.getElementById("f-meta").textContent = favs.length ? favs.length : "";
       fillList(wantList, wants);
+      wantList.querySelectorAll(".result").forEach(card => {
+        const item = wants.find(w => w.key === card.dataset.key);
+        if (canSend(item)) card.insertAdjacentHTML("beforeend",
+          `<button class="heart-btn send-btn" aria-label="${esc(sendToText())}">${icon("send")}</button>`);
+      });
       document.getElementById("w-empty").hidden = wants.length > 0;
       document.getElementById("w-meta").textContent = wants.length ? wants.length : "";
       document.getElementById("w-spin").hidden = wants.length < 2;
@@ -5198,7 +5255,11 @@
     // A card can be in both lists: look in the list it was clicked in
     favList.addEventListener("click", e => handleListClick(e, key => favs.find(f => f.key === key)));
     favList.addEventListener("keydown", e => handleListKey(e, key => favs.find(f => f.key === key)));
-    wantList.addEventListener("click", e => handleListClick(e, key => wants.find(w => w.key === key)));
+    wantList.addEventListener("click", e => {
+      const send = e.target.closest(".send-btn");
+      if (send) { openSend(wants.find(w => w.key === send.closest(".result").dataset.key)); return; }
+      handleListClick(e, key => wants.find(w => w.key === key));
+    });
     wantList.addEventListener("keydown", e => handleListKey(e, key => wants.find(w => w.key === key)));
     document.getElementById("f-find").addEventListener("click", () => go("home"));
     document.getElementById("w-spin").addEventListener("click", surpriseFromWants);
@@ -5936,6 +5997,7 @@
       mark.setAttribute("aria-label", (isWant(item) ? "Remove from" : "Add to") + " want to try");
 
       document.getElementById("d-name").textContent = item.name;
+      document.getElementById("d-send").hidden = !canSend(item);
       const sub = document.getElementById("d-sub");
       sub.classList.toggle("type-line", out);
       if (out) sub.innerHTML = typeLineHTML(item, item.area);
@@ -6258,6 +6320,7 @@
       sSlot.hidden = true;
       sCard.hidden = false;
       document.getElementById("s-buttons").hidden = false;
+      document.getElementById("s-send").hidden = !canSend(item);
       document.getElementById("s-art").hidden = false;
       paintSurpriseArt();
       setMood(sFace, "excited", animated);              // ta-da! (bounces again on every reveal)
@@ -8117,6 +8180,8 @@
       closeLevelUp();
       closeWhen();
       closePaws(false);
+      closeSend();
+      paintSendLabels();
 
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
       const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
@@ -8140,6 +8205,202 @@
     // Every "back" arrow works like the phone's own Back button
     document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => history.back()));
 
+    // ============================================================
+    // SEND TO BUDDY: a link to our app with one place inside it (no server needed).
+    // The link looks like  https://…/?plan=eyJ2Ijox…  where the part after "plan=" is the place
+    // (name, Google place id, address, category, type), the sender's name and an optional message,
+    // packed into letters and numbers. Opening it shows "Sam sent you a plan!".
+    // ============================================================
+    const SEND_NOTE_MAX = 80;
+    const buddyNamed = () => people.her.name && people.her.name !== BUDDY;
+    const sendToText = () => buddyNamed() ? `Send to ${people.her.name}` : "Send to your buddy";
+    const canSend = item => !!item && item.kind === "out";
+    function paintSendLabels() {
+      document.querySelectorAll(".send-to-text").forEach(el => { el.textContent = sendToText(); });
+    }
+
+    // Text <-> link-safe letters (works with accents and emoji too)
+    function packPlan(data) {
+      let bin = "";
+      new TextEncoder().encode(JSON.stringify(data)).forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function unpackPlan(code) {
+      let b64 = String(code).replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    }
+    function planLink(item, message) {
+      const data = { v: 1, n: item.name, k: item.key, c: item.cat };
+      if (item.address && item.address !== SAMPLE_ADDRESS) data.a = item.address;
+      if (item.type) data.t = item.type;
+      if (people.me.name && people.me.name !== "Me") data.f = people.me.name;
+      if (message) data.m = message;
+      return location.origin + location.pathname + "?plan=" + packPlan(data);
+    }
+
+    // ---------- The "Send to Sam" sheet: optional message, then the phone's share menu ----------
+    const sendSheet = document.getElementById("sendsheet");
+    const sdNote = document.getElementById("sd-note");
+    let sendItem = null;
+    function openSend(item) {
+      if (!canSend(item)) return;
+      sendItem = item;
+      document.getElementById("sd-title").textContent = sendToText();
+      document.getElementById("sd-name").textContent = item.name;
+      sdNote.value = "";
+      document.getElementById("sd-count").textContent = `0 / ${SEND_NOTE_MAX}`;
+      setMood(document.getElementById("sd-cat"), "happy");
+      sendSheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("sd-go").focus({ preventScroll: true });
+    }
+    function closeSend() {
+      if (sendSheet.hidden) return;
+      sendItem = null;
+      sendSheet.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+    sdNote.addEventListener("input", () => {
+      document.getElementById("sd-count").textContent = `${sdNote.value.length} / ${SEND_NOTE_MAX}`;
+    });
+    document.getElementById("sd-close").addEventListener("click", closeSend);
+    sendSheet.addEventListener("click", e => { if (e.target === sendSheet) closeSend(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !sendSheet.hidden) closeSend(); });
+    document.getElementById("sd-go").addEventListener("click", async () => {
+      if (!sendItem) return;
+      const item = sendItem, message = sdNote.value.trim().slice(0, SEND_NOTE_MAX);
+      const url = planLink(item, message);
+      const hi = buddyNamed() ? `Hey ${people.her.name}! ` : "Hey! ";
+      const text = `${hi}What about ${cleanName(item.name)}? 🐾` + (message ? `\n"${message}"` : "");
+      closeSend();
+      if (navigator.share) {
+        try { await navigator.share({ text, url }); return; }
+        catch (err) { if (err && err.name === "AbortError") return; }   // closed the menu: fine
+      }
+      toast(await copyText(text + "\n" + url) ? "Link copied! Paste it in a message" : "Sharing isn't available on this device");
+    });
+
+    document.getElementById("d-send").addEventListener("click", () => openSend(detailItem));
+    document.getElementById("s-send").addEventListener("click", () => { if (surprisePhase === "shown") openSend(surprisePick); });
+
+    // ---------- Opening a link: "Sam sent you a plan!" ----------
+    const gotSheet = document.getElementById("gotsheet");
+    let gotItem = null;
+    // Reads the code from a link. Anything odd (cut-off link, typo, made-up data) = null.
+    function readSharedPlan(code) {
+      if (!code || code.length > 3000) return null;
+      let d;
+      try { d = unpackPlan(code); } catch { return null; }
+      if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+      const str = (v, max) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+      const name = str(d.n, 120), key = str(d.k, 300);
+      if (!name || !/^(g:[\w-]+|out:\w+)$/.test(key)) return null;
+      return {
+        name, key,
+        cat: typeof d.c === "string" && CATEGORY_LABEL[d.c] ? d.c : null,
+        address: str(d.a, 200), type: str(d.t, 60), from: str(d.f, 30), message: str(d.m, SEND_NOTE_MAX)
+      };
+    }
+    // The place as the app knows it: one we already have, or a simple one built from the link
+    function sharedItem(s) {
+      const known = findItem(s.key);
+      if (known) return known;
+      if (!s.key.startsWith("g:")) return null;                 // a sample place we don't have
+      const cat = s.cat || "restaurants";
+      const item = {
+        kind: "out", key: s.key, id: s.key.slice(2), google: true, cat, shared: true,
+        name: s.name, type: s.type || CATEGORY_LABEL[cat], primaryType: null, types: [],
+        address: s.address || null, area: s.address ? s.address.split(",")[0] : null,
+        km: null, from: "downtown", lat: null, lng: null, rating: null, reviews: null, price: null, priceRange: null,
+        periods: null, open: undefined, closes: null, opens: null, hours: null,
+        phone: null, website: null, mapsUrl: null, photos: []
+      };
+      item.tags = autoTags(item, [], cat);
+      item.headsUp = autoHeadsUp(item);
+      return item;
+    }
+    // Ask Google for the rest (rating, hours, photos…) in the background. If it fails, the simple one stays.
+    async function freshenShared(item) {
+      if (!item.shared || !GOOGLE_ON) return;
+      try {
+        const { Place } = await loadPlaces();
+        const [place] = await safeSearch(async () => {
+          const pl = new Place({ id: item.id, requestedLanguage: "en", requestedRegion: "ca" });
+          await pl.fetchFields({ fields: fieldList });
+          return [pl];
+        });
+        const fresh = place && placeToItem(place, item.cat, DOWNTOWN, true);
+        if (!fresh || fresh.key !== item.key) return;
+        if (gotItem === item) gotItem = fresh;
+        if (detailItem === item) { detailItem = fresh; if (currentScreen === "details") renderDetails(); }
+        if (gotItem === fresh) paintGot(fresh);
+        // If it was already added to Want to try, keep the fuller copy there
+        const i = wants.findIndex(w => w.key === fresh.key);
+        if (i >= 0 && wants[i].shared) { wants[i] = fresh; saveWants(); }
+      } catch (err) { console.warn("Couldn't get more about the shared place:", err); }
+    }
+    let gotFrom = "";
+    function paintGot(item) {
+      document.getElementById("gp-name").textContent = item.name;
+      document.getElementById("gp-type").textContent = item.type || CATEGORY_LABEL[item.cat] || "";
+      document.getElementById("gp-address").textContent = item.address && item.address !== SAMPLE_ADDRESS ? item.address : "";
+      const want = document.getElementById("gp-want");
+      const already = isWant(item);
+      want.disabled = already;
+      want.lastChild.textContent = already ? " On our Want to try list ✓" : " Add to Want to try";
+      document.getElementById("gp-open").hidden = !isSetupDone();   // Details opens once setup is done
+    }
+    function openGot(s, item) {
+      gotItem = item;
+      const from = s.from || (buddyNamed() ? people.her.name : "");
+      document.getElementById("gp-title").textContent = from ? `${from} sent you a plan!` : "Your buddy sent you a plan!";
+      const msg = document.getElementById("gp-msg");
+      msg.textContent = s.message;
+      msg.hidden = !s.message;
+      paintGot(item);
+      gotSheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      setMood(document.getElementById("gp-cat"), "excited", true);
+      playSound("ding");
+      document.getElementById("gp-want").focus({ preventScroll: true });
+      freshenShared(item);
+    }
+    function closeGot() {
+      if (gotSheet.hidden) return;
+      gotItem = null;
+      gotSheet.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+    document.getElementById("gp-want").addEventListener("click", () => {
+      if (!gotItem) return;
+      if (!isWant(gotItem)) toggleWant(gotItem);
+      paintGot(gotItem);
+    });
+    document.getElementById("gp-open").addEventListener("click", () => {
+      const item = gotItem;
+      closeGot();
+      if (item) openDetails(item);
+    });
+    document.getElementById("gp-close").addEventListener("click", closeGot);
+    gotSheet.addEventListener("click", e => { if (e.target === gotSheet) closeGot(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !gotSheet.hidden) closeGot(); });
+
+    // Called once at start: takes ?plan=… out of the address (so a reload doesn't show it again) and shows the card
+    function checkSharedPlanLink() {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("plan")) return;
+      const code = params.get("plan");
+      params.delete("plan");
+      const rest = params.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+      const s = readSharedPlan(code);
+      const item = s && sharedItem(s);
+      if (!item) { toast("That plan link looks broken. Ask for a new one!"); return; }
+      openGot(s, item);
+    }
+
     // ---------- Start ----------
     fillIcons(document);
     updateModeBadge();
@@ -8154,6 +8415,7 @@
       if (isSetupDone() && shortcut === "surprise") surpriseFromHome();
       if (isSetupDone() && shortcut === "stayin") { plan.where = "in"; savePlan(); go("stayin"); }
     }
+    checkSharedPlanLink();   // opened from a "Send to buddy" link?
     fillScotchies();
     loadScotchie();   // Scotchie's moods
     loadScenes();     // the loading scenes
@@ -8174,7 +8436,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "87a622cdd3d8"; // set by publish.sh
+    const APP_VERSION = "aac8ece065e8"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

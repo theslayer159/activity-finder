@@ -280,6 +280,20 @@
     .sc-say.gold { background: #FFF6CC; border-color: #C99A06; color: #6B4E00; }
     .sc-say.gold::after { border-bottom-color: #C99A06; }
     .sc-say.gold.above::after { border-top-color: #C99A06; }
+    .sc-say.purr { font-style: italic; color: var(--coral); border-color: var(--coral); padding: 4px 10px; font-size: 0.85rem; }
+    .sc-say.purr::after { border-bottom-color: var(--coral); }
+    .sc-say.purr.above::after { border-top-color: var(--coral); }
+    /* Petting Scotchie (3 quick taps): little hearts float up */
+    .sc-heart {
+      position: fixed; z-index: 44; pointer-events: none; color: var(--coral);
+      font-size: var(--size, 18px); line-height: 1; margin-left: -0.5em;
+      animation: sc-heart-up 1.4s ease-out var(--delay, 0s) both;
+    }
+    @keyframes sc-heart-up {
+      0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+      20%  { opacity: 1; transform: translate(calc(var(--dx, 0px) * 0.3), -14px) scale(1); }
+      100% { transform: translate(var(--dx, 0px), -70px) scale(0.8); opacity: 0; }
+    }
     /* Golden Scotchie */
     .scotchie.golden { position: relative; }
     .scotchie.golden > svg, .scotchie.golden > img {
@@ -294,6 +308,7 @@
     @keyframes sc-sparkle { from { transform: scale(0.6) rotate(-15deg); opacity: 0.5; } to { transform: scale(1.2) rotate(15deg); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
       .scotchie, .scotchie * { animation: none !important; }
+      .sc-heart { display: none; }
     }
     .nap-line { display: inline-flex; align-items: center; gap: 6px; }
 
@@ -3109,6 +3124,28 @@
       moodFor(cat, "judging");
       scotchieSay(cat, SASS_LINES[i]);
     }
+    // Petting: 3 quick taps on a big Scotchie make him purr (heart eyes, hearts, a tiny buzz)
+    function petScotchie(cat) {
+      moodFor(cat, "love", 2000);
+      scotchieSay(cat, "purr…", false, 2000);
+      if (sayEl) sayEl.classList.add("purr");
+      try { if (navigator.vibrate) navigator.vibrate([30, 40, 30, 40, 30]); } catch { /* not on this phone */ }
+      if (reduceMotion()) return;
+      const c = cat.getBoundingClientRect();
+      for (let i = 0; i < 5; i++) {
+        const h = document.createElement("span");
+        h.className = "sc-heart";
+        h.textContent = "♥";
+        h.setAttribute("aria-hidden", "true");
+        h.style.left = (c.left + c.width * (0.25 + Math.random() * 0.5)) + "px";
+        h.style.top = (c.top + c.height * 0.3) + "px";
+        h.style.setProperty("--dx", Math.round(Math.random() * 40 - 20) + "px");
+        h.style.setProperty("--size", (14 + Math.random() * 10) + "px");
+        h.style.setProperty("--delay", (i * 0.15) + "s");
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 2200);
+      }
+    }
     document.addEventListener("click", e => {
       const cat = e.target.closest && e.target.closest(".scotchie");
       if (!cat) return;
@@ -3123,6 +3160,9 @@
       cat.classList.remove("wiggle");
       void cat.offsetWidth;            // restart the wiggle if tapped again
       cat.classList.add("wiggle");
+      if (n === 3 && now - t[0] <= 1500 && cat.getBoundingClientRect().width >= 60 && !cat.classList.contains("love-pop")) {
+        petScotchie(cat);
+      }
       if (n === 20) {
         t.length = 0;
         moodFor(cat, "judging");
@@ -7732,7 +7772,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "36a017c68db5"; // set by publish.sh
+    const APP_VERSION = "57dbc22ee18a"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

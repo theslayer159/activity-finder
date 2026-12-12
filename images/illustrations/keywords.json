@@ -895,8 +895,14 @@
   ],
   "martini": [
    "martini",
-   "speakeasy",
    "hotel bar"
+  ],
+  "speakeasy": [
+   "speakeasy",
+   "hidden bar",
+   "secret bar",
+   "bar clandestin",
+   "bar caché"
   ],
   "tropical": [
    "tiki",
@@ -1031,6 +1037,7 @@
   "bubbletea": "Bubble tea",
   "salad": "Healthy bowl",
   "cocktail": "Cocktails",
+  "speakeasy": "Speakeasy",
   "beer": "Pub",
   "wine": "Wine bar",
   "popcorn": "Cinema",
@@ -1521,7 +1528,8 @@
   "farm",
   "sugarshack",
   "xmas",
-  "festival"
+  "festival",
+  "speakeasy"
  ],
  "_howTo": "Pick the most specific drawing whose keyword appears in the place name (world and extra keywords count too). Otherwise use typeFallbacks for the place's Google type: each entry is a list; a plain name is a family (rotate through its variations), 'family:drawing' means that exact drawing, 'world:x' or 'extra:x' means that single drawing. Rotate so neighbouring cards differ. Only if nothing matches, use the 'restaurant' family. Never show a blank tile."
 }

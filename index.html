@@ -850,6 +850,12 @@
     .info-list .ic { color: var(--coral); margin-top: 2px; }
     .info-list small { display: block; color: var(--muted); font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .btn.white { background: #fff; color: var(--text); border: 2px solid var(--border); --sh: var(--border); }
+    /* "Hidden gem 🤫" once we've tagged the bar */
+    .btn.white.gem-on { border-color: var(--coral); color: var(--coral); --sh: var(--coral); }
+    /* A tile that shows a drawing instead of a line icon (Hidden bars) */
+    .tile .tile-icon.tile-art { background: #E6E9FB; }
+    .tile .tile-icon.tile-art img { width: 38px; height: 38px; object-fit: contain; }
+    .speakeasy-chip { background: #2E2A47; color: #fff; }
     .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     /* ============================================================
@@ -1977,6 +1983,7 @@
 
         <h1 class="title" id="d-name"></h1>
         <p class="sub" id="d-sub"></p>
+        <div class="mini-chips" id="d-badges" hidden><span class="mini-chip speakeasy-chip">🤫 Speakeasy</span></div>
         <div class="d-metro" id="d-metro" hidden></div>
 
         <div class="stat-boxes" id="d-stats"></div>
@@ -2001,6 +2008,7 @@
             <button class="btn white" id="d-web"><span data-icon="globe"></span> Website</button>
             <button class="btn white" id="d-call"><span data-icon="phone"></span> Call</button>
           </div>
+          <button class="btn white" id="d-gem" hidden aria-pressed="false">Hidden gem 🤫</button>
           <button class="btn coral" id="d-ideas"><span data-icon="search"></span> Get ideas online</button>
           <button class="btn white" id="d-next">Not feeling it — next idea <span data-icon="arrow"></span></button>
         </div>
@@ -2349,6 +2357,7 @@
       setupDone:   "activityFinder.setupDone",  // "yes" once welcome + tastes are done
       favs:        "activityFinder.favourites", // hearted ideas and places
       wants:       "activityFinder.wantToTry",  // bookmarked places: our "Want to try" list
+      gems:        "activityFinder.hiddenGems", // bars we tagged "Hidden gem" ourselves (shown in Hidden bars)
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
       plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
       passport:    "activityFinder.passport",   // Food passport: the last milestone Scotchie celebrated
@@ -2444,6 +2453,7 @@
       ["restaurants", "Restaurants", "utensils"],
       ["cafes", "Cafés & desserts", "coffee"],
       ["drinks", "Drinks", "glass"],
+      ["hidden", "Hidden bars", "glass", "Speakeasies & secret bars", null, "speakeasy"],
       ["cinema", "Cinema", "film"],
       ["classes", "Classes", "pencil"],
       ["shows", "Concerts & shows", "music"],
@@ -2502,7 +2512,7 @@
     const SAMPLE_SPOTS = {
       ramen: [45.5228, -73.5790], sichuan: [45.5075, -73.5605], burger: [45.5250, -73.5995],
       sushi: [45.5070, -73.5560], poke: [45.5005, -73.5710], dessert: [45.5260, -73.5850],
-      cocktail: [45.4930, -73.5600], bowling: [45.5435, -73.5880], cinema: [45.5030, -73.5720],
+      cocktail: [45.4930, -73.5600], speakeasy: [45.5045, -73.5560], bowling: [45.5435, -73.5880], cinema: [45.5030, -73.5720],
       pottery: [45.5450, -73.6250], lookout: [45.5040, -73.5875], museum: [45.5050, -73.5520],
       jazz: [45.5085, -73.5660], spa: [45.4990, -73.5510]
     };
@@ -2528,6 +2538,9 @@
       { id: "cocktail",name: "[Sample] Cocktail bar",     cat: "drinks",      type: "Cocktail bar",     area: "Griffintown",
         km: 2.1, rating: 4.5, reviews: 520, price: 3, open: true,  closes: "2 am",     hours: "Every day, 5 pm – 2 am",
         tags: ["lively", "fancy"], headsUp: ["Can get loud after 10 pm"] },
+      { id: "speakeasy", name: "[Sample] Speakeasy",      cat: "hidden",      type: "Cocktail bar",     area: "Old Montreal",
+        km: 1.4, rating: 4.7, reviews: 610, price: 2, open: true,  closes: "3 am",     hours: "Every day, 6 pm – 3 am",
+        tags: ["fancy", "chill"], headsUp: ["Look for the unmarked door"], speakeasy: true },
       { id: "bowling", name: "[Sample] Bowling & arcade", cat: "games",       type: "Bowling & arcade", area: "Rosemont",
         km: 4.8, rating: 4.1, reviews: 1500, price: 2, open: true,  closes: "midnight", hours: "Every day, 11 am – midnight",
         tags: ["games", "active", "lively"], headsUp: [] },
@@ -2749,7 +2762,7 @@
     };
     const GUESS_BY_TYPE = {};
     Object.entries(PRICE_GUESS).forEach(([lv, types]) => types.forEach(t => { GUESS_BY_TYPE[t] = Number(lv); }));
-    const GUESS_BY_CAT = { restaurants: 2, cafes: 1, drinks: 2, cinema: 2, classes: 3, shows: 3, museums: 2, games: 2,
+    const GUESS_BY_CAT = { restaurants: 2, cafes: 1, drinks: 2, hidden: 3, cinema: 2, classes: 3, shows: 3, museums: 2, games: 2,
       outdoors: 1, spa: 3, cheapeats: 1 };
     function priceGuess(item) {
       if (item.kind !== "out" || item.price != null || item.priceRange || usuallyFree(item)) return null;
@@ -3155,7 +3168,7 @@
     // When no type matches, a non-restaurant category still gets a fitting drawing
     // (a bowling alley should never get a restaurant drawing)
     const CATEGORY_ART = {
-      cafes: ["coffee"], drinks: ["beer", "cocktail", "wine"], cinema: ["popcorn"], classes: ["painting", "pottery", "cooking"],
+      cafes: ["coffee"], drinks: ["beer", "cocktail", "wine"], hidden: ["x:speakeasy", "cocktail"], cinema: ["popcorn"], classes: ["painting", "pottery", "cooking"],
       shows: ["music", "comedy", "extra:theatre"], museums: ["museum"], games: ["arcade", "bowling", "extra:billiards"],
       outdoors: ["park", "extra:picnic"], spa: ["extra:nordic", "spa"],
       parks: ["park", "extra:garden", "extra:picnic"], lookouts: ["extra:lookout"], galleries: ["museum", "painting"],
@@ -3182,6 +3195,10 @@
         const probe = ART.drawings.find(n => !ART.files[n]);
         ART.ext = probe ? await findImageType(probe) : "png";
         ART.ready = ART.drawings.length > 0 && ART.ext !== null;
+        // If the speakeasy drawing's file isn't there (yet), speakeasies borrow the cocktail drawing
+        if (ART.ready && ART.family.speakeasy && !(await canLoadImage(artUrl("speakeasy")))) {
+          ART.files.speakeasy = ART.files.cocktail || "cocktail." + ART.ext;
+        }
       } catch (err) {
         console.info("Drawings not available, using icons instead:", err.message);
       }
@@ -3238,6 +3255,15 @@
       ART.drawings = [...all];
     }
 
+    // Does this picture load? (true / false)
+    function canLoadImage(url) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      });
+    }
     // Tries png, webp, svg and jpg until one loads
     function findImageType(name) {
       const exts = ["png", "webp", "svg", "jpg"];
@@ -3312,6 +3338,9 @@
           ? expandArt(["x:" + item.drawing])
           : expandArt(STAY_IN_ART[item.id] || STAY_IN_ART_BY_ICON[item.icon] || ["popcorn"]);
         result = { mode: "rotate", options: options.length ? options : backup() };
+      } else if (isSpeakeasy(item) && expandArt(["x:speakeasy"]).length) {
+        // Speakeasies (found by the Hidden bars search, or tagged "Hidden gem" by us) get the speakeasy drawing
+        result = { mode: "exact", options: expandArt(["x:speakeasy", "cocktail"]) };
       } else {
         let name = nameMatch(plain(cleanName(item.name) + (item.sample ? " " + item.type : "")));
         const byType = typeMatch(item) || expandArt(CATEGORY_ART[item.cat]);
@@ -3913,11 +3942,12 @@
     let catGridSet = "";
     function paintCatGrid() {
       const cats = visibleCategories();
-      const ids = cats.map(([id]) => id).join();
+      const ids = cats.map(([id]) => id).join() + (ART.ready ? " art" : "");
       if (ids === catGridSet) return;              // already showing these tiles
       catGridSet = ids;
-      catGrid.innerHTML = cats.map(([id, label, ic, extra]) =>
-        `<button class="tile" data-cat="${id}"><span class="tile-icon">${icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}</button>`).join("");
+      // A 6th entry (e.g. "speakeasy") shows that drawing in place of the line icon, once the drawings are loaded
+      catGrid.innerHTML = cats.map(([id, label, ic, extra, , art]) =>
+        `<button class="tile" data-cat="${id}"><span class="tile-icon${art && ART.ready ? " tile-art" : ""}">${art && ART.ready ? artHTML(art, ic) : icon(ic)}</span><b>${label}</b>${extra ? `<small>${extra}</small>` : ""}</button>`).join("");
     }
     catGrid.addEventListener("click", e => {
       const tile = e.target.closest(".tile");
@@ -4150,7 +4180,7 @@
       return items
         .map(item => ({ item, score: tasteScore(item) }))
         .filter(m => m.score !== null)
-        .map(m => ({ ...m, score: m.score + ratingNudge(m.item) }));
+        .map(m => ({ ...m, score: m.score + ratingNudge(m.item) + (isGem(m.item) ? 2 : 0) }));   // our hidden gems: small boost
     }
 
     // Stay in ideas that fit. Nothing given = only the budget (e.g. Surprise us from Home).
@@ -4219,7 +4249,22 @@
     // cats = which kinds of places (empty list = a mix of everything)
     async function goOutMatches(cats = activeCategories()) {
       const list = cats.length ? cats : anyCats();
-      return withScores(onePerChain(filterPlaces(await fetchPlaces(list))));
+      let places = filterPlaces(await fetchPlaces(list));
+      if (list.includes("hidden")) places = await withGemsNearby(places);
+      return withScores(onePerChain(places));
+    }
+    // Hidden bars: our own "Hidden gem" bars always show up when they're within the distance
+    // (and open, with "Open now"), even if Google's searches didn't find them. No extra Google search.
+    async function withGemsNearby(places) {
+      const have = new Set(places.map(p => p.key));
+      const center = chosenSpot() || (useSamples ? null : await getLocation());
+      const extra = gems.filter(g => !have.has(g.key)).map(g => {
+        const km = center && g.lat != null ? Math.round(kmBetween(center, g) * 100) / 100 : g.km;
+        // Saved weekly hours tell if it's open now (sample places keep their made-up answer)
+        const o = g.periods ? openInfo({ periods: g.periods }) : g.sample ? g : { open: undefined };
+        return { ...g, km, from: fromLabel(), open: o.open, closes: o.closes || null, opens: o.opens || null };
+      }).filter(g => (g.km == null || g.km * 1000 <= plan.radius) && (!plan.openNow || g.open !== false));
+      return [...places, ...extra];
     }
 
     const sortCost = item => costOf(item) ?? 9999;   // unknown prices go last
@@ -4306,6 +4351,9 @@
     const SEARCHES = {
       cafes:    [{ types: ["cafe", "coffee_shop", "bakery", "ice_cream_shop"] }, { query: "dessert shop" }],
       drinks:   [{ types: ["bar", "night_club"] }, { query: "cocktail bar" }],
+      // Google has no speakeasy type: 2 text searches (English and French words), bars only.
+      // Kept to 2 to go easy on the daily search limit. Our own "Hidden gem" bars are added too (see goOutMatches).
+      hidden:   [{ query: "speakeasy secret bar", barsOnly: true }, { query: "bar caché clandestin", barsOnly: true }],
       cinema:   [{ types: ["movie_theater"] }],
       classes:  [{ query: "pottery class" }, { query: "cooking class" }, { query: "painting class" }, { query: "dance class" }],
       shows:    [{ types: ["performing_arts_theater"] }, { query: "live music venue" }, { query: "comedy club" }],
@@ -4389,19 +4437,30 @@
           (cat === "restaurants" ? FOOD_SEARCHES[plan.foodStyle] : SEARCHES[cat]).map(recipe => ({ cat, recipe })));
         const settled = await Promise.allSettled(jobs.map(({ cat, recipe }) =>
           safeSearch(() => runSearch(Place, recipe, center, radius))
-            .then(places => places.map(p => placeToItem(p, cat, center)))));
+            .then(places => places.map(p => placeToItem(p, cat, center))
+              .filter(item => item && (!recipe.barsOnly || isBarPlace(item)))
+              .map(item => recipe.barsOnly ? { ...item, speakeasy: true } : item))));
         if (googleAuthFailed) throw new Error("API key not accepted");
         const worked = settled.filter(s => s.status === "fulfilled");
         settled.filter(s => s.status === "rejected").forEach(s => console.warn("A Google search failed:", s.reason));
         if (worked.length === 0) throw settled[0].reason;
         const unique = new Map();
-        worked.flatMap(s => s.value).forEach(item => { if (item && !unique.has(item.key)) unique.set(item.key, item); });
+        worked.flatMap(s => s.value).forEach(item => {
+          if (!item) return;
+          if (!unique.has(item.key)) unique.set(item.key, item);
+          else if (item.speakeasy) unique.get(item.key).speakeasy = true;   // found by Drinks and Hidden bars
+        });
         return [...unique.values()];
       })();
       searchCache.set(cacheKey, job);
       job.catch(() => searchCache.delete(cacheKey));   // don't remember failures
       return job;
     }
+
+    // Hidden bars keep only bars, cocktail bars and lounges (not restaurants, cafés or hotels with a bar)
+    const BAR_TYPES = ["bar", "cocktail_bar", "lounge_bar"];
+    const isBarPlace = item => BAR_TYPES.includes(item.primaryType) ||
+      (!/restaurant|cafe|coffee|bakery|hotel|lodging/.test(item.primaryType || "") && (item.types || []).some(t => BAR_TYPES.includes(t)));
 
     // ---------- Turning a Google place into one of our items ----------
     const PRICE_WORDS = { FREE: 0, INEXPENSIVE: 1, MODERATE: 2, EXPENSIVE: 3, VERYEXPENSIVE: 4 };
@@ -4511,7 +4570,7 @@
     const CATEGORY_TAGS = {
       classes: ["learning", "creative"], spa: ["chill", "quiet"], museums: ["learning", "quiet"],
       cinema: ["shows", "chill"], outdoors: ["active"], games: ["games"], shows: ["shows", "lively"],
-      drinks: ["lively"], cafes: ["chill"],
+      drinks: ["lively"], hidden: ["fancy"], cafes: ["chill"],
       parks: ["active", "chill"], lookouts: ["active", "quiet"], galleries: ["learning", "quiet"], markets: ["lively"],
       rinks: ["sporty", "active"], libraries: ["quiet", "learning"], streetart: ["creative", "active"]
     };
@@ -4732,9 +4791,34 @@
       startSurprise(wants.map(item => ({ item, score: 0 })), true);
     }
 
+    // ============================================================
+    // HIDDEN GEMS: bars we tagged ourselves ("Hidden gem 🤫" on Details). They count as speakeasies,
+    // always show up in Hidden bars searches nearby and get a small boost. Saved like favourites.
+    // ============================================================
+    let gems = readJSON(KEYS.gems) || [];
+    const isGem = item => gems.some(g => g.key === item.key);
+    const isSpeakeasy = item => !!item && item.kind === "out" && (!!item.speakeasy || isGem(item));
+    // Any bar: the Drinks and Hidden bars tiles, or a place Google calls a bar, pub, lounge or night club
+    const canBeGem = item => item.kind === "out" &&
+      (item.cat === "drinks" || item.cat === "hidden" || /bar|pub|lounge|night_club/.test(item.primaryType || ""));
+    function toggleGem(item) {
+      if (isGem(item)) {
+        gems = gems.filter(g => g.key !== item.key);
+        toast("Not a hidden gem any more");
+      } else {
+        gems = [item, ...gems];
+        toast("Our little secret! 🤫");
+        playSound("boop");
+      }
+      writeJSON(KEYS.gems, gems.map(({ photos, ...rest }) => rest));
+      artMatchCache.delete(item.key);   // its drawing may change to the speakeasy one
+      if (RENDER[currentScreen]) RENDER[currentScreen]();
+    }
+
     const findItem = key =>
       currentList.find(i => i.key === key) || STAY_IN.find(i => i.key === key) ||
-      PLACES.find(p => p.key === key) || favs.find(f => f.key === key) || wants.find(w => w.key === key);
+      PLACES.find(p => p.key === key) || favs.find(f => f.key === key) || wants.find(w => w.key === key) ||
+      gems.find(g => g.key === key);
 
     // Remember which drawing and tint each card showed, so Details starts with the same one
     const shownArt = new Map();   // key -> { name, tint }
@@ -4755,7 +4839,8 @@
              ${item.km != null ? `<span class="dist">${esc(distanceText(item))}</span>` : ""}
            </div>
            ${usuallyFree(item) ? `<div class="free-hint">${icon("tag")}${USUALLY_FREE}</div>` : ""}
-           ${metroChipHTML(item)}`
+           ${metroChipHTML(item)}
+           ${isSpeakeasy(item) ? `<div class="mini-chips"><span class="mini-chip speakeasy-chip">🤫 Speakeasy</span></div>` : ""}`
         : `<div class="result-desc">${esc(item.desc)}</div>
            <div class="mini-chips">
              <span class="mini-chip">${costText(item)}</span>
@@ -5512,6 +5597,12 @@
       sub.classList.toggle("type-line", out);
       if (out) sub.innerHTML = typeLineHTML(item, item.area);
       else sub.textContent = "Stay in · " + item.desc;
+      document.getElementById("d-badges").hidden = !isSpeakeasy(item);
+      const gem = document.getElementById("d-gem");
+      gem.hidden = !canBeGem(item);
+      gem.classList.toggle("gem-on", isGem(item));
+      gem.setAttribute("aria-pressed", isGem(item));
+      gem.textContent = isGem(item) ? "Our hidden gem 🤫 ✓" : "Hidden gem 🤫";
       const metroBox = document.getElementById("d-metro");
       metroBox.innerHTML = metroChipHTML(item);
       metroBox.hidden = !metroBox.innerHTML;
@@ -5577,6 +5668,7 @@
 
     document.getElementById("d-heart").addEventListener("click", e => toggleFav(detailItem, e.currentTarget));
     document.getElementById("d-mark").addEventListener("click", () => toggleWant(detailItem));
+    document.getElementById("d-gem").addEventListener("click", () => toggleGem(detailItem));
     // The place's name + address, for Google Maps searches ("Montreal" for sample places)
     const mapsQuery = item => cleanName(item.name) + (item.address && !item.sample ? ", " + item.address : ", Montreal");
     // A link to this exact place in Google Maps (or a search, for sample places)
@@ -6441,7 +6533,7 @@
       ]
     };
     const CUSTOM_CHIP = "Custom…";
-    const FOOD_CATS = ["restaurants", "cafes", "drinks"];
+    const FOOD_CATS = ["restaurants", "cafes", "drinks", "hidden"];
     // Which set of stakes fits this plan
     const stakeKind = p => !p ? "food" : p.item.kind === "in" ? "in" : FOOD_CATS.includes(p.item.cat) ? "food" : "activity";
     // A stake at a level: { name, head }. Custom: the typed text, "×2", "×3"… on each double (no limit).
@@ -7560,7 +7652,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "0d84a461afca"; // set by publish.sh
+    const APP_VERSION = "40cffcc9c245"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

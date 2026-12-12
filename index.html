@@ -82,6 +82,25 @@
     .sg-go { color: var(--coral); }
     .sg-trail { display: flex; gap: 0.25em; margin-top: 0.05em; }
     .sg-trail .paw { flex-shrink: 0; }
+    /* Title animations (gentle). walk = the paw prints appear one by one, left to right (~1 s),
+       when a screen opens or the title is tapped. sniff = every ~10 s while idle, the sniff lines
+       pulse outward once and "Go!" does a tiny hop. They use "scale"/"translate" so the paws keep their tilt. */
+    .sg-title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sg-go { display: inline-block; }
+    .sg-lines { transform-origin: 0 50%; }
+    @keyframes sg-paw-in { 0% { opacity: 0; scale: 0.4; } 60% { opacity: 1; scale: 1.15; } 100% { opacity: 1; scale: 1; } }
+    @keyframes sg-sniff { 0%, 100% { scale: 1; opacity: 1; } 40% { scale: 1.28 1.15; opacity: 0.75; } }
+    @keyframes sg-hop { 0%, 100% { translate: 0 0; } 35% { translate: 0 -0.12em; } 60% { translate: 0 0; } 78% { translate: 0 -0.03em; } }
+    .sg-title.walk .paw { animation: sg-paw-in 0.3s ease-out both; }
+    .sg-title.walk .paw:nth-child(2) { animation-delay: 0.17s; }
+    .sg-title.walk .paw:nth-child(3) { animation-delay: 0.34s; }
+    .sg-title.walk .paw:nth-child(4) { animation-delay: 0.51s; }
+    .sg-title.walk .paw:nth-child(5) { animation-delay: 0.68s; }
+    .sg-title.sniff .sg-lines { animation: sg-sniff 0.7s ease-in-out; }
+    .sg-title.sniff .sg-go { animation: sg-hop 0.6s ease-out 0.35s; }
+    @media (prefers-reduced-motion: reduce) {
+      .sg-title .paw, .sg-title .sg-lines, .sg-title .sg-go { animation: none !important; }
+    }
     .brand { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; }
     .brand .sg-title { font-size: 24px; }
     .welcome .sg-title { font-size: 40px; margin: 0 auto 6px; }
@@ -4951,6 +4970,27 @@
       "Testing which cushion is the best…"
     ];
     const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    // ---------- "Sniff & Go!" title animation (see the .sg-title CSS) ----------
+    // name = "walk" (paw prints appear one by one) or "sniff" (sniff lines pulse, "Go!" hops).
+    // Only the title that's showing (top bar, or the big one on Welcome). Nothing with reduce-motion.
+    function titleAnim(name) {
+      if (reduceMotion()) return;
+      const title = [...document.querySelectorAll(".sg-title")].find(t => t.offsetParent !== null);
+      if (!title) return;
+      title.classList.remove(name);
+      void title.offsetWidth;                // restart the animation if it's already playing
+      title.classList.add(name);
+    }
+    // Tapping the title: the paw prints walk again
+    document.addEventListener("click", e => { if (e.target.closest(".sg-title")) titleAnim("walk"); });
+    // Every ~10 seconds while nobody is touching the app: one sniff
+    let lastTouch = Date.now();
+    ["pointerdown", "keydown", "scroll", "wheel"].forEach(type =>
+      addEventListener(type, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
+    setInterval(() => {
+      if (!document.hidden && Date.now() - lastTouch >= 9000) titleAnim("sniff");
+    }, 10000);
     const shuffled = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     const sniffEl = document.getElementById("sniff");
     const sniffLine = document.getElementById("sniff-line");
@@ -7602,6 +7642,7 @@
       const hideTabs = name === "welcome" || name === "pays" || (["tastes", "share"].includes(name) && !isSetupDone());
       document.body.classList.toggle("no-tabs", hideTabs);
       document.body.classList.toggle("on-welcome", name === "welcome");
+      titleAnim("walk");                      // Scotchie's paw prints walk under the title
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes", "passport"].includes(name)) lastTab = name;
       if (["goout", "stayin", "results", "surprise"].includes(name)) lastTab = "home";
@@ -7652,7 +7693,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "40cffcc9c245"; // set by publish.sh
+    const APP_VERSION = "bc56aafba6d1"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

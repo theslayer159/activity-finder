@@ -1617,6 +1617,90 @@
     .send-link .ic { width: 18px; height: 18px; }
     .heart-btn.send-btn { top: 104px; }
     #w-list .result { min-height: 156px; }
+    /* "Add to a day out" on Want to try cards: under the send button */
+    .heart-btn.day-btn { top: 152px; color: var(--coral-ink); }
+    #w-list .result.has-day { min-height: 204px; }
+
+    /* DAY OUT: up to 5 stops in one day */
+    .do-top { display: grid; gap: 8px; }
+    .do-date-label { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
+    .do-summary { display: flex; flex-wrap: wrap; gap: 6px; }
+    .do-summary:empty { display: none; }
+    .do-chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 12px;
+      background: var(--yellow-soft); border: 1.5px solid var(--yellow); font-weight: 800; font-size: 0.9rem; }
+    .do-chip .ic { width: 16px; height: 16px; color: var(--coral-ink); }
+    .do-stops { margin-top: 16px; display: grid; }
+    .do-item { display: grid; }
+    .do-stop {
+      position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 6px 10px; align-items: start;
+      background: var(--card); border: 2px solid var(--border); border-radius: 20px; box-shadow: var(--lift); padding: 10px;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .do-stop.dragging { transform: scale(1.02); box-shadow: 0 8px 0 var(--border); border-color: var(--coral); z-index: 2; }
+    .do-stops.is-dragging .do-gap > * { visibility: hidden; }
+    .do-art { position: relative; width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; overflow: visible;
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .do-art img { width: 56px; height: 56px; object-fit: contain; pointer-events: none; }
+    .do-art > .ic { width: 28px; height: 28px; opacity: 0.6; }
+    .do-num { position: absolute; top: -6px; left: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--coral); color: var(--on-coral); font-weight: 800; font-size: 0.85rem; box-shadow: 0 2px 0 var(--coral-shadow); }
+    .do-grip { position: absolute; bottom: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--card); color: var(--muted); border: 1.5px solid var(--border); }
+    .do-grip .ic { width: 14px; height: 14px; }
+    .do-body { min-width: 0; display: grid; gap: 4px; }
+    .do-name { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .do-meta { color: var(--muted); font-weight: 700; font-size: 0.82rem; }
+    .do-time-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+    .do-time-row input[type="time"] { width: 9.5em; min-height: 44px; padding: 6px 10px; }
+    .do-time-note { color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+    .do-reset { margin: 0; min-height: 36px; padding: 4px 6px; font-size: 0.8rem; }
+    .do-warn { display: flex; align-items: flex-start; gap: 6px; padding: 6px 10px; border-radius: 12px;
+      background: var(--yellow-soft); font-weight: 700; font-size: 0.82rem; line-height: 1.3; }
+    .do-warn .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; color: #8A5A10; }
+    .do-tools { display: grid; gap: 2px; }
+    .do-tool { width: 44px; height: 40px; border: none; border-radius: 12px; background: var(--cream); color: var(--text);
+      display: grid; place-items: center; }
+    .do-tool .ic { width: 20px; height: 20px; }
+    .do-tool:disabled { opacity: 0.3; }
+    .do-tool.x { color: var(--coral-ink); }
+    /* Between two stops: a dotted path with the travel estimate */
+    .do-gap { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 0 40px; padding: 10px 0 10px 18px;
+      border-left: 3px dotted var(--border); font-weight: 800; font-size: 0.88rem; color: var(--muted); }
+    .do-gap .ic { width: 18px; height: 18px; color: var(--coral-ink); }
+    .do-gap-text { display: inline-flex; align-items: center; gap: 6px; }
+    .do-dir { color: var(--coral-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px;
+      min-height: 32px; display: inline-flex; align-items: center; }
+    .do-full { text-align: center; color: var(--muted); font-weight: 700; margin: 12px 0 0; }
+    #do-empty { margin-top: 0; }
+    /* The two sheets: a list of choices */
+    .day-pick-list { display: grid; gap: 8px; margin-top: 10px; }
+    .day-pick-list:empty { display: none; }
+    .day-pick {
+      width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left;
+      background: var(--card); border: 2px solid var(--border); border-radius: 16px; box-shadow: 0 3px 0 var(--border);
+      padding: 8px 12px 8px 8px; color: var(--text);
+    }
+    .day-pick:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+    .day-pick:disabled { opacity: 0.55; }
+    .day-pick .plan-art { width: 48px; height: 48px; border-radius: 12px; }
+    .day-pick .plan-art img { width: 42px; height: 42px; }
+    .day-pick b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .day-pick small { display: block; color: var(--muted); font-weight: 700; font-size: 0.8rem; overflow-wrap: anywhere; }
+    .st-none { margin: 12px 4px 0; font-weight: 700; color: var(--muted); text-align: center; }
+    /* Our plans: Day out cards (a little stack of the stops' drawings) */
+    .plan-card.dayout-card { background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 4px 0 var(--yellow-shadow); }
+    .plan-card.dayout-card.past { opacity: 0.75; }
+    .dayout-stack { position: relative; width: 64px; height: 64px; }
+    .dayout-stack .plan-art { position: absolute; width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--card); }
+    .dayout-stack .plan-art img { width: 38px; height: 38px; }
+    .dayout-stack .plan-art .ic { width: 20px; height: 20px; }
+    .dayout-stack .plan-art:nth-child(1) { left: 0; top: 0; z-index: 3; }
+    .dayout-stack .plan-art:nth-child(2) { left: 9px; top: 9px; z-index: 2; }
+    .dayout-stack .plan-art:nth-child(3) { left: 18px; top: 18px; z-index: 1; }
+    .dayout-kicker { display: inline-flex; align-items: center; gap: 4px; color: var(--coral-ink); font-weight: 800; font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.05em; }
+    .dayout-kicker .ic { width: 14px; height: 14px; }
+    .dayout-stops { grid-column: 2 / -1; color: var(--muted); font-weight: 700; font-size: 0.8rem; overflow-wrap: anywhere; }
     .got-top { text-align: center; }
     .got-top .scotchie { width: 110px; margin: 0 auto; }
     .got-top h2 { margin: 4px 0 10px; font-family: var(--heading); font-weight: 700; font-size: 1.5rem; overflow-wrap: anywhere; }
@@ -2025,6 +2109,7 @@
           <div class="btn-stack">
             <button class="btn coral" id="h-find"><span data-icon="search"></span> Find something</button>
             <button class="btn yellow" id="h-surprise"><span data-icon="dice"></span> Surprise us!</button>
+            <button class="btn white" id="h-dayout"><span data-icon="route"></span> Plan a day out</button>
           </div>
           <!-- Only shown when the Want to try list has at least 2 places -->
           <button class="link-btn" id="h-surprise-wants" hidden><span data-icon="bookmark"></span> From our want-to-try list</button>
@@ -2307,6 +2392,7 @@
             <button class="btn white" id="d-call"><span data-icon="phone"></span> Call</button>
           </div>
           <button class="btn white" id="d-send" hidden><span data-icon="send"></span> <span class="send-to-text">Send to your buddy</span></button>
+          <button class="btn white" id="d-dayout" hidden><span data-icon="route"></span> Add to a day out</button>
           <button class="btn white" id="d-gem" hidden aria-pressed="false">Hidden gem 🤫</button>
           <button class="btn coral" id="d-ideas"><span data-icon="search"></span> Get ideas online</button>
           <button class="btn white" id="d-next">Not feeling it — next idea <span data-icon="arrow"></span></button>
@@ -2340,6 +2426,7 @@
         <button class="btn white" id="s-again"><span data-icon="dice"></span> Nah, spin again</button>
         <button class="link-btn" id="s-details">See all the details</button>
         <button class="link-btn send-link" id="s-send" hidden><span data-icon="send"></span> <span class="send-to-text">Send to your buddy</span></button>
+        <button class="link-btn send-link" id="s-dayout" hidden><span data-icon="route"></span> Add to a day out</button>
       </div>
     </section>
 
@@ -2498,6 +2585,10 @@
         <span data-icon="arrow"></span>
       </button>
       <div class="card pays-board" id="p-board" hidden></div>
+      <div id="p-days-box" hidden>
+        <h2 class="plan-section">Day outs</h2>
+        <div class="plan-list" id="p-days"></div>
+      </div>
       <div id="p-up-box">
         <h2 class="plan-section">Coming up</h2>
         <div class="plan-list" id="p-up"></div>
@@ -2512,6 +2603,32 @@
         <p>When you find something you both like, tap "Let's do it!" and I'll keep your ticket right here.</p>
         <button class="btn yellow" id="p-surprise"><span data-icon="dice"></span> Surprise us!</button>
       </div>
+    </section>
+
+    <!-- ======================= DAY OUT: a plan with up to 5 stops in one day ======================= -->
+    <section id="screen-dayout" class="screen">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <h1 class="title">Our day out</h1>
+      </div>
+      <div class="card do-top">
+        <label class="do-date-label" for="do-date">Which day?</label>
+        <input type="date" id="do-date" />
+        <div class="do-summary" id="do-summary"></div>
+      </div>
+      <div class="do-stops" id="do-stops"></div>
+      <div class="card fav-empty" id="do-empty">
+        <div class="scotchie" data-mood="peeking"></div>
+        <div>
+          <h3>No stops yet</h3>
+          <p>Add up to 5 places and I'll plan the times and the travel between them. Pick from our lists, or tap "Add to a day out" on any place.</p>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button class="btn yellow" id="do-add"><span data-icon="plus"></span> Add a stop</button>
+      </div>
+      <p class="do-full" id="do-full" hidden>That's 5 stops: a full day! Remove one to add another.</p>
+      <button class="link-btn quiet" id="do-cancel">Cancel this day out</button>
     </section>
 
     <!-- ======================= FOOD PASSPORT (its own tab, and from Our plans) ======================= -->
@@ -2649,6 +2766,33 @@
     </div>
   </div>
 
+  <!-- "ADD TO A DAY OUT": pick one of our day outs, or start a new one -->
+  <div class="when-sheet day-sheet" id="daysheet" role="dialog" aria-modal="true" aria-labelledby="ds-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="ds-cat" data-mood="happy" aria-hidden="true"></div>
+        <div><h2 id="ds-title">Add to a day out</h2><p class="when-name" id="ds-name"></p></div>
+        <button class="when-x" id="ds-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="day-pick-list" id="ds-list"></div>
+      <button class="btn coral" id="ds-new"><span data-icon="plus"></span> Start a new day out</button>
+    </div>
+  </div>
+
+  <!-- "ADD A STOP" (on the Day out screen): from our Want to try list and Favourites -->
+  <div class="when-sheet day-sheet" id="stopsheet" role="dialog" aria-modal="true" aria-labelledby="st-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="st-cat" data-mood="thinking" aria-hidden="true"></div>
+        <div><h2 id="st-title">Add a stop</h2><p class="when-name">From our want-to-try list and favourites</p></div>
+        <button class="when-x" id="st-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="day-pick-list" id="st-list"></div>
+      <p class="st-none" id="st-none" hidden>Nothing to pick yet! Bookmark or heart some places to go out to, or find something new.</p>
+      <button class="btn white" id="st-find"><span data-icon="search"></span> Find a place</button>
+    </div>
+  </div>
+
   <!-- "SAM SENT YOU A PLAN!" (opened from a link a buddy sent) -->
   <div class="when-sheet got-sheet" id="gotsheet" role="dialog" aria-modal="true" aria-labelledby="gp-title" hidden>
     <div class="when-card">
@@ -2733,6 +2877,7 @@
       gems:        "activityFinder.hiddenGems", // bars we tagged "Hidden gem" ourselves (shown in Hidden bars)
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
       plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
+      dayOuts:     "activityFinder.dayOuts",    // Day outs: up to 5 stops in one day (Our plans)
       passport:    "activityFinder.passport",   // Food passport: the last milestone Scotchie celebrated
       sound:       "activityFinder.sound",      // "on" when sounds are switched on (off by default)
       oldProfiles: "activityFinder.profiles",   // from the first version (read only)
@@ -2798,7 +2943,12 @@
       passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3.5"/><path d="M9 17h6"/>',
       metro:   '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8 21l2-4M16 21l-2-4"/>',
       bookmark:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.6L5.5 21V4.5a1 1 0 0 1 1-1z"/>',
-      plus:    '<path d="M12 5v14M5 12h14"/>'
+      plus:    '<path d="M12 5v14M5 12h14"/>',
+      route:   '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>',
+      walk:    '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3"/><path d="M8 11l3-3 3 2 2 3"/><path d="M12 15l-1-4"/>',
+      up:      '<path d="M6 15l6-6 6 6"/>',
+      down:    '<path d="M6 9l6 6 6-6"/>',
+      grip:    '<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>'
     };
     // Line icons that come from a file (images/icons/…): name -> the drawing's SVG code, once loaded
     const FILE_ICONS = {};
@@ -5364,6 +5514,11 @@
         const item = wants.find(w => w.key === card.dataset.key);
         if (canSend(item)) card.insertAdjacentHTML("beforeend",
           `<button class="heart-btn send-btn" aria-label="${esc(sendToText())}">${icon("send")}</button>`);
+        if (canDayOut(item)) {
+          card.classList.add("has-day");
+          card.insertAdjacentHTML("beforeend",
+            `<button class="heart-btn day-btn" aria-label="Add to a day out">${icon("route")}</button>`);
+        }
       });
       document.getElementById("w-empty").hidden = wants.length > 0;
       document.getElementById("w-meta").textContent = wants.length ? wants.length : "";
@@ -5376,6 +5531,8 @@
     wantList.addEventListener("click", e => {
       const send = e.target.closest(".send-btn");
       if (send) { openSend(wants.find(w => w.key === send.closest(".result").dataset.key)); return; }
+      const day = e.target.closest(".day-btn");
+      if (day) { openAddDay(wants.find(w => w.key === day.closest(".result").dataset.key)); return; }
       handleListClick(e, key => wants.find(w => w.key === key));
     });
     wantList.addEventListener("keydown", e => handleListKey(e, key => wants.find(w => w.key === key)));
@@ -6116,6 +6273,7 @@
 
       document.getElementById("d-name").textContent = item.name;
       document.getElementById("d-send").hidden = !canSend(item);
+      document.getElementById("d-dayout").hidden = !canDayOut(item);
       const sub = document.getElementById("d-sub");
       sub.classList.toggle("type-line", out);
       if (out) sub.innerHTML = typeLineHTML(item, item.area);
@@ -6439,6 +6597,7 @@
       sCard.hidden = false;
       document.getElementById("s-buttons").hidden = false;
       document.getElementById("s-send").hidden = !canSend(item);
+      document.getElementById("s-dayout").hidden = !canDayOut(item);
       document.getElementById("s-art").hidden = false;
       paintSurpriseArt();
       setMood(sFace, "excited", animated);              // ta-da! (bounces again on every reveal)
@@ -7465,9 +7624,10 @@
         document.getElementById("p-up").innerHTML = `<div class="plans-nothing">${scotchieHTML("sleepy", "mini", true)}
           <p>Nothing coming up. I'm getting bored!</p><button class="link-btn" data-surprise>Surprise us!</button></div>`;
       }
+      const days = renderDayCards();
       document.getElementById("p-up-box").hidden = !plans.length;
       document.getElementById("p-been-box").hidden = !been.length;
-      document.getElementById("p-empty").hidden = plans.length > 0;
+      document.getElementById("p-empty").hidden = plans.length > 0 || days > 0;
       document.getElementById("p-passport").hidden = !plans.length;
       document.getElementById("p-passport-text").textContent = passportCountText();
       renderPaysBoard();
@@ -7506,7 +7666,9 @@
     // The "Our plans" button on Favourites: "2 coming up · 1 been there"
     function plansSummary() {
       const up = plans.filter(p => !isPast(p)).length, been = plans.length - up;
-      const bits = [up ? up + " coming up" : "", been ? been + " been there" : ""].filter(Boolean);
+      const days = dayOuts.filter(d => d.stops.length && !dayIsPast(d)).length;
+      const bits = [up ? up + " coming up" : "", days ? days + (days > 1 ? " day outs" : " day out") : "",
+                    been ? been + " been there" : ""].filter(Boolean);
       document.getElementById("f-plans-text").textContent = bits.length ? bits.join(" · ") : "Dates you said yes to";
     }
 
@@ -8267,15 +8429,436 @@
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !levelUp.hidden) closeLevelUp(); });
 
     // ============================================================
+    // DAY OUT: up to 5 stops in one day, with times and travel worked out for us.
+    // A day out = { id, date "2026-12-20", start "11:00" (the first stop's time), made,
+    //   stops: [{ item (a copy, without photos), art, time (only when we changed it ourselves) }] }
+    // Everything is worked out from what we already have (distances, metro stations, price levels,
+    // opening hours): no Google requests. Saved on the phone like plans.
+    // ============================================================
+    const DAYOUT_MAX = 5;
+    let dayOuts = readJSON(KEYS.dayOuts) || [];
+    let dayId = null;                       // the day out the Day out screen shows
+    const saveDayOuts = () => writeJSON(KEYS.dayOuts, dayOuts);
+    const currentDay = () => dayOuts.find(d => d.id === dayId);
+    const canDayOut = item => !!item && item.kind === "out";
+    const dayIsPast = d => d.date < dateValue(new Date());
+    const minOf = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+    const hhmmOf = min => { const m = ((min % 1440) + 1440) % 1440; return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); };
+    const dayAt = (d, min) => new Date(planStart({ date: d.date, time: "00:00" }).getTime() + min * 60000);
+    // "1 h 30" / "45 min"
+    const lengthText = min => min < 60 ? min + " min" : Math.floor(min / 60) + " h" + (min % 60 ? " " + pad2(min % 60) : "");
+
+    // How long we usually stay: meal 1 h 30, café / dessert 45 min, bar 1 h 30, anything else (an activity) 2 h
+    function stayOf(item) {
+      const t = item.primaryType || "";
+      if (/cafe|coffee|bakery|ice_cream|dessert|donut|tea_house|juice|confectionery|chocolate|bagel/.test(t)) return { min: 45, what: "café stop" };
+      if (/bar|pub|lounge|night_club|brewery|winery|brewpub/.test(t)) return { min: 90, what: "drinks" };
+      if (/restaurant|food|meal|diner|steak|pizza|sandwich|deli|bistro|brunch|breakfast|buffet/.test(t)) return { min: 90, what: "meal" };
+      if (item.cat === "cafes") return { min: 45, what: "café stop" };
+      if (item.cat === "drinks" || item.cat === "hidden") return { min: 90, what: "drinks" };
+      if (item.cat === "restaurants" || item.cat === "cheapeats") return { min: 90, what: "meal" };
+      return { min: 120, what: "activity" };
+    }
+
+    // Getting from one stop to the next, from the distance only (straight line, like the metro chips).
+    // Under ~1.2 km: walk. Otherwise the metro (walk to the nearest station, ride, walk from the station).
+    // Far from any station: bus. Unknown spot (sample places): 20 min, "travel time unknown".
+    const STREET_DETOUR = 1.25;             // streets are never a straight line
+    const METRO_M_PER_MIN = 550;            // about 33 km/h with the stops
+    function travelBetween(a, b) {
+      if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) {
+        return { mode: "unknown", mins: 20, text: "Travel time unknown" };
+      }
+      const m = kmBetween(a, b) * 1000;
+      const walk = Math.max(1, Math.ceil(m * STREET_DETOUR / WALK_M_PER_MIN));
+      const walking = { mode: "walk", mins: walk, text: walk + " min walk" };
+      if (m < 1200) return walking;
+      const sa = nearestMetro(a), sb = nearestMetro(b);
+      if (sa && sb && sa.name !== sb.name && sa.mins <= 20 && sb.mins <= 20) {
+        const [aLat, aLng] = METRO_STATIONS[sa.name], [bLat, bLng] = METRO_STATIONS[sb.name];
+        const rideM = kmBetween({ lat: aLat, lng: aLng }, { lat: bLat, lng: bLng }) * 1000;
+        const shared = sa.lines.find(l => sb.lines.includes(l));
+        const mins = sa.mins + sb.mins + 4 + Math.ceil(rideM / METRO_M_PER_MIN) + (shared ? 0 : 5);   // 4 = waiting, 5 = changing lines
+        if (walk <= 25 && walk <= mins) return walking;
+        return { mode: "metro", mins, text: `metro, about ${mins} min`,
+                 lines: shared ? [shared] : [sa.lines[0], sb.lines[0]], from: sa.name, to: sb.name };
+      }
+      if (walk <= 25) return walking;
+      const mins = Math.ceil(m * 1.3 / 300) + 8;          // a bus at ~18 km/h, plus waiting
+      return { mode: "bus", mins, text: `bus, about ${mins} min` };
+    }
+    // Google Maps directions between two stops (a plain link: free, opens in a new tab)
+    function directionsLink(a, b, mode) {
+      let url = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(mapsQuery(a)) +
+        "&destination=" + encodeURIComponent(mapsQuery(b)) + "&travelmode=" + (mode === "walk" ? "walking" : "transit");
+      if (a.google) url += "&origin_place_id=" + encodeURIComponent(a.id);
+      if (b.google) url += "&destination_place_id=" + encodeURIComponent(b.id);
+      return url;
+    }
+
+    // Rough cost per person: price level ($ = 15, $$ = 30, $$$ = 60, $$$$ = 100), else Google's
+    // price range (low end), else free-friendly = 0, else the usual level for that kind of place.
+    const PER_PERSON = [0, 15, 30, 60, 100];
+    function perPerson(item) {
+      if (item.price != null) return PER_PERSON[item.price] || 0;
+      const r = item.priceRange;
+      if (r && (r.start || r.end)) return r.start || r.end;
+      if (usuallyFree(item)) return 0;
+      const guess = priceGuess(item);
+      return guess ? PER_PERSON[guess] : 0;
+    }
+
+    // The whole day: each stop's time (ours, or suggested = previous stop's end + travel, rounded up to 5 min),
+    // how long we stay, the travel before it, and whether it might be closed then.
+    // Times are minutes from midnight of the day (past 1440 = after midnight).
+    function daySchedule(d) {
+      const rows = [];
+      d.stops.forEach((s, i) => {
+        const stay = stayOf(s.item);
+        let travel = null, start, suggested;
+        if (i === 0) start = suggested = minOf(d.start);
+        else {
+          const prev = rows[i - 1];
+          travel = travelBetween(d.stops[i - 1].item, s.item);
+          suggested = Math.ceil((prev.end + travel.mins) / 5) * 5;
+          start = suggested;
+          if (s.time) {
+            start = minOf(s.time);
+            while (start < prev.start - 720) start += 1440;   // way before the stop before = after midnight
+          }
+        }
+        const prevEnd = i ? rows[i - 1].end : null;
+        rows.push({
+          stop: s, i, stay, travel, start, end: start + stay.min, suggested,
+          edited: i > 0 && !!s.time && start !== suggested,
+          rushed: i > 0 && start < prevEnd + travel.mins,          // starts before we can get there
+          closed: openAt(s.item, dayAt(d, start)) === false
+        });
+      });
+      return rows;
+    }
+    function daySummary(d) {
+      if (!d.stops.length) return null;
+      const rows = daySchedule(d);
+      const each = Math.round(d.stops.reduce((sum, s) => sum + perPerson(s.item), 0) / 5) * 5;
+      return {
+        rows,
+        span: clockText(dayAt(d, rows[0].start)) + " → " + clockText(dayAt(d, rows[rows.length - 1].end)),
+        budget: each ? `about $${each} each` : "free (or close!)"
+      };
+    }
+    const dayDateText = d => shortDate(planStart({ date: d.date, time: "12:00" }));
+    const stopCount = d => d.stops.length + (d.stops.length === 1 ? " stop" : " stops");
+
+    // A new day out: the next weekend day (today if it's the weekend and still morning)
+    function newDayOut() {
+      const now = new Date(), weekend = now.getDay() === 6 || now.getDay() === 0;
+      const date = weekend && now.getHours() < 10 ? dateValue(now) : dateValue(nextSaturday());
+      const d = { id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date, start: "11:00", stops: [], made: Date.now() };
+      dayOuts = [d, ...dayOuts];
+      saveDayOuts();
+      return d;
+    }
+    function addStop(d, item) {
+      if (d.stops.some(s => s.item.key === item.key)) { toast("Already in this day out!"); return false; }
+      if (d.stops.length >= DAYOUT_MAX) { toast("That day out is full (5 stops)"); return false; }
+      const { photos, ...copy } = item;          // photo addresses expire, so they're not saved
+      d.stops.push({ item: copy, art: pickArt(item) });
+      saveDayOuts();
+      return true;
+    }
+    function openDay(id) {
+      dayId = id;
+      go("dayout");
+    }
+    // Day outs we never added a stop to are forgotten when we leave the screen
+    function dropEmptyDays() {
+      const before = dayOuts.length;
+      dayOuts = dayOuts.filter(d => d.stops.length || (currentScreen === "dayout" && d.id === dayId));
+      if (dayOuts.length !== before) saveDayOuts();
+    }
+
+    // ---------- The Day out screen ----------
+    const doStops = document.getElementById("do-stops");
+    function stopArtHTML(s) {
+      const look = s.art || { name: artFor(s.item), tint: hashOf(s.item.key) };
+      return { tint: tintAt(look.tint), html: artHTML(look.name, iconFor(s.item)) };
+    }
+    function renderDayOut() {
+      const d = currentDay();
+      if (!d) return;
+      const dateIn = document.getElementById("do-date");
+      const today = dateValue(new Date());
+      dateIn.min = d.date < today ? d.date : today;
+      dateIn.value = d.date;
+      const sum = daySummary(d);
+      document.getElementById("do-summary").innerHTML = sum
+        ? `<span class="do-chip">${icon("clock")}${esc(sum.span)}</span><span class="do-chip">${icon("dollar")}${esc(sum.budget)}</span>
+           <span class="do-chip">${icon("route")}${esc(stopCount(d))}</span>` : "";
+      const n = d.stops.length;
+      doStops.innerHTML = sum ? sum.rows.map(r => {
+        const s = r.stop, art = stopArtHTML(s), item = s.item;
+        const gap = r.travel ? `<div class="do-gap">
+            <span class="do-gap-text">${r.travel.mode === "metro" ? lineDots(r.travel.lines) : icon(r.travel.mode === "walk" ? "walk" : "metro")}${esc(r.travel.text)}</span>
+            <a class="do-dir" href="${esc(directionsLink(d.stops[r.i - 1].item, item, r.travel.mode))}" target="_blank" rel="noopener">Directions</a>
+          </div>` : "";
+        const warns = [];
+        if (r.closed) warns.push(`${item.name} might be closed at ${clockText(dayAt(d, r.start))}`);
+        if (r.rushed) warns.push("That's before we can get there from the last stop");
+        return `<div class="do-item" data-i="${r.i}">${gap}
+          <article class="do-stop">
+            <div class="do-art" style="background:${art.tint}" title="Drag to move" aria-hidden="true">${art.html}
+              <span class="do-num">${r.i + 1}</span>${n > 1 ? `<span class="do-grip">${icon("grip")}</span>` : ""}</div>
+            <div class="do-body">
+              <div class="do-name">${esc(item.name)}</div>
+              <div class="do-meta">${esc([item.type, costText(item), "~" + lengthText(r.stay.min)].filter(Boolean).join(" · "))}</div>
+              <div class="do-time-row">
+                <input type="time" data-time="${r.i}" value="${hhmmOf(r.start)}" aria-label="Time for ${esc(item.name)}" />
+                ${r.i === 0 ? `<span class="do-time-note">we start here</span>`
+                  : r.edited ? `<button class="link-btn do-reset" data-reset="${r.i}">Use ${esc(clockText(dayAt(d, r.suggested)))}</button>`
+                  : `<span class="do-time-note">suggested</span>`}
+              </div>
+              ${warns.map(w => `<div class="do-warn">${icon("warn")}<span>${esc(w)}</span></div>`).join("")}
+            </div>
+            <div class="do-tools">
+              <button class="do-tool x" data-remove="${r.i}" aria-label="Remove ${esc(item.name)}">${icon("close")}</button>
+              <button class="do-tool" data-move="${r.i}" data-dir="-1" aria-label="Move ${esc(item.name)} up" ${r.i === 0 ? "disabled" : ""}>${icon("up")}</button>
+              <button class="do-tool" data-move="${r.i}" data-dir="1" aria-label="Move ${esc(item.name)} down" ${r.i === n - 1 ? "disabled" : ""}>${icon("down")}</button>
+            </div>
+          </article></div>`;
+      }).join("") : "";
+      document.getElementById("do-empty").hidden = n > 0;
+      document.getElementById("do-add").hidden = n >= DAYOUT_MAX;
+      document.getElementById("do-full").hidden = n < DAYOUT_MAX;
+    }
+    // Moving stops around: our own times no longer make sense, so every stop goes back to suggested times
+    function moveStop(from, to) {
+      const d = currentDay();
+      if (!d || to < 0 || to >= d.stops.length || from === to) return;
+      const [s] = d.stops.splice(from, 1);
+      d.stops.splice(to, 0, s);
+      d.stops.forEach(x => delete x.time);
+      saveDayOuts();
+      renderDayOut();
+    }
+    document.getElementById("do-date").addEventListener("change", e => {
+      const d = currentDay();
+      if (!d || !e.target.value) return;
+      d.date = e.target.value;
+      saveDayOuts();
+      renderDayOut();
+    });
+    doStops.addEventListener("change", e => {
+      const d = currentDay(), inp = e.target.closest("[data-time]");
+      if (!d || !inp || !inp.value) return;
+      const i = Number(inp.dataset.time);
+      if (i === 0) d.start = inp.value;                  // the first stop's time = the day's start
+      else d.stops[i].time = inp.value;
+      saveDayOuts();
+      renderDayOut();
+    });
+    doStops.addEventListener("click", e => {
+      const d = currentDay();
+      if (!d) return;
+      const reset = e.target.closest("[data-reset]");
+      if (reset) { delete d.stops[Number(reset.dataset.reset)].time; saveDayOuts(); renderDayOut(); return; }
+      const move = e.target.closest("[data-move]");
+      if (move) { const i = Number(move.dataset.move); moveStop(i, i + Number(move.dataset.dir)); return; }
+      const remove = e.target.closest("[data-remove]");
+      if (remove) {
+        const [gone] = d.stops.splice(Number(remove.dataset.remove), 1);
+        d.stops.forEach(x => delete x.time);
+        saveDayOuts();
+        renderDayOut();
+        toast(`${cleanName(gone.item.name)} is off the day out`);
+      }
+    });
+    // Drag a stop by its drawing. The other stops slide past it; the new order is saved when we let go.
+    let dragging = null;     // { el (its .do-item), from, pointerId }
+    doStops.addEventListener("pointerdown", e => {
+      const handle = e.target.closest(".do-art");
+      const d = currentDay();
+      if (!handle || !d || d.stops.length < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const el = handle.closest(".do-item");
+      dragging = { el, from: Number(el.dataset.i), pointerId: e.pointerId };
+      handle.setPointerCapture(e.pointerId);
+      el.querySelector(".do-stop").classList.add("dragging");
+      doStops.classList.add("is-dragging");
+      e.preventDefault();
+    });
+    doStops.addEventListener("pointermove", e => {
+      if (!dragging || e.pointerId !== dragging.pointerId) return;
+      const el = dragging.el;
+      const prev = el.previousElementSibling, next = el.nextElementSibling;
+      const middle = x => { const r = x.querySelector(".do-stop").getBoundingClientRect(); return r.top + r.height / 2; };
+      // The dragged stop itself never leaves the page (so it keeps the finger): its neighbour moves instead
+      if (next && e.clientY > middle(next)) doStops.insertBefore(next, el);
+      else if (prev && e.clientY < middle(prev)) doStops.insertBefore(prev, el.nextSibling);
+    });
+    function endDrag(e) {
+      if (!dragging || e.pointerId !== dragging.pointerId) return;
+      const { el, from } = dragging;
+      dragging = null;
+      doStops.classList.remove("is-dragging");
+      el.querySelector(".do-stop").classList.remove("dragging");
+      const to = [...doStops.children].indexOf(el);
+      if (to !== from) moveStop(from, to); else renderDayOut();
+    }
+    doStops.addEventListener("pointerup", endDrag);
+    doStops.addEventListener("pointercancel", endDrag);
+    document.getElementById("do-cancel").addEventListener("click", () => {
+      const d = currentDay();
+      if (!d) return;
+      if (d.stops.length && !confirm("Cancel this day out? Its stops will be forgotten.")) return;
+      dayOuts = dayOuts.filter(x => x.id !== d.id);
+      saveDayOuts();
+      toast("Day out cancelled");
+      go("plans", true);
+    });
+    document.getElementById("h-dayout").addEventListener("click", () => openDay(newDayOut().id));
+
+    // ---------- Shared bits of the two sheets ----------
+    function openSheet(sheet, focusEl) {
+      sheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      focusEl.focus({ preventScroll: true });
+    }
+    function closeSheet(sheet) {
+      if (sheet.hidden) return false;
+      sheet.hidden = true;
+      document.body.classList.remove("no-scroll");
+      return true;
+    }
+    const pickArtHTML = (look, item) => `<span class="plan-art art" style="background:${tintAt(look.tint)}">${artHTML(look.name, iconFor(item))}</span>`;
+
+    // ---------- "Add to a day out" (Details, Surprise, Want to try cards) ----------
+    const daySheet = document.getElementById("daysheet");
+    let dayItem = null;
+    function openAddDay(item) {
+      if (!canDayOut(item)) return;
+      const open = dayOuts.filter(d => !dayIsPast(d) && d.stops.length).sort((a, b) => a.date.localeCompare(b.date));
+      if (!open.length) { startDayWith(item); return; }      // no day out yet: start one right away
+      dayItem = item;
+      document.getElementById("ds-name").textContent = item.name;
+      document.getElementById("ds-list").innerHTML = open.map(d => {
+        const has = d.stops.some(s => s.item.key === item.key), full = d.stops.length >= DAYOUT_MAX;
+        const first = d.stops[0];
+        return `<button class="day-pick" data-day="${d.id}" ${has || full ? "disabled" : ""}>
+          ${pickArtHTML(first.art || { name: artFor(first.item), tint: hashOf(first.item.key) }, first.item)}
+          <span><b>${esc(dayDateText(d))} · ${esc(stopCount(d))}</b>
+          <small>${has ? "Already in it" : full ? "Full (5 stops)" : esc(d.stops.map(s => cleanName(s.item.name)).join(" → "))}</small></span>
+        </button>`;
+      }).join("");
+      setMood(document.getElementById("ds-cat"), "happy");
+      openSheet(daySheet, document.getElementById("ds-new"));
+    }
+    function closeAddDay() { if (closeSheet(daySheet)) dayItem = null; }
+    function startDayWith(item) {
+      const d = newDayOut();
+      addStop(d, item);
+      toast("Day out started! Add more stops anytime");
+      openDay(d.id);
+    }
+    document.getElementById("ds-list").addEventListener("click", e => {
+      const b = e.target.closest("[data-day]");
+      if (!b || b.disabled || !dayItem) return;
+      const d = dayOuts.find(x => x.id === b.dataset.day), item = dayItem;
+      closeAddDay();
+      if (d && addStop(d, item)) { toast(`Added as stop ${d.stops.length}!`); openDay(d.id); }
+    });
+    document.getElementById("ds-new").addEventListener("click", () => {
+      const item = dayItem;
+      closeAddDay();
+      if (item) startDayWith(item);
+    });
+    document.getElementById("ds-close").addEventListener("click", closeAddDay);
+    daySheet.addEventListener("click", e => { if (e.target === daySheet) closeAddDay(); });
+    document.getElementById("d-dayout").addEventListener("click", () => openAddDay(detailItem));
+    document.getElementById("s-dayout").addEventListener("click", () => { if (surprisePhase === "shown") openAddDay(surprisePick); });
+
+    // ---------- "Add a stop" (on the Day out screen): from Want to try and Favourites ----------
+    const stopSheet = document.getElementById("stopsheet");
+    function stopChoices(d) {
+      const seen = new Set(d.stops.map(s => s.item.key)), out = [];
+      [...wants, ...favs].forEach(item => {
+        if (canDayOut(item) && !seen.has(item.key)) { seen.add(item.key); out.push(item); }
+      });
+      return out;
+    }
+    function openAddStop() {
+      const d = currentDay();
+      if (!d) return;
+      const choices = stopChoices(d);
+      document.getElementById("st-list").innerHTML = choices.map(item =>
+        `<button class="day-pick" data-key="${esc(item.key)}">${pickArtHTML(pickArt(item), item)}
+          <span><b>${esc(item.name)}</b><small>${esc([item.type, costText(item), isWant(item) ? "want to try" : "favourite"].filter(Boolean).join(" · "))}</small></span>
+        </button>`).join("");
+      document.getElementById("st-none").hidden = choices.length > 0;
+      setMood(document.getElementById("st-cat"), choices.length ? "thinking" : "peeking");
+      openSheet(stopSheet, document.getElementById("st-find"));
+    }
+    function closeAddStop() { closeSheet(stopSheet); }
+    document.getElementById("st-list").addEventListener("click", e => {
+      const b = e.target.closest("[data-key]"), d = currentDay();
+      if (!b || !d) return;
+      const item = wants.find(w => w.key === b.dataset.key) || favs.find(f => f.key === b.dataset.key);
+      closeAddStop();
+      if (item && addStop(d, item)) { renderDayOut(); toast(`Added as stop ${d.stops.length}!`); }
+    });
+    document.getElementById("st-find").addEventListener("click", () => { closeAddStop(); go("home"); });
+    document.getElementById("st-close").addEventListener("click", closeAddStop);
+    stopSheet.addEventListener("click", e => { if (e.target === stopSheet) closeAddStop(); });
+    document.getElementById("do-add").addEventListener("click", openAddStop);
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      closeAddDay();
+      closeAddStop();
+    });
+
+    // ---------- Day outs in Our plans ----------
+    function dayCard(d) {
+      const past = dayIsPast(d), sum = daySummary(d);
+      const chip = past ? null : countdown({ date: d.date, time: hhmmOf(sum.rows[0].start) });
+      const card = document.createElement("article");
+      card.className = "plan-card dayout-card" + (past ? " past" : "");
+      card.tabIndex = 0;
+      card.dataset.day = d.id;
+      card.innerHTML = `
+        <div class="dayout-stack">${d.stops.slice(0, 3).map(s => {
+          const art = stopArtHTML(s);
+          return `<div class="plan-art art" style="background:${art.tint}">${art.html}</div>`;
+        }).join("")}</div>
+        <div>
+          <div class="dayout-kicker">${icon("route")}Day out · ${esc(stopCount(d))}</div>
+          <div class="plan-name">${esc(dayDateText(d))}</div>
+          <div class="plan-when">${esc(sum.span)} · ${esc(sum.budget)}</div>
+        </div>
+        ${chip ? `<span class="count-chip ${chip.hot ? "hot" : ""}">${esc(chip.text)}</span>` : `<span class="count-chip">done</span>`}
+        <div class="dayout-stops">${esc(d.stops.map(s => cleanName(s.item.name)).join(" → "))}</div>`;
+      return card;
+    }
+    function renderDayCards() {
+      const list = dayOuts.filter(d => d.stops.length);
+      const up = list.filter(d => !dayIsPast(d)).sort((a, b) => a.date.localeCompare(b.date) || minOf(a.start) - minOf(b.start));
+      const past = list.filter(dayIsPast).sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById("p-days").replaceChildren(...[...up, ...past].map(dayCard));
+      document.getElementById("p-days-box").hidden = !list.length;
+      return list.length;
+    }
+    const daysList = document.getElementById("p-days");
+    daysList.addEventListener("click", e => { const c = e.target.closest("[data-day]"); if (c) openDay(c.dataset.day); });
+    daysList.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.day) openDay(e.target.dataset.day); });
+
+    // ============================================================
     // MOVING BETWEEN SCREENS
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "passport", "share"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "dayout", "passport", "share"];
     const RENDER = {
       welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut, stayin: renderStayIn,
       favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
-      ticket: renderTicket, pays: renderPays, plans: renderPlans, passport: renderPassport, share: renderShare
+      ticket: renderTicket, pays: renderPays, plans: renderPlans, dayout: renderDayOut, passport: renderPassport, share: renderShare
     };
     let currentScreen = null;
     let lastTab = "home";      // which bottom tab to light up on Details
@@ -8298,6 +8881,7 @@
         return;
       }
       if ((name === "ticket" || name === "pays") && !ticketPlan()) { go("plans", true); return; }
+      if (name === "dayout" && !currentDay()) { go("plans", true); return; }
       if (name !== "results") hideSniff();    // left while loading (e.g. phone's Back button)
       currentScreen = name;
       closeViewer();
@@ -8305,6 +8889,9 @@
       closeWhen();
       closePaws(false);
       closeSend();
+      closeAddDay();
+      closeAddStop();
+      dropEmptyDays();        // a day out we left without adding a stop is forgotten
       closeRecap();
       paintSendLabels();
       paintRecapEntry();
@@ -8317,7 +8904,7 @@
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes", "passport"].includes(name)) lastTab = name;
       if (["goout", "stayin", "results", "surprise"].includes(name)) lastTab = "home";
-      if (name === "plans") lastTab = "favs";
+      if (name === "plans" || name === "dayout") lastTab = "favs";
       if (name === "share") lastTab = "tastes";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
       if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
@@ -8878,7 +9465,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "4cbe4bdd3b15"; // set by publish.sh
+    const APP_VERSION = "d6af4539f7f6"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

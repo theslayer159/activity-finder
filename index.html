@@ -1687,6 +1687,47 @@
     .day-pick b { display: block; font-family: var(--heading); font-weight: 600; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
     .day-pick small { display: block; color: var(--muted); font-weight: 700; font-size: 0.8rem; overflow-wrap: anywhere; }
     .st-none { margin: 12px 4px 0; font-weight: 700; color: var(--muted); text-align: center; }
+    /* "Scotchie suggests a next stop" */
+    .do-suggest { margin-top: 14px; background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 4px 0 var(--yellow-shadow); }
+    .do-suggest-head { display: flex; align-items: center; gap: 10px; }
+    .do-suggest-head .scotchie { width: 56px; flex: none; }
+    .do-suggest-head .btn { flex: 1; min-width: 0; font-size: 1rem; }
+    .do-suggest-say { margin: 10px 2px 0; font-weight: 800; line-height: 1.3; }
+    .do-suggest-say[hidden] { display: none; }
+    .day-pick .pick-add { grid-column: 2; justify-self: start; margin-top: 2px; color: var(--coral-ink); font-weight: 800; font-size: 0.82rem;
+      display: inline-flex; align-items: center; gap: 4px; }
+    .day-pick .pick-add .ic { width: 14px; height: 14px; }
+    .do-suggest .day-pick { grid-template-columns: 56px minmax(0, 1fr); }
+    .do-suggest .day-pick .plan-art { width: 56px; height: 56px; }
+    .do-suggest .day-pick .plan-art img { width: 50px; height: 50px; }
+
+    /* DAY PASS: the plan ticket, dressed up as a boarding pass */
+    .pass-route { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 18px 18px 6px; }
+    .pass-end { text-align: center; min-width: 0; max-width: 8.5em; }
+    .pass-code { display: block; font-family: var(--heading); font-weight: 700; font-size: 2.1rem; line-height: 1; letter-spacing: 0.04em; color: var(--coral-ink); }
+    .pass-end small { display: block; margin-top: 3px; color: var(--muted); font-weight: 800; font-size: 0.72rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .pass-line { position: relative; height: 24px; border-top: 2.5px dotted var(--border); margin-top: -12px; }
+    .pass-line .ic { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); width: 24px; height: 24px; padding: 2px;
+      background: var(--card); color: var(--coral-ink); }
+    .pass-line b { position: absolute; left: 0; right: 0; top: 12px; text-align: center; color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+    .pass-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px 18px 16px; }
+    .pass-facts small { display: block; color: var(--muted); font-weight: 800; font-size: 0.66rem; letter-spacing: 1px; text-transform: uppercase; }
+    .pass-facts b { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
+    .pass-stops { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; }
+    .pass-stop { display: grid; grid-template-columns: 4.6em 44px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .pass-time { font-family: var(--heading); font-weight: 700; font-size: 1rem; text-align: right; }
+    .pass-art { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; }
+    .pass-art img { width: 38px; height: 38px; object-fit: contain; }
+    .pass-art .ic { width: 20px; height: 20px; opacity: 0.6; }
+    .pass-name { font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .pass-name small { display: block; margin: 0; color: var(--muted); font-weight: 700; font-size: 0.78rem; letter-spacing: 0; text-transform: none; }
+    .pass-travel { margin-left: calc(4.6em + 10px + 21px); padding: 6px 0 6px 18px; border-left: 2.5px dotted var(--border);
+      display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 800; font-size: 0.8rem; }
+    .pass-travel .ic { width: 15px; height: 15px; color: var(--coral-ink); }
+    .pass-total { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .got-stops { margin-top: 10px; text-align: left; gap: 6px; }
+    .got-stops .pass-stop { grid-template-columns: 4.6em minmax(0, 1fr); }
+
     /* Our plans: Day out cards (a little stack of the stops' drawings) */
     .plan-card.dayout-card { background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 4px 0 var(--yellow-shadow); }
     .plan-card.dayout-card.past { opacity: 0.75; }
@@ -2624,11 +2665,63 @@
           <p>Add up to 5 places and I'll plan the times and the travel between them. Pick from our lists, or tap "Add to a day out" on any place.</p>
         </div>
       </div>
+      <!-- "Scotchie suggests a next stop": ONE Google search, only when tapped (remembered on the day out) -->
+      <div class="card do-suggest" id="do-suggest" hidden>
+        <div class="do-suggest-head">
+          <div class="scotchie small" id="do-suggest-cat" data-mood="thinking"></div>
+          <button class="btn white" id="do-suggest-btn"><span data-icon="sparkle"></span> <span id="do-suggest-text">Scotchie suggests a next stop</span></button>
+        </div>
+        <p class="do-suggest-say" id="do-suggest-say" hidden></p>
+        <div class="day-pick-list" id="do-suggest-list"></div>
+      </div>
       <div class="btn-stack">
         <button class="btn yellow" id="do-add"><span data-icon="plus"></span> Add a stop</button>
+        <button class="btn coral" id="do-save" hidden><span data-icon="ticket"></span> <span id="do-save-text">Save &amp; get our day pass</span></button>
       </div>
       <p class="do-full" id="do-full" hidden>That's 5 stops: a full day! Remove one to add another.</p>
       <button class="link-btn quiet" id="do-cancel">Cancel this day out</button>
+    </section>
+
+    <!-- ======================= DAY PASS: the day out's ticket, like a boarding pass ======================= -->
+    <section id="screen-daypass" class="screen ticket-screen">
+      <div class="topbar">
+        <button class="back-btn" data-back aria-label="Back"><span data-icon="back"></span></button>
+        <div>
+          <p class="greet">All aboard!</p>
+          <h1 class="title">Our day pass</h1>
+        </div>
+      </div>
+      <div class="ticket pass" id="dp-ticket">
+        <div class="ticket-head">
+          <span><span data-icon="route"></span> DAY PASS</span>
+          <span id="dp-number">SNIFF &amp; GO</span>
+        </div>
+        <div class="pass-route" id="dp-route"></div>
+        <div class="pass-facts" id="dp-facts"></div>
+        <div class="ticket-tear"></div>
+        <div class="ticket-rows">
+          <div class="stamp" id="dp-stamp" role="img" aria-label="Approved by Scotchie"><span id="dp-paw"></span>APPROVED</div>
+          <div class="ticket-row">
+            <small>For two</small>
+            <b id="dp-names"></b>
+          </div>
+          <div class="ticket-row">
+            <small>Itinerary</small>
+            <ol class="pass-stops" id="dp-stops"></ol>
+          </div>
+          <div class="ticket-row pass-total">
+            <div><small>Total budget</small><b id="dp-budget"></b></div>
+            <div><small>All day</small><b id="dp-span"></b></div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button class="btn yellow" id="dp-cal"><span data-icon="calendar"></span> Add to calendar</button>
+        <button class="btn white" id="dp-send"><span data-icon="send"></span> <span class="send-to-text">Send to your buddy</span></button>
+        <button class="btn white" id="dp-edit"><span data-icon="pencil"></span> Change our day out</button>
+      </div>
+      <button class="link-btn" id="dp-plans">See all our plans</button>
+      <button class="link-btn quiet" id="dp-cancel">Cancel this day out</button>
     </section>
 
     <!-- ======================= FOOD PASSPORT (its own tab, and from Our plans) ======================= -->
@@ -2809,6 +2902,23 @@
       <button class="btn coral" id="gp-want"><span data-icon="bookmark"></span> Add to Want to try</button>
       <button class="btn white" id="gp-open"><span data-icon="arrow"></span> Open details</button>
       <button class="link-btn" id="gp-close">Not now</button>
+    </div>
+  </div>
+
+  <!-- "SAM SENT YOU A DAY OUT!" (opened from a day out link) -->
+  <div class="when-sheet got-sheet" id="gotday" role="dialog" aria-modal="true" aria-labelledby="gd-title" hidden>
+    <div class="when-card">
+      <div class="got-top">
+        <div class="scotchie" id="gd-cat" data-mood="excited" aria-hidden="true"></div>
+        <h2 id="gd-title">Your buddy sent you a day out!</h2>
+      </div>
+      <div class="got-place">
+        <b id="gd-date"></b>
+        <ol class="pass-stops got-stops" id="gd-stops"></ol>
+      </div>
+      <p class="bubble got-msg" id="gd-msg" hidden></p>
+      <button class="btn coral" id="gd-save"><span data-icon="check"></span> Save this day out</button>
+      <button class="link-btn" id="gd-close">Not now</button>
     </div>
   </div>
 
@@ -8574,7 +8684,7 @@
     // Day outs we never added a stop to are forgotten when we leave the screen
     function dropEmptyDays() {
       const before = dayOuts.length;
-      dayOuts = dayOuts.filter(d => d.stops.length || (currentScreen === "dayout" && d.id === dayId));
+      dayOuts = dayOuts.filter(d => d.stops.length || (["dayout", "daypass"].includes(currentScreen) && d.id === dayId));
       if (dayOuts.length !== before) saveDayOuts();
     }
 
@@ -8628,6 +8738,9 @@
           </article></div>`;
       }).join("") : "";
       document.getElementById("do-empty").hidden = n > 0;
+      paintSuggest(d);
+      document.getElementById("do-save").hidden = n === 0;
+      document.getElementById("do-save-text").textContent = d.saved ? "Save & see our day pass" : "Save & get our day pass";
       document.getElementById("do-add").hidden = n >= DAYOUT_MAX;
       document.getElementById("do-full").hidden = n < DAYOUT_MAX;
     }
@@ -8846,19 +8959,350 @@
       return list.length;
     }
     const daysList = document.getElementById("p-days");
-    daysList.addEventListener("click", e => { const c = e.target.closest("[data-day]"); if (c) openDay(c.dataset.day); });
-    daysList.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.day) openDay(e.target.dataset.day); });
+    // A saved day out opens its day pass; one we're still putting together opens the Day out screen
+    const openDayCard = id => { const d = dayOuts.find(x => x.id === id); if (d && d.saved) openPass(id, false); else openDay(id); };
+    daysList.addEventListener("click", e => { const c = e.target.closest("[data-day]"); if (c) openDayCard(c.dataset.day); });
+    daysList.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.day) openDayCard(e.target.dataset.day); });
+
+    // ============================================================
+    // DAY PASS: the day out's ticket, like a boarding pass (made by "Save & get our day pass")
+    // ============================================================
+    let passFresh = false;                  // just saved: the APPROVED stamp thumps on
+    function openPass(id, fresh) {
+      dayId = id;
+      passFresh = fresh;
+      go("daypass");
+    }
+    document.getElementById("do-save").addEventListener("click", () => {
+      const d = currentDay();
+      if (!d || !d.stops.length) return;
+      const first = !d.saved;
+      d.saved = true;
+      saveDayOuts();
+      d.stops.forEach(s => wantDone(s.item));   // it's a plan now: off the want-to-try list
+      openPass(d.id, first);
+    });
+    document.getElementById("dp-paw").innerHTML = CONFETTI_SHAPES[0];
+    // "CAF" for Café Olimpico, "MUS" for Musée…: a 3-letter code, like an airport
+    const SKIP_WORDS = new Set(["the", "le", "la", "les", "l", "de", "du", "des", "chez", "au", "aux", "a"]);
+    function stopCode(name) {
+      const words = cleanName(name).normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^A-Za-z]+/).filter(Boolean);
+      const word = words.find(w => w.length >= 3 && !SKIP_WORDS.has(w.toLowerCase())) || words.join("") || "???";
+      return (word + "XXX").slice(0, 3).toUpperCase();
+    }
+    function travelHTML(t) {
+      return (t.mode === "metro" ? lineDots(t.lines) : icon(t.mode === "walk" ? "walk" : "metro")) + `<span>${esc(t.text)}</span>`;
+    }
+    function renderPass() {
+      const d = currentDay();
+      if (!d) return;
+      const sum = daySummary(d), rows = sum.rows;
+      const first = d.stops[0].item, last = d.stops[d.stops.length - 1].item;
+      document.getElementById("dp-number").textContent = "NO. " + String(hashOf(d.id) % 1000).padStart(3, "0");
+      document.getElementById("dp-route").innerHTML = `
+        <div class="pass-end"><span class="pass-code">${esc(stopCode(first.name))}</span><small>${esc(cleanName(first.name))}</small></div>
+        <div class="pass-line">${icon("paw")}<b>${d.stops.length > 2 ? esc(`${d.stops.length - 2} more on the way`) : ""}</b></div>
+        <div class="pass-end"><span class="pass-code">${esc(d.stops.length > 1 ? stopCode(last.name) : "🐾")}</span><small>${esc(d.stops.length > 1 ? cleanName(last.name) : "and home")}</small></div>`;
+      document.getElementById("dp-facts").innerHTML = `
+        <div><small>Date</small><b>${esc(dayDateText(d))}</b></div>
+        <div><small>Boarding</small><b>${esc(clockText(dayAt(d, rows[0].start)))}</b></div>
+        <div><small>Stops</small><b>${d.stops.length}</b></div>`;
+      document.getElementById("dp-names").textContent = personName("me") + " & " + personName("her");
+      document.getElementById("dp-stops").innerHTML = rows.map(r => {
+        const art = stopArtHTML(r.stop), item = r.stop.item;
+        return (r.travel ? `<li class="pass-travel">${travelHTML(r.travel)}</li>` : "") +
+          `<li class="pass-stop"><span class="pass-time">${esc(clockText(dayAt(d, r.start)))}</span>
+            <span class="pass-art art" style="background:${art.tint}">${art.html}</span>
+            <span class="pass-name">${esc(item.name)}<small>${esc([item.type, costText(item)].filter(Boolean).join(" · "))}${r.closed ? " · might be closed then" : ""}</small></span></li>`;
+      }).join("");
+      document.getElementById("dp-budget").textContent = sum.budget;
+      document.getElementById("dp-span").textContent = sum.span;
+
+      const ticket = document.getElementById("dp-ticket"), stamp = document.getElementById("dp-stamp");
+      stamp.classList.remove("thump");
+      ticket.classList.remove("shake");
+      if (passFresh) {
+        const still = reduceMotion();
+        if (!still) { void ticket.offsetWidth; stamp.classList.add("thump"); ticket.classList.add("shake"); }
+        setTimeout(() => {
+          playSound("thump");
+          if (navigator.vibrate) { try { navigator.vibrate(30); } catch { /* fine */ } }
+        }, still ? 0 : 800);
+      }
+      passFresh = false;
+    }
+    // Add to calendar: ONE Google Calendar event from the first stop to the end of the last one,
+    // with every stop, its time and the travel in the description (one tab, nothing blocked)
+    document.getElementById("dp-cal").addEventListener("click", () => {
+      const d = currentDay();
+      if (!d) return;
+      const sum = daySummary(d), rows = sum.rows;
+      const stamp = t => `${t.getFullYear()}${pad2(t.getMonth() + 1)}${pad2(t.getDate())}T${pad2(t.getHours())}${pad2(t.getMinutes())}00`;
+      const zone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "America/Toronto";
+      const lines = rows.flatMap(r => [
+        ...(r.travel ? ["   ↓ " + r.travel.text] : []),
+        `${clockText(dayAt(d, r.start))}  ${cleanName(r.stop.item.name)}` + (r.stop.item.address && !r.stop.item.sample ? ` (${r.stop.item.address})` : "")
+      ]);
+      const fields = {
+        action: "TEMPLATE",
+        text: `Day out: ${d.stops.map(s => cleanName(s.item.name)).join(" → ")} (${personName("me")} & ${personName("her")})`,
+        dates: stamp(dayAt(d, rows[0].start)) + "/" + stamp(dayAt(d, rows[rows.length - 1].end)),
+        ctz: zone,
+        details: `Our day pass, approved by ${CAT_NAME}!\n\n${lines.join("\n")}\n\nBudget: ${sum.budget}`,
+        location: mapsQuery(d.stops[0].item)
+      };
+      const query = Object.entries(fields).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+      window.open("https://calendar.google.com/calendar/render?" + query, "_blank", "noopener");
+    });
+    document.getElementById("dp-send").addEventListener("click", () => openSendDay(currentDay()));
+    document.getElementById("dp-edit").addEventListener("click", () => openDay(dayId));
+    document.getElementById("dp-plans").addEventListener("click", () => go("plans"));
+    document.getElementById("dp-cancel").addEventListener("click", () => {
+      const d = currentDay();
+      if (!d || !confirm("Cancel this day out? Its stops will be forgotten.")) return;
+      dayOuts = dayOuts.filter(x => x.id !== d.id);
+      saveDayOuts();
+      toast("Day out cancelled");
+      go("plans", true);
+    });
+
+    // ============================================================
+    // "SCOTCHIE SUGGESTS A NEXT STOP": only when tapped, ONE nearby Google search (the same kind
+    // as Going out) around the last stop, for what usually comes next. Tastes and budget count.
+    // The 3 picks are remembered on the day out (per last stop), so tapping again never searches again.
+    // ============================================================
+    const NEXT_UP = {
+      meal:        { types: ["cafe", "coffee_shop", "bakery", "ice_cream_shop", "dessert_shop", "bar", "wine_bar", "pub"],
+                     cats: ["cafes", "drinks"], say: "After a meal? Something sweet or a little drink!" },
+      "café stop": { types: ["museum", "art_gallery", "bowling_alley", "amusement_center", "movie_theater", "park"],
+                     cats: ["museums", "games", "outdoors", "cinema"], say: "Coffee's done. Time for some fun!" },
+      drinks:      { types: ["restaurant"], cats: ["restaurants"], say: "Drinks make me hungry. Food time!" },
+      activity:    { types: ["restaurant", "cafe"], cats: ["restaurants", "cafes"], say: "All that fun! Time to eat." }
+    };
+    const SUGGEST_RADIUS = 1500;            // metres around the last stop
+    let suggestBusy = null;                 // the day out being searched for
+    let suggestError = null;                // { after, text } when the last search failed (tapping tries again)
+    const suggestKey = d => { const last = d.stops[d.stops.length - 1].item; return last.key + "|" + stayOf(last).what; };
+    const suggestSaved = d => d.stops.length && d.suggest ? d.suggest[suggestKey(d)] : undefined;
+
+    // The 3 best fits: not already in the day, within the budget, tastes (a "Never" hides it),
+    // open when we'd get there, good rating, close by; different kinds of places when possible
+    function pickNext(d, found) {
+      const rows = daySchedule(d), last = rows[rows.length - 1], lastItem = last.stop.item;
+      const have = new Set(d.stops.map(s => s.item.key));
+      const pool = onePerChain(found.filter(it => !have.has(it.key) && (costOf(it) == null || costOf(it) <= budgetLimit())));
+      const ranked = withScores(pool).map(m => {
+        const t = travelBetween(lastItem, m.item);
+        const open = openAt(m.item, dayAt(d, last.end + t.mins));
+        return { ...m, rank: m.score + (open === false ? -6 : 0) + ((m.item.rating || 4) - 4) * 2 -
+          (isFastFood(m.item) ? 3 : 0) - t.mins / 10 };
+      }).sort((a, b) => b.rank - a.rank);
+      const picks = [];
+      for (const m of ranked) {                // first: one of each kind of place
+        if (picks.length === 3) break;
+        if (!picks.some(p => p.primaryType === m.item.primaryType)) picks.push(m.item);
+      }
+      for (const m of ranked) {                // then fill up
+        if (picks.length === 3) break;
+        if (!picks.includes(m.item)) picks.push(m.item);
+      }
+      return picks;
+    }
+    async function suggestNext() {
+      const d = currentDay();
+      if (!d || !d.stops.length || d.stops.length >= DAYOUT_MAX || suggestBusy) return;
+      const after = suggestKey(d);
+      if (suggestSaved(d)) { renderDayOut(); return; }          // remembered: no new search
+      const lastItem = d.stops[d.stops.length - 1].item, want = NEXT_UP[stayOf(lastItem).what];
+      if (!useSamples && lastItem.lat == null) {
+        suggestError = { after, text: `I don't know exactly where ${cleanName(lastItem.name)} is, so I can't sniff around it.` };
+        renderDayOut();
+        return;
+      }
+      suggestBusy = d.id;
+      suggestError = null;
+      renderDayOut();
+      try {
+        let found;
+        if (useSamples) found = PLACES.filter(p => want.cats.includes(p.cat));
+        else {
+          const center = { lat: lastItem.lat, lng: lastItem.lng };
+          const { Place } = await loadPlaces();
+          const places = await safeSearch(() => runSearch(Place, { types: want.types }, center, SUGGEST_RADIUS));
+          if (googleAuthFailed) throw new Error("API key not accepted");
+          found = places.map(p => placeToItem(p, null, center)).filter(Boolean).map(it => ({ ...it, from: cleanName(lastItem.name) }));
+        }
+        const picks = pickNext(d, found).map(({ photos, ...rest }) => rest);     // drawings only, no photos
+        d.suggest = { ...(d.suggest || {}), [after]: picks };
+        const keys = Object.keys(d.suggest);
+        if (keys.length > 6) delete d.suggest[keys[0]];                         // keep the last few only
+        saveDayOuts();
+        playSound(picks.length ? "ding" : "sad");
+      } catch (err) {
+        console.warn("Next stop search failed:", err);
+        suggestError = { after, text: friendlyError(err) };
+      } finally {
+        suggestBusy = null;
+        if (currentScreen === "dayout") renderDayOut();
+      }
+    }
+    function paintSuggest(d) {
+      const box = document.getElementById("do-suggest");
+      box.hidden = !d.stops.length || d.stops.length >= DAYOUT_MAX;
+      if (box.hidden) return;
+      const after = suggestKey(d), saved = suggestSaved(d), busy = suggestBusy === d.id;
+      const err = suggestError && suggestError.after === after ? suggestError.text : "";
+      const lastItem = d.stops[d.stops.length - 1].item, want = NEXT_UP[stayOf(lastItem).what];
+      const btn = document.getElementById("do-suggest-btn");
+      btn.hidden = !!saved;
+      btn.disabled = busy;
+      document.getElementById("do-suggest-text").textContent = busy ? "Scotchie is sniffing around…" : "Scotchie suggests a next stop";
+      const say = document.getElementById("do-suggest-say");
+      say.textContent = err || (saved ? (saved.length ? want.say : `I sniffed all around ${cleanName(lastItem.name)} but nothing fits. Try "Add a stop"!`) : "");
+      say.hidden = !say.textContent;
+      setMood(document.getElementById("do-suggest-cat"), err ? "confused" : busy ? "sniffing" : saved ? (saved.length ? "excited" : "flop") : "thinking");
+      document.getElementById("do-suggest-list").innerHTML = (saved || []).map(item => {
+        const t = travelBetween(lastItem, item);
+        return `<button class="day-pick" data-suggest="${esc(item.key)}">${pickArtHTML({ name: artFor(item), tint: hashOf(item.key) }, item)}
+          <span><b>${esc(item.name)}</b><small>${esc([item.type, item.rating != null ? "★ " + item.rating : "", costText(item), t.text].filter(Boolean).join(" · "))}</small></span>
+          <span class="pick-add">${icon("plus")}Add as stop ${d.stops.length + 1}</span></button>`;
+      }).join("");
+    }
+    document.getElementById("do-suggest-btn").addEventListener("click", suggestNext);
+    document.getElementById("do-suggest-list").addEventListener("click", e => {
+      const b = e.target.closest("[data-suggest]"), d = currentDay();
+      if (!b || !d) return;
+      const item = (suggestSaved(d) || []).find(it => it.key === b.dataset.suggest);
+      if (item && addStop(d, item)) { renderDayOut(); toast(`Added as stop ${d.stops.length}!`); }
+    });
+
+    // ============================================================
+    // SEND A WHOLE DAY OUT: the same link system as single plans (…/?day=…).
+    // Each stop: name, place id, time, plus kind, spot and price so travel and budget work on the other phone.
+    // If the link would be too long, only names, place ids and times are kept.
+    // ============================================================
+    const DAY_LINK_MAX = 2000;
+    function dayLink(d, message) {
+      const rows = daySchedule(d);
+      const base = location.origin + location.pathname + "?day=";
+      const data = { v: 1, dt: d.date, s: [] };
+      if (people.me.name && people.me.name !== "Me") data.f = people.me.name;
+      if (message) data.m = message;
+      const full = d.stops.map((s, i) => {
+        const it = s.item, o = { n: it.name, k: it.key, h: hhmmOf(rows[i].start) };
+        if (it.cat) o.c = it.cat;
+        if (it.type) o.t = it.type;
+        if (it.primaryType) o.p = it.primaryType;
+        if (it.lat != null && it.lng != null) { o.y = Math.round(it.lat * 1e5) / 1e5; o.x = Math.round(it.lng * 1e5) / 1e5; }
+        if (it.price != null) o.$ = it.price;
+        else if (it.priceRange && (it.priceRange.start || it.priceRange.end)) o.r = it.priceRange.start || it.priceRange.end;
+        if (it.address && it.address !== SAMPLE_ADDRESS) o.a = it.address;
+        return o;
+      });
+      let url = base + packPlan({ ...data, s: full });
+      if (url.length > DAY_LINK_MAX) url = base + packPlan({ ...data, s: full.map(({ n, k, h }) => ({ n, k, h })) });
+      return url;
+    }
+    // Reads a day out link. Anything odd = null.
+    function readSharedDay(code) {
+      if (!code || code.length > 6000) return null;
+      let d;
+      try { d = unpackPlan(code); } catch { return null; }
+      if (!d || typeof d !== "object" || !Array.isArray(d.s) || !/^\d{4}-\d{2}-\d{2}$/.test(d.dt || "")) return null;
+      const str = (v, max) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+      const num = v => typeof v === "number" && isFinite(v) ? v : null;
+      const stops = d.s.slice(0, DAYOUT_MAX).map(o => o && typeof o === "object" ? {
+        name: str(o.n, 120), key: str(o.k, 300), time: /^\d{2}:\d{2}$/.test(o.h || "") ? o.h : null,
+        cat: typeof o.c === "string" && CATEGORY_LABEL[o.c] ? o.c : null, type: str(o.t, 60), primaryType: str(o.p, 60) || null,
+        lat: num(o.y), lng: num(o.x), price: num(o.$) != null && o.$ >= 0 && o.$ <= 4 ? o.$ : null, address: str(o.a, 200),
+        priceRange: num(o.r) != null && o.r > 0 && o.r < 1000 ? { start: o.r, end: null } : null
+      } : null).filter(s => s && s.name && s.time && /^(g:[\w-]+|out:\w+)$/.test(s.key));
+      if (!stops.length) return null;
+      return { date: d.dt, stops, from: str(d.f, 30), message: str(d.m, SEND_NOTE_MAX), code: hashOf(code) };
+    }
+    // The day out as it would be saved on this phone (times as sent)
+    function sharedDayOut(s) {
+      const stops = s.stops.map(x => {
+        let item = sharedItem(x);
+        if (!item) return null;
+        if (item.shared) item = { ...item, primaryType: x.primaryType, lat: x.lat, lng: x.lng, price: x.price, priceRange: x.priceRange };
+        const { photos, ...copy } = item;          // photo addresses expire, so they're not saved
+        item = copy;
+        return { item, art: { name: artFor(item), tint: hashOf(item.key) }, sentTime: x.time };
+      }).filter(Boolean);
+      if (!stops.length) return null;
+      const d = { id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: s.date, start: stops[0].sentTime,
+                  stops: stops.map(({ item, art }) => ({ item, art })), made: Date.now(), saved: true, sharedCode: s.code };
+      // Keep each sent time when it differs from what we'd suggest here
+      for (let i = 1; i < stops.length; i++) {
+        if (hhmmOf(daySchedule(d)[i].start) !== stops[i].sentTime) d.stops[i].time = stops[i].sentTime;
+      }
+      return d;
+    }
+    const gotDay = document.getElementById("gotday");
+    let gotDayOut = null;
+    function openGotDay(s, d) {
+      gotDayOut = d;
+      const from = s.from || (buddyNamed() ? people.her.name : "");
+      document.getElementById("gd-title").textContent = from ? `${from} sent you a day out!` : "Your buddy sent you a day out!";
+      document.getElementById("gd-date").textContent = dayDateText(d) + " · " + stopCount(d);
+      const rows = daySchedule(d);
+      document.getElementById("gd-stops").innerHTML = rows.map(r =>
+        `<li class="pass-stop"><span class="pass-time">${esc(clockText(dayAt(d, r.start)))}</span>
+          <span class="pass-name">${esc(r.stop.item.name)}<small>${esc(r.stop.item.type || "")}</small></span></li>`).join("");
+      const msg = document.getElementById("gd-msg");
+      msg.textContent = s.message;
+      msg.hidden = !s.message;
+      const already = dayOuts.find(x => x.sharedCode === d.sharedCode);
+      document.getElementById("gd-save").lastChild.textContent = already ? " See our day pass" : " Save this day out";
+      gotDay.hidden = false;
+      document.body.classList.add("no-scroll");
+      setMood(document.getElementById("gd-cat"), "excited", true);
+      playSound("ding");
+      document.getElementById("gd-save").focus({ preventScroll: true });
+    }
+    function closeGotDay() {
+      if (gotDay.hidden) return;
+      gotDayOut = null;
+      gotDay.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+    document.getElementById("gd-save").addEventListener("click", () => {
+      const d = gotDayOut;
+      if (!d) return;
+      closeGotDay();
+      let mine = dayOuts.find(x => x.sharedCode === d.sharedCode);      // the same link opened twice: no copy
+      if (!mine) { mine = d; dayOuts = [d, ...dayOuts]; saveDayOuts(); }
+      if (isSetupDone()) openPass(mine.id, mine === d);
+      else toast("Saved! It'll be in Our plans once we're set up");
+    });
+    document.getElementById("gd-close").addEventListener("click", closeGotDay);
+    gotDay.addEventListener("click", e => { if (e.target === gotDay) closeGotDay(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeGotDay(); });
+    // Called once at start (with checkSharedPlanLink): takes ?day=… out of the address and shows the sheet
+    function checkSharedDayLink() {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("day")) return;
+      const code = params.get("day");
+      params.delete("day");
+      const rest = params.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+      const s = readSharedDay(code);
+      const d = s && sharedDayOut(s);
+      if (!d) { toast("That day out link looks broken. Ask for a new one!"); return; }
+      openGotDay(s, d);
+    }
 
     // ============================================================
     // MOVING BETWEEN SCREENS
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
     // ============================================================
-    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "dayout", "passport", "share"];
+    const SCREENS = ["welcome", "tastes", "home", "goout", "stayin", "favs", "results", "details", "surprise", "ticket", "pays", "plans", "dayout", "daypass", "passport", "share"];
     const RENDER = {
       welcome: renderWelcome, tastes: renderTastes, home: renderHome, goout: renderGoOut, stayin: renderStayIn,
       favs: renderFavs, results: renderResults, details: renderDetails, surprise: renderSurprise,
-      ticket: renderTicket, pays: renderPays, plans: renderPlans, dayout: renderDayOut, passport: renderPassport, share: renderShare
+      ticket: renderTicket, pays: renderPays, plans: renderPlans, dayout: renderDayOut, daypass: renderPass, passport: renderPassport, share: renderShare
     };
     let currentScreen = null;
     let lastTab = "home";      // which bottom tab to light up on Details
@@ -8881,7 +9325,8 @@
         return;
       }
       if ((name === "ticket" || name === "pays") && !ticketPlan()) { go("plans", true); return; }
-      if (name === "dayout" && !currentDay()) { go("plans", true); return; }
+      if ((name === "dayout" || name === "daypass") && !currentDay()) { go("plans", true); return; }
+      if (name === "daypass" && !currentDay().stops.length) { go("dayout", true); return; }
       if (name !== "results") hideSniff();    // left while loading (e.g. phone's Back button)
       currentScreen = name;
       closeViewer();
@@ -8904,7 +9349,7 @@
       document.documentElement.classList.toggle("yellow-bg", name === "surprise");
       if (["home", "favs", "tastes", "passport"].includes(name)) lastTab = name;
       if (["goout", "stayin", "results", "surprise"].includes(name)) lastTab = "home";
-      if (name === "plans" || name === "dayout") lastTab = "favs";
+      if (["plans", "dayout", "daypass"].includes(name)) lastTab = "favs";
       if (name === "share") lastTab = "tastes";
       markOn(document.querySelectorAll("nav.tabbar button"), b => b.dataset.tab === lastTab);
       if (name !== "goout") pickingFrom = null;   // an unfinished "Where?" pick is forgotten
@@ -8957,11 +9402,22 @@
     const sendSheet = document.getElementById("sendsheet");
     const sdNote = document.getElementById("sd-note");
     let sendItem = null;
+    let sendDay = null;           // a whole day out (from its day pass)
     function openSend(item) {
       if (!canSend(item)) return;
       sendItem = item;
+      sendDay = null;
+      openSendSheet(item.name);
+    }
+    function openSendDay(d) {
+      if (!d || !d.stops.length) return;
+      sendDay = d;
+      sendItem = null;
+      openSendSheet("Day out · " + dayDateText(d) + " · " + stopCount(d));
+    }
+    function openSendSheet(name) {
       document.getElementById("sd-title").textContent = sendToText();
-      document.getElementById("sd-name").textContent = item.name;
+      document.getElementById("sd-name").textContent = name;
       sdNote.value = "";
       document.getElementById("sd-count").textContent = `0 / ${SEND_NOTE_MAX}`;
       setMood(document.getElementById("sd-cat"), "happy");
@@ -8972,6 +9428,7 @@
     function closeSend() {
       if (sendSheet.hidden) return;
       sendItem = null;
+      sendDay = null;
       sendSheet.hidden = true;
       document.body.classList.remove("no-scroll");
     }
@@ -8982,11 +9439,13 @@
     sendSheet.addEventListener("click", e => { if (e.target === sendSheet) closeSend(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !sendSheet.hidden) closeSend(); });
     document.getElementById("sd-go").addEventListener("click", async () => {
-      if (!sendItem) return;
-      const item = sendItem, message = sdNote.value.trim().slice(0, SEND_NOTE_MAX);
-      const url = planLink(item, message);
+      if (!sendItem && !sendDay) return;
+      const item = sendItem, day = sendDay, message = sdNote.value.trim().slice(0, SEND_NOTE_MAX);
+      const url = day ? dayLink(day, message) : planLink(item, message);
       const hi = buddyNamed() ? `Hey ${people.her.name}! ` : "Hey! ";
-      const text = `${hi}What about ${cleanName(item.name)}? 🐾` + (message ? `\n"${message}"` : "");
+      const text = (day
+        ? `${hi}A day out on ${dayDateText(day)}: ${day.stops.map(s => cleanName(s.item.name)).join(" → ")} 🐾`
+        : `${hi}What about ${cleanName(item.name)}? 🐾`) + (message ? `\n"${message}"` : "");
       closeSend();
       if (navigator.share) {
         try { await navigator.share({ text, url }); return; }
@@ -9445,6 +9904,7 @@
       if (isSetupDone() && shortcut === "stayin") { plan.where = "in"; savePlan(); go("stayin"); }
     }
     checkSharedPlanLink();   // opened from a "Send to buddy" link?
+    checkSharedDayLink();    // or a whole day out?
     fillScotchies();
     loadScotchie();   // Scotchie's moods
     loadScenes();     // the loading scenes
@@ -9465,7 +9925,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "d6af4539f7f6"; // set by publish.sh
+    const APP_VERSION = "d61f2f3fff86"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

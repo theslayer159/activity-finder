@@ -1791,6 +1791,52 @@
     .got-msg { margin: 16px 0 0; text-align: center; overflow-wrap: anywhere; box-shadow: var(--lift); }
     .got-msg::before { left: 50%; top: -8px; transform: translateX(-50%); border: 8px solid transparent; border-top: none; border-bottom-color: var(--card); }
     .got-msg[hidden] { display: none; }
+
+    /* WANT TO TRY: type chips, collection chips (each row scrolls sideways, never wraps) */
+    .want-filters[hidden], .want-here[hidden], #w-none[hidden] { display: none; }
+    .chip-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px 2px;
+      scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip-row .pill { flex: none; min-height: 40px; padding: 4px 14px; font-size: 0.88rem; white-space: nowrap; box-shadow: 0 2px 0 var(--border); }
+    .chip-row .pill.on { box-shadow: 0 2px 0 var(--coral-shadow); }
+    .chip-row .pill small { font-weight: 800; font-size: 0.82rem; opacity: 0.7; }
+    .chip-row .pill .ic { width: 18px; height: 18px; }
+    .chip-row .pill.add { border-style: dashed; color: var(--muted); box-shadow: none; }
+    .chip-label { flex: none; font-weight: 800; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .chip-row .pill[hidden] { display: none; }
+    .want-here { margin: 2px 0 12px; padding: 12px 12px 6px; }
+    .want-here-head { display: flex; align-items: center; gap: 8px; }
+    .want-here-head b { flex: 1; min-width: 0; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .want-here-head .link-btn { margin: 0; min-height: 36px; padding: 4px 8px; flex: none; }
+    .want-here-head .link-btn[hidden] { display: none; }
+    .want-acts { margin-top: 8px; }
+    /* The "Collections" button inside each Want to try card */
+    .coll-btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; min-height: 34px; padding: 2px 10px; max-width: 100%;
+      justify-self: start; align-self: start; width: fit-content;
+      border-radius: 999px; border: 1.5px dashed var(--border); background: var(--cream); color: var(--muted);
+      font-weight: 800; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coll-btn.in { border-style: solid; color: var(--text); }
+    /* The collection sheets */
+    .coll-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .coll-checks:empty { display: none; }
+    .coll-check { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; border: 2px solid var(--border);
+      border-radius: 14px; background: var(--card); font-weight: 800; font-size: 0.9rem; box-shadow: 0 2px 0 var(--border); cursor: pointer; }
+    .coll-check input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--coral); }
+    .coll-check span { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+    .coll-check:has(input:checked) { border-color: var(--coral); box-shadow: 0 2px 0 var(--coral-shadow); }
+    .coll-sheet .btn.white { margin-top: 12px; }
+    .ce-emoji { width: 52px; height: 52px; flex: none; display: grid; place-items: center; font-size: 2rem; border-radius: 16px; background: var(--yellow-soft); }
+    #ce-name { width: 100%; box-sizing: border-box; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+    .emoji-btn { height: 44px; border-radius: 12px; border: 2px solid var(--border); background: var(--card); font-size: 1.35rem;
+      display: grid; place-items: center; padding: 0; }
+    .emoji-btn.on { border-color: var(--coral); background: var(--yellow-soft); box-shadow: 0 2px 0 var(--coral-shadow); }
+    .day-pick.on { border-color: var(--coral); box-shadow: 0 3px 0 var(--coral-shadow); }
+    .day-pick .pick-num { grid-column: 2; justify-self: start; color: var(--coral-ink); font-weight: 800; font-size: 0.8rem; }
+    .md-count { margin: 10px 0 0; text-align: center; font-weight: 800; color: var(--muted); }
+    .coll-places { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 38vh; overflow-y: auto; text-align: left; }
+    .coll-places li { padding: 6px 10px; border-radius: 12px; background: var(--cream); }
+    .coll-places li b { font-size: 1rem; }
     @keyframes lu-fade { from { opacity: 0; } }
     .levelup-card {
       position: relative; width: min(100%, 360px); background: var(--cream, #FFF6EE); border-radius: 24px; padding: 18px 18px 14px;
@@ -2373,7 +2419,32 @@
       </div>
 
       <h2 class="fav-section want"><span data-icon="bookmark"></span>Want to try <small id="w-meta"></small></h2>
+      <!-- Two rows of chips: the automatic types, then our own collections. Both can be on together. -->
+      <div class="want-filters" id="w-filters" hidden>
+        <div class="chip-row" id="w-types" role="group" aria-label="Types of places"></div>
+        <div class="chip-row" id="w-colls" role="group" aria-label="Collections"></div>
+      </div>
+      <!-- Inside a type or a collection: what we can do with these places -->
+      <div class="card want-here" id="w-here" hidden>
+        <div class="want-here-head">
+          <b id="w-here-title"></b>
+          <button class="link-btn" id="w-coll-edit" hidden>Edit</button>
+        </div>
+        <div class="chip-row want-acts">
+          <button class="pill" id="w-surprise"><span data-icon="dice"></span> Surprise me from here</button>
+          <button class="pill" id="w-makeday"><span data-icon="route"></span> Make a day out</button>
+          <button class="pill" id="w-sendcoll"><span data-icon="send"></span> <span id="w-sendcoll-text">Send to your buddy</span></button>
+        </div>
+      </div>
       <div class="results-list" id="w-list"></div>
+      <div class="card fav-empty" id="w-none" hidden>
+        <div class="scotchie" data-mood="wanttotry"></div>
+        <div>
+          <h3>Nothing here yet.</h3>
+          <p>Go sniff some spots!</p>
+          <button class="link-btn" id="w-none-find">Let's find some</button>
+        </div>
+      </div>
       <button class="link-btn want-spin" id="w-spin" hidden>Can't choose? Spin from this list</button>
       <div class="card fav-empty" id="w-empty">
         <div class="scotchie" data-mood="wanttotry"></div>
@@ -2961,6 +3032,69 @@
     </div>
   </div>
 
+  <!-- "SAM SENT YOU A COLLECTION!" (opened from a collection link) -->
+  <div class="when-sheet got-sheet" id="gotcoll" role="dialog" aria-modal="true" aria-labelledby="gc-title" hidden>
+    <div class="when-card">
+      <div class="got-top">
+        <div class="scotchie" id="gc-cat" data-mood="excited" aria-hidden="true"></div>
+        <h2 id="gc-title">Your buddy sent you a collection!</h2>
+      </div>
+      <div class="got-place">
+        <b id="gc-name"></b>
+        <ul class="coll-places" id="gc-places"></ul>
+      </div>
+      <p class="bubble got-msg" id="gc-msg" hidden></p>
+      <button class="btn coral" id="gc-save"><span data-icon="check"></span> Save this collection</button>
+      <button class="link-btn" id="gc-close">Not now</button>
+    </div>
+  </div>
+
+  <!-- "ADD TO A COLLECTION?" (after bookmarking a place, or its Collections button on Want to try) -->
+  <div class="when-sheet coll-sheet" id="collsheet" role="dialog" aria-modal="true" aria-labelledby="cs-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="cs-cat" data-mood="wanttotry" aria-hidden="true"></div>
+        <div><h2 id="cs-title">Add to a collection?</h2><p class="when-name" id="cs-name"></p></div>
+        <button class="when-x" id="cs-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="coll-checks" id="cs-list"></div>
+      <button class="btn white" id="cs-new"><span data-icon="plus"></span> New collection</button>
+      <button class="btn coral" id="cs-save"><span data-icon="check"></span> Done</button>
+      <button class="link-btn" id="cs-skip">Skip</button>
+    </div>
+  </div>
+
+  <!-- NEW / EDIT A COLLECTION: name, emoji, delete -->
+  <div class="when-sheet coll-sheet" id="colledit" role="dialog" aria-modal="true" aria-labelledby="ce-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="ce-emoji" id="ce-preview" aria-hidden="true"></div>
+        <div><h2 id="ce-title">New collection</h2></div>
+        <button class="when-x" id="ce-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <h3 class="when-label"><label for="ce-name">Name</label></h3>
+      <input type="text" id="ce-name" maxlength="30" autocomplete="off" placeholder="Brunch spots" />
+      <h3 class="when-label">Emoji</h3>
+      <div class="emoji-grid" id="ce-emojis" role="group" aria-label="Pick an emoji"></div>
+      <button class="btn coral" id="ce-save"><span data-icon="check"></span> Save</button>
+      <button class="link-btn" id="ce-delete" hidden>Delete this collection</button>
+    </div>
+  </div>
+
+  <!-- "MAKE A DAY OUT" from a type or a collection: pick up to 5 of its places -->
+  <div class="when-sheet day-sheet" id="mkday" role="dialog" aria-modal="true" aria-labelledby="md-title" hidden>
+    <div class="when-card">
+      <div class="when-head">
+        <div class="scotchie" id="md-cat" data-mood="thinking" aria-hidden="true"></div>
+        <div><h2 id="md-title">Make a day out</h2><p class="when-name" id="md-name">Pick up to 5 stops, in order</p></div>
+        <button class="when-x" id="md-close" aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="day-pick-list" id="md-list"></div>
+      <p class="md-count" id="md-count" aria-live="polite"></p>
+      <button class="btn coral" id="md-go" disabled><span data-icon="route"></span> Make the day out</button>
+    </div>
+  </div>
+
   <!-- LEVEL UP! (a stamp went up a level after a "How was it?" rating) -->
   <div class="levelup" id="levelup" role="dialog" aria-modal="true" aria-labelledby="lu-level" hidden>
     <div class="levelup-card">
@@ -3040,6 +3174,7 @@
       setupDone:   "activityFinder.setupDone",  // "yes" once welcome + tastes are done
       favs:        "activityFinder.favourites", // hearted ideas and places
       wants:       "activityFinder.wantToTry",  // bookmarked places: our "Want to try" list
+      colls:       "activityFinder.collections", // our own Want to try collections (name, emoji, place keys)
       gems:        "activityFinder.hiddenGems", // bars we tagged "Hidden gem" ourselves (shown in Hidden bars)
       seen:        "activityFinder.seen",       // places we've opened before (for "Show us something new")
       plans:       "activityFinder.plans",      // "It's a plan!" tickets (Our plans)
@@ -5557,6 +5692,7 @@
       }
       saveWants();
       if (RENDER[currentScreen]) RENDER[currentScreen]();
+      if (isWant(item)) openCollPick(item, true);    // just saved: "Add to a collection?"
     }
     // A plan was made for this item: it's not a "want to try" any more. Returns true if it was on the list.
     function wantDone(item) {
@@ -5675,9 +5811,14 @@
       fillList(favList, favs);
       document.getElementById("f-empty").hidden = favs.length > 0;
       document.getElementById("f-meta").textContent = favs.length ? favs.length : "";
-      fillList(wantList, wants);
+      const shown = wantView();
+      fillList(wantList, shown);
       wantList.querySelectorAll(".result").forEach(card => {
         const item = wants.find(w => w.key === card.dataset.key);
+        const inColls = collsOf(item);
+        card.querySelector(".result-body").insertAdjacentHTML("beforeend",
+          `<button class="coll-btn ${inColls.length ? "in" : ""}" aria-label="Collections for ${esc(item.name)}">${
+            inColls.length ? esc(inColls.map(c => c.emoji).join("")) + " Collections" : "+ Collections"}</button>`);
         if (canSend(item)) card.insertAdjacentHTML("beforeend",
           `<button class="heart-btn send-btn" aria-label="${esc(sendToText())}">${icon("send")}</button>`);
         if (canDayOut(item)) {
@@ -5688,13 +5829,18 @@
       });
       document.getElementById("w-empty").hidden = wants.length > 0;
       document.getElementById("w-meta").textContent = wants.length ? wants.length : "";
-      document.getElementById("w-spin").hidden = wants.length < 2;
+      const filtered = wantTypeOn !== "all" || !!wantCollOn;
+      document.getElementById("w-spin").hidden = wants.length < 2 || filtered;
+      document.getElementById("w-none").hidden = !(wants.length && !shown.length);
+      renderWantFilters(shown);
       plansSummary();
     }
     // A card can be in both lists: look in the list it was clicked in
     favList.addEventListener("click", e => handleListClick(e, key => favs.find(f => f.key === key)));
     favList.addEventListener("keydown", e => handleListKey(e, key => favs.find(f => f.key === key)));
     wantList.addEventListener("click", e => {
+      const coll = e.target.closest(".coll-btn");
+      if (coll) { openCollPick(wants.find(w => w.key === coll.closest(".result").dataset.key), false); return; }
       const send = e.target.closest(".send-btn");
       if (send) { openSend(wants.find(w => w.key === send.closest(".result").dataset.key)); return; }
       const day = e.target.closest(".day-btn");
@@ -5704,6 +5850,315 @@
     wantList.addEventListener("keydown", e => handleListKey(e, key => wants.find(w => w.key === key)));
     document.getElementById("f-find").addEventListener("click", () => go("home"));
     document.getElementById("w-spin").addEventListener("click", surpriseFromWants);
+
+    // ============================================================
+    // WANT TO TRY, ORGANIZED: automatic types + our own collections.
+    // Types come from what we already know about each place (no setup, nothing saved).
+    // Collections are saved on the phone: { id, name, emoji, keys: [place keys] }.
+    // A collection only holds place keys: deleting it never deletes a place. A place that leaves
+    // Want to try keeps its key in its collections, so bookmarking it again puts it back in them.
+    // Both filters can be on together (e.g. Cafés + Rainy days).
+    // ============================================================
+    const WANT_TYPES = [
+      ["restaurants", "🍽️", "Restaurants"], ["bars", "🍸", "Bars"], ["hidden", "🗝️", "Hidden bars"],
+      ["cafes", "☕", "Cafés"], ["desserts", "🍰", "Desserts"], ["fastfood", "🍔", "Fast food"],
+      ["healthy", "🥗", "Healthy"], ["activities", "🎳", "Activities"], ["stayin", "🏠", "Stay-in ideas"]
+    ];
+    const WANT_TYPE_BY_ID = Object.fromEntries(WANT_TYPES.map(t => [t[0], t]));
+    function wantTypeOf(item) {
+      if (item.kind === "in") return "stayin";
+      if (isSpeakeasy(item)) return "hidden";
+      const tags = item.tags || [];
+      if (item.cat === "drinks") return "bars";
+      if (item.cat === "cafes") return tags.includes("sweets") ? "desserts" : "cafes";
+      if (item.cat === "restaurants" || item.cat === "cheapeats") {
+        if (isFastFood(item) || tags.includes("fastfood")) return "fastfood";
+        if (item.food === "healthy" || tags.includes("healthy")) return "healthy";
+        if (tags.includes("sweets")) return "desserts";
+        return "restaurants";
+      }
+      return "activities";
+    }
+
+    const STARTER_COLLS = [
+      ["🌧️", "Rainy days"], ["💕", "Special occasions"], ["💸", "Treat yourself"], ["🌙", "Late-night bites"],
+      ["☀️", "Terrasse season"], ["🎂", "Birthday ideas"], ["🧸", "Comfort food"], ["🆕", "New & trendy"], ["🐾", "Scotchie's picks"]
+    ];
+    const COLL_EMOJIS = ["🌧️", "💕", "💸", "🌙", "☀️", "🎂", "🧸", "🆕", "🐾", "⭐", "🔥", "✨", "🎉", "🥂", "🍷", "🍸",
+      "🍺", "☕", "🍰", "🍦", "🍕", "🍜", "🍣", "🌮", "🥐", "🥗", "🍔", "🎨", "🎶", "🎬", "🎳", "🌿", "❄️", "🗺️", "📍", "💎"];
+    const COLL_NAME_MAX = 30;
+    const newCollId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    // A collection read from the phone (or a link): anything odd is fixed or dropped
+    const cleanColl = c => c && typeof c === "object" && typeof c.name === "string" && c.name.trim() ? {
+      id: typeof c.id === "string" && c.id ? c.id : newCollId(),
+      name: c.name.replace(/\s+/g, " ").trim().slice(0, COLL_NAME_MAX),
+      emoji: typeof c.emoji === "string" && c.emoji.trim() ? c.emoji.trim().slice(0, 8) : "⭐",
+      keys: Array.isArray(c.keys) ? [...new Set(c.keys.filter(k => typeof k === "string"))] : []
+    } : null;
+    let colls = readJSON(KEYS.colls);
+    const saveColls = () => writeJSON(KEYS.colls, colls);
+    if (Array.isArray(colls)) colls = colls.map(cleanColl).filter(Boolean);
+    else {                                   // first time: the starter collections (they can be renamed or deleted)
+      colls = STARTER_COLLS.map(([emoji, name], i) => ({ id: "c" + i, name, emoji, keys: [] }));
+      saveColls();
+    }
+    const collsOf = item => item ? colls.filter(c => c.keys.includes(item.key)) : [];
+    const collById = id => colls.find(c => c.id === id) || null;
+    const collLabel = c => `${c.emoji} ${c.name}`;
+    const collByName = name => colls.find(c => c.name.toLowerCase() === name.trim().toLowerCase()) || null;
+
+    // ---------- The filters on Want to try ----------
+    let wantTypeOn = "all";      // a WANT_TYPES id, or "all"
+    let wantCollOn = null;       // a collection id, or null
+    function wantView() {
+      if (wantCollOn && !collById(wantCollOn)) wantCollOn = null;
+      if (wantTypeOn !== "all" && !wants.some(w => wantTypeOf(w) === wantTypeOn)) wantTypeOn = "all";   // its last place left
+      const c = collById(wantCollOn);
+      return wants.filter(w => (wantTypeOn === "all" || wantTypeOf(w) === wantTypeOn) && (!c || c.keys.includes(w.key)));
+    }
+    const countText = n => n + (n === 1 ? " place" : " places");
+    function renderWantFilters(shown) {
+      document.getElementById("w-filters").hidden = !wants.length;
+      const counts = {};
+      wants.forEach(w => { const t = wantTypeOf(w); counts[t] = (counts[t] || 0) + 1; });
+      const chip = (attr, on, label, n) =>
+        `<button class="pill ${on ? "on" : ""}" ${attr} aria-pressed="${on}">${esc(label)}${n != null ? ` <small>${n}</small>` : ""}</button>`;
+      document.getElementById("w-types").innerHTML =
+        chip('data-type="all"', wantTypeOn === "all", "All", wants.length) +
+        WANT_TYPES.filter(([id]) => counts[id]).map(([id, emoji, label]) =>
+          chip(`data-type="${id}"`, wantTypeOn === id, `${emoji} ${label}`, counts[id])).join("");
+      document.getElementById("w-colls").innerHTML =
+        `<span class="chip-label">Collections</span>` +
+        colls.map(c => chip(`data-coll="${esc(c.id)}"`, wantCollOn === c.id, collLabel(c),
+          wants.filter(w => c.keys.includes(w.key)).length)).join("") +
+        `<button class="pill add" id="w-coll-new"><span data-icon="plus"></span> New</button>`;
+      fillIcons(document.getElementById("w-colls"));
+      // Inside a type and/or a collection: what we can do from here
+      const c = collById(wantCollOn), type = wantTypeOn !== "all" && WANT_TYPE_BY_ID[wantTypeOn];
+      const here = document.getElementById("w-here");
+      here.hidden = !type && !c;
+      if (here.hidden) return;
+      document.getElementById("w-here-title").textContent =
+        [type && `${type[1]} ${type[2]}`, c && collLabel(c)].filter(Boolean).join(" + ") + " · " + countText(shown.length);
+      document.getElementById("w-coll-edit").hidden = !c;
+      document.getElementById("w-surprise").hidden = shown.length < 2;
+      document.getElementById("w-makeday").hidden = !shown.some(canDayOut);
+      document.getElementById("w-sendcoll").hidden = !c || !collSendable(c).length;
+      document.getElementById("w-sendcoll-text").textContent = sendToText();
+    }
+    // Tapping the chip that's on turns it off
+    document.getElementById("w-types").addEventListener("click", e => {
+      const b = e.target.closest("[data-type]");
+      if (!b) return;
+      wantTypeOn = b.dataset.type === wantTypeOn ? "all" : b.dataset.type;
+      renderFavs();
+    });
+    document.getElementById("w-colls").addEventListener("click", e => {
+      if (e.target.closest("#w-coll-new")) { openCollEdit(null); return; }
+      const b = e.target.closest("[data-coll]");
+      if (!b) return;
+      wantCollOn = b.dataset.coll === wantCollOn ? null : b.dataset.coll;
+      renderFavs();
+    });
+    document.getElementById("w-coll-edit").addEventListener("click", () => { if (collById(wantCollOn)) openCollEdit(wantCollOn); });
+    document.getElementById("w-none-find").addEventListener("click", () => go("home"));
+    // "Surprise me from here": Scotchie picks one of these places (no new searches)
+    document.getElementById("w-surprise").addEventListener("click", () => {
+      const list = wantView();
+      if (list.length < 2) return;
+      startSurprise(list.map(item => ({ item, score: 0 })), true);
+    });
+    document.getElementById("w-makeday").addEventListener("click", () => openMakeDay(wantView().filter(canDayOut)));
+    document.getElementById("w-sendcoll").addEventListener("click", () => { const c = collById(wantCollOn); if (c) openSendColl(c); });
+
+    // Closing a sheet only lets the page scroll again when no other sheet is still open under it
+    function releaseScroll() {
+      if (![...document.querySelectorAll(".when-sheet")].some(s => !s.hidden)) document.body.classList.remove("no-scroll");
+    }
+
+    // ---------- "Add to a collection?" (right after bookmarking, or a card's Collections button) ----------
+    const collSheet = document.getElementById("collsheet");
+    let csItem = null;
+    let csPicked = new Set();       // collection ids ticked in the sheet
+    function openCollPick(item, justSaved) {
+      if (!item) return;
+      csItem = item;
+      csPicked = new Set(collsOf(item).map(c => c.id));
+      document.getElementById("cs-title").textContent = justSaved ? "Add to a collection?" : "Collections";
+      document.getElementById("cs-name").textContent = item.name;
+      document.getElementById("cs-skip").textContent = justSaved ? "Skip" : "Cancel";
+      paintCollPick();
+      collSheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      setMood(document.getElementById("cs-cat"), "wanttotry");
+      document.getElementById("cs-save").focus({ preventScroll: true });
+    }
+    function paintCollPick() {
+      document.getElementById("cs-list").innerHTML = colls.map(c =>
+        `<label class="coll-check"><input type="checkbox" value="${esc(c.id)}" ${csPicked.has(c.id) ? "checked" : ""}>
+          <span>${esc(collLabel(c))}</span></label>`).join("");
+    }
+    function closeCollPick() {
+      if (collSheet.hidden) return;
+      csItem = null;
+      collSheet.hidden = true;
+      releaseScroll();
+    }
+    document.getElementById("cs-list").addEventListener("change", e => {
+      const box = e.target.closest("input[type=checkbox]");
+      if (!box) return;
+      if (box.checked) csPicked.add(box.value); else csPicked.delete(box.value);
+    });
+    document.getElementById("cs-save").addEventListener("click", () => {
+      const item = csItem;
+      if (!item) return;
+      const added = [];
+      colls.forEach(c => {
+        const has = c.keys.includes(item.key), want = csPicked.has(c.id);
+        if (want && !has) { c.keys.push(item.key); added.push(c); }
+        if (!want && has) c.keys = c.keys.filter(k => k !== item.key);
+      });
+      saveColls();
+      closeCollPick();
+      if (added.length === 1) toast(`Added to ${collLabel(added[0])}!`);
+      else if (added.length) toast(`Added to ${added.length} collections!`);
+      if (RENDER[currentScreen]) RENDER[currentScreen]();
+    });
+    document.getElementById("cs-new").addEventListener("click", () => {
+      // The editor opens over this sheet; once saved, the new collection comes back ticked
+      collSheet.hidden = true;
+      openCollEdit(null, c => { if (c) csPicked.add(c.id); paintCollPick(); collSheet.hidden = false; document.body.classList.add("no-scroll"); });
+    });
+    document.getElementById("cs-skip").addEventListener("click", closeCollPick);
+    document.getElementById("cs-close").addEventListener("click", closeCollPick);
+    collSheet.addEventListener("click", e => { if (e.target === collSheet) closeCollPick(); });
+
+    // ---------- New / edit a collection: name, emoji, delete ----------
+    const collEdit = document.getElementById("colledit");
+    const ceName = document.getElementById("ce-name");
+    let ceId = null;               // the collection being edited (null = a new one)
+    let ceEmoji = "⭐";
+    let ceDone = null;             // called after (with the collection, or null if cancelled)
+    function openCollEdit(id, done = null) {
+      const c = id && collById(id);
+      ceId = c ? c.id : null;
+      ceDone = done;
+      ceEmoji = c ? c.emoji : COLL_EMOJIS[9];
+      ceName.value = c ? c.name : "";
+      document.getElementById("ce-title").textContent = c ? "Edit collection" : "New collection";
+      document.getElementById("ce-delete").hidden = !c;
+      const emojis = COLL_EMOJIS.includes(ceEmoji) ? COLL_EMOJIS : [ceEmoji, ...COLL_EMOJIS];   // keep a sent-in emoji pickable
+      document.getElementById("ce-emojis").innerHTML = emojis.map(e =>
+        `<button class="emoji-btn" data-emoji="${esc(e)}" aria-label="${esc(e)}">${esc(e)}</button>`).join("");
+      paintCollEmoji();
+      collEdit.hidden = false;
+      document.body.classList.add("no-scroll");
+      ceName.focus({ preventScroll: true });
+    }
+    function paintCollEmoji() {
+      document.getElementById("ce-preview").textContent = ceEmoji;
+      markOn(document.querySelectorAll("#ce-emojis .emoji-btn"), b => b.dataset.emoji === ceEmoji);
+    }
+    function closeCollEdit(result = null) {
+      if (collEdit.hidden) return;
+      collEdit.hidden = true;
+      const done = ceDone;
+      ceDone = null;
+      releaseScroll();
+      if (done) done(result);
+    }
+    document.getElementById("ce-emojis").addEventListener("click", e => {
+      const b = e.target.closest("[data-emoji]");
+      if (!b) return;
+      ceEmoji = b.dataset.emoji;
+      paintCollEmoji();
+    });
+    function saveCollEdit() {
+      const name = ceName.value.replace(/\s+/g, " ").trim().slice(0, COLL_NAME_MAX);
+      if (!name) { toast("Give it a name first!"); ceName.focus(); return; }
+      const same = collByName(name);
+      if (same && same.id !== ceId) { toast("We already have a collection with that name"); return; }
+      let c = collById(ceId);
+      if (c) { c.name = name; c.emoji = ceEmoji; toast("Collection saved!"); }
+      else { c = { id: newCollId(), name, emoji: ceEmoji, keys: [] }; colls = [...colls, c]; toast(`${collLabel(c)} created!`); }
+      saveColls();
+      const fromPicker = !!ceDone;
+      closeCollEdit(c);
+      if (!fromPicker && currentScreen === "favs") { wantCollOn = c.id; renderFavs(); }
+    }
+    document.getElementById("ce-save").addEventListener("click", saveCollEdit);
+    ceName.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveCollEdit(); } });
+    document.getElementById("ce-delete").addEventListener("click", () => {
+      const c = collById(ceId);
+      if (!c || !confirm(`Delete the collection "${c.name}"? Its places stay on our Want to try list.`)) return;
+      colls = colls.filter(x => x.id !== c.id);
+      saveColls();
+      if (wantCollOn === c.id) wantCollOn = null;
+      closeCollEdit(null);
+      toast("Collection deleted (the places are still saved)");
+      if (RENDER[currentScreen]) RENDER[currentScreen]();
+    });
+    document.getElementById("ce-close").addEventListener("click", () => closeCollEdit(null));
+    collEdit.addEventListener("click", e => { if (e.target === collEdit) closeCollEdit(null); });
+
+    // ---------- "Make a day out" from a type or collection: pick up to 5, in the order tapped ----------
+    const mkDay = document.getElementById("mkday");
+    let mdItems = [];
+    let mdPicked = [];             // keys, in the order they were picked
+    function openMakeDay(items) {
+      if (!items.length) return;
+      mdItems = items;
+      mdPicked = items.length <= DAYOUT_MAX ? items.map(i => i.key) : [];   // 5 or fewer: all ticked already
+      paintMakeDay();
+      mkDay.hidden = false;
+      document.body.classList.add("no-scroll");
+      setMood(document.getElementById("md-cat"), "thinking");
+      document.getElementById("md-go").focus({ preventScroll: true });
+    }
+    function paintMakeDay() {
+      document.getElementById("md-list").innerHTML = mdItems.map(item => {
+        const n = mdPicked.indexOf(item.key) + 1;
+        const full = !n && mdPicked.length >= DAYOUT_MAX;
+        return `<button class="day-pick ${n ? "on" : ""}" data-key="${esc(item.key)}" aria-pressed="${!!n}" ${full ? "disabled" : ""}>
+          ${pickArtHTML(pickArt(item), item)}
+          <span><b>${esc(item.name)}</b><small>${esc([item.type, costText(item)].filter(Boolean).join(" · "))}</small></span>
+          ${n ? `<span class="pick-num">Stop ${n}</span>` : ""}
+        </button>`;
+      }).join("");
+      document.getElementById("md-count").textContent = `${mdPicked.length} of ${DAYOUT_MAX} stops picked`;
+      document.getElementById("md-go").disabled = !mdPicked.length;
+    }
+    function closeMakeDay() {
+      if (mkDay.hidden) return;
+      mkDay.hidden = true;
+      mdItems = [];
+      releaseScroll();
+    }
+    document.getElementById("md-list").addEventListener("click", e => {
+      const b = e.target.closest("[data-key]");
+      if (!b || b.disabled) return;
+      const k = b.dataset.key;
+      mdPicked = mdPicked.includes(k) ? mdPicked.filter(x => x !== k) : [...mdPicked, k];
+      paintMakeDay();
+    });
+    document.getElementById("md-go").addEventListener("click", () => {
+      const items = mdPicked.map(k => mdItems.find(i => i.key === k)).filter(Boolean);
+      if (!items.length) return;
+      closeMakeDay();
+      const d = newDayOut();
+      items.forEach(item => addStop(d, item));
+      toast(`Day out made with ${stopCount(d)}! Change anything you like`);
+      openDay(d.id);
+    });
+    document.getElementById("md-close").addEventListener("click", closeMakeDay);
+    mkDay.addEventListener("click", e => { if (e.target === mkDay) closeMakeDay(); });
+
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (!collEdit.hidden) { closeCollEdit(null); return; }     // the editor sits on top of the others
+      closeCollPick();
+      closeMakeDay();
+    });
 
     // ============================================================
     // 3. RESULTS
@@ -9518,6 +9973,129 @@
     }
 
     // ============================================================
+    // SEND A COLLECTION: the same link system (…/?coll=…): its name, emoji and places
+    // (name, place id, category, type, address, spot, price). Only places to go out to travel
+    // (Stay-in ideas are on every phone already). If the link gets too long, the extras are dropped,
+    // then the last places, so it always fits.
+    // ============================================================
+    const COLL_LINK_MAX = 3500;
+    const COLL_SEND_MAX = 40;
+    const collSendable = c => wants.filter(w => c.keys.includes(w.key) && canSend(w) && /^(g:[\w-]+|out:\w+)$/.test(w.key));
+    function collLink(c, message) {
+      const base = location.origin + location.pathname + "?coll=";
+      const data = { v: 1, n: c.name, e: c.emoji };
+      if (people.me.name && people.me.name !== "Me") data.f = people.me.name;
+      if (message) data.m = message;
+      const items = collSendable(c).slice(0, COLL_SEND_MAX);
+      const full = items.map(it => {
+        const o = { n: it.name, k: it.key };
+        if (it.cat) o.c = it.cat;
+        if (it.type) o.t = it.type;
+        if (it.primaryType) o.p = it.primaryType;
+        if (it.lat != null && it.lng != null) { o.y = Math.round(it.lat * 1e5) / 1e5; o.x = Math.round(it.lng * 1e5) / 1e5; }
+        if (it.price != null) o.$ = it.price;
+        if (it.address && it.address !== SAMPLE_ADDRESS) o.a = it.address;
+        return o;
+      });
+      let list = full, url = base + packPlan({ ...data, s: list });
+      if (url.length > COLL_LINK_MAX) { list = full.map(({ n, k, c }) => ({ n, k, c })); url = base + packPlan({ ...data, s: list }); }
+      while (url.length > COLL_LINK_MAX && list.length > 1) { list = list.slice(0, -1); url = base + packPlan({ ...data, s: list }); }
+      const total = collSendable(c).length;
+      return { url, items: items.slice(0, list.length), left: total - list.length };
+    }
+    // Reads a collection link. Anything odd = null.
+    function readSharedColl(code) {
+      if (!code || code.length > 8000) return null;
+      let d;
+      try { d = unpackPlan(code); } catch { return null; }
+      if (!d || typeof d !== "object" || !Array.isArray(d.s)) return null;
+      const str = (v, max) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+      const num = v => typeof v === "number" && isFinite(v) ? v : null;
+      const name = str(d.n, COLL_NAME_MAX);
+      if (!name) return null;
+      const places = d.s.slice(0, COLL_SEND_MAX).map(o => o && typeof o === "object" ? {
+        name: str(o.n, 120), key: str(o.k, 300),
+        cat: typeof o.c === "string" && CATEGORY_LABEL[o.c] ? o.c : null, type: str(o.t, 60), primaryType: str(o.p, 60) || null,
+        lat: num(o.y), lng: num(o.x), price: num(o.$) != null && o.$ >= 0 && o.$ <= 4 ? o.$ : null, address: str(o.a, 200)
+      } : null).filter(p => p && p.name && /^(g:[\w-]+|out:\w+)$/.test(p.key));
+      if (!places.length) return null;
+      return { name, emoji: str(d.e, 8) || "⭐", places, from: str(d.f, 30), message: str(d.m, SEND_NOTE_MAX) };
+    }
+    // The places as this phone will save them (ones we already have stay as they are)
+    function sharedCollItems(s) {
+      return s.places.map(x => {
+        let item = sharedItem(x);
+        if (!item) return null;
+        if (item.shared) {
+          item = { ...item, primaryType: x.primaryType, lat: x.lat, lng: x.lng, price: x.price };
+          item.tags = autoTags(item, x.primaryType ? [x.primaryType] : [], item.cat);
+        }
+        return item;
+      }).filter(Boolean);
+    }
+    const gotColl = document.getElementById("gotcoll");
+    let gotCollData = null;       // { s, items }
+    function openGotColl(s, items) {
+      gotCollData = { s, items };
+      const from = s.from || (buddyNamed() ? people.her.name : "");
+      document.getElementById("gc-title").textContent = from ? `${from} sent you a collection!` : "Your buddy sent you a collection!";
+      document.getElementById("gc-name").textContent = `${s.emoji} ${s.name} · ${countText(items.length)}`;
+      document.getElementById("gc-places").innerHTML = items.map(it =>
+        `<li><b>${esc(it.name)}</b><small>${esc(it.type || CATEGORY_LABEL[it.cat] || "")}</small></li>`).join("");
+      const msg = document.getElementById("gc-msg");
+      msg.textContent = s.message;
+      msg.hidden = !s.message;
+      const mine = collByName(s.name);
+      document.getElementById("gc-save").lastChild.textContent = mine ? ` Add to our ${mine.emoji} ${mine.name}` : " Save this collection";
+      gotColl.hidden = false;
+      document.body.classList.add("no-scroll");
+      setMood(document.getElementById("gc-cat"), "excited", true);
+      playSound("ding");
+      document.getElementById("gc-save").focus({ preventScroll: true });
+    }
+    function closeGotColl() {
+      if (gotColl.hidden) return;
+      gotCollData = null;
+      gotColl.hidden = true;
+      releaseScroll();
+    }
+    // Save: into our collection with the same name if we have one, or a new one. Every place goes on Want to try.
+    document.getElementById("gc-save").addEventListener("click", () => {
+      if (!gotCollData) return;
+      const { s, items } = gotCollData;
+      closeGotColl();
+      let c = collByName(s.name);
+      if (!c) { c = { id: newCollId(), name: s.name, emoji: s.emoji, keys: [] }; colls = [...colls, c]; }
+      let added = 0;
+      const fresh = [];
+      items.forEach(item => {
+        if (!isWant(item) && !fresh.some(f => f.key === item.key)) { const { photos, ...copy } = item; fresh.push(copy); }
+        if (!c.keys.includes(item.key)) { c.keys.push(item.key); added++; }
+      });
+      wants = [...fresh, ...wants];      // newest on top, like a bookmark
+      saveWants();
+      saveColls();
+      toast(added ? `Saved! ${countText(added)} in ${collLabel(c)}` : `Already all in ${collLabel(c)}!`);
+      if (isSetupDone()) { wantTypeOn = "all"; wantCollOn = c.id; go("favs"); if (currentScreen === "favs") renderFavs(); }
+    });
+    document.getElementById("gc-close").addEventListener("click", closeGotColl);
+    gotColl.addEventListener("click", e => { if (e.target === gotColl) closeGotColl(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeGotColl(); });
+    // Called once at start: takes ?coll=… out of the address and shows the sheet
+    function checkSharedCollLink() {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("coll")) return;
+      const code = params.get("coll");
+      params.delete("coll");
+      const rest = params.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+      const s = readSharedColl(code);
+      const items = s ? sharedCollItems(s) : [];
+      if (!items.length) { toast("That collection link looks broken. Ask for a new one!"); return; }
+      openGotColl(s, items);
+    }
+
+    // ============================================================
     // MOVING BETWEEN SCREENS
     // The screen name goes after "#" in the address, so the phone's
     // Back button works too.
@@ -9562,6 +10140,9 @@
       closeSend();
       closeAddDay();
       closeAddStop();
+      closeCollEdit(null);
+      closeCollPick();
+      closeMakeDay();
       dropEmptyDays();        // a day out we left without adding a stop is forgotten
       closeRecap();
       paintSendLabels();
@@ -9629,17 +10210,28 @@
     const sdNote = document.getElementById("sd-note");
     let sendItem = null;
     let sendDay = null;           // a whole day out (from its day pass)
+    let sendColl = null;          // a whole collection (from Want to try)
     function openSend(item) {
       if (!canSend(item)) return;
       sendItem = item;
       sendDay = null;
+      sendColl = null;
       openSendSheet(item.name);
     }
     function openSendDay(d) {
       if (!d || !d.stops.length) return;
       sendDay = d;
       sendItem = null;
+      sendColl = null;
       openSendSheet("Day out · " + dayDateText(d) + " · " + stopCount(d));
+    }
+    function openSendColl(c) {
+      const n = collSendable(c).length;
+      if (!n) return;
+      sendColl = c;
+      sendItem = null;
+      sendDay = null;
+      openSendSheet(collLabel(c) + " · " + countText(n));
     }
     function openSendSheet(name) {
       document.getElementById("sd-title").textContent = sendToText();
@@ -9655,6 +10247,7 @@
       if (sendSheet.hidden) return;
       sendItem = null;
       sendDay = null;
+      sendColl = null;
       sendSheet.hidden = true;
       document.body.classList.remove("no-scroll");
     }
@@ -9665,14 +10258,19 @@
     sendSheet.addEventListener("click", e => { if (e.target === sendSheet) closeSend(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !sendSheet.hidden) closeSend(); });
     document.getElementById("sd-go").addEventListener("click", async () => {
-      if (!sendItem && !sendDay) return;
-      const item = sendItem, day = sendDay, message = sdNote.value.trim().slice(0, SEND_NOTE_MAX);
-      const url = day ? dayLink(day, message) : planLink(item, message);
+      if (!sendItem && !sendDay && !sendColl) return;
+      const item = sendItem, day = sendDay, coll = sendColl, message = sdNote.value.trim().slice(0, SEND_NOTE_MAX);
+      const packed = coll ? collLink(coll, message) : null;
+      const url = coll ? packed.url : day ? dayLink(day, message) : planLink(item, message);
       const hi = buddyNamed() ? `Hey ${people.her.name}! ` : "Hey! ";
-      const text = (day
+      const names = coll ? packed.items.map(i => cleanName(i.name)) : [];
+      const text = (coll
+        ? `${hi}Our ${collLabel(coll)} collection: ${names.slice(0, 4).join(", ")}${names.length > 4 ? ` + ${names.length - 4} more` : ""} 🐾`
+        : day
         ? `${hi}A day out on ${dayDateText(day)}: ${day.stops.map(s => cleanName(s.item.name)).join(" → ")} 🐾`
         : `${hi}What about ${cleanName(item.name)}? 🐾`) + (message ? `\n"${message}"` : "");
       closeSend();
+      if (coll && packed.left) toast(`The link holds the first ${countText(packed.items.length)}`);
       if (navigator.share) {
         try { await navigator.share({ text, url }); return; }
         catch (err) { if (err && err.name === "AbortError") return; }   // closed the menu: fine
@@ -10164,6 +10762,7 @@
     }
     checkSharedPlanLink();   // opened from a "Send to buddy" link?
     checkSharedDayLink();    // or a whole day out?
+    checkSharedCollLink();   // or a Want to try collection?
     fillScotchies();
     loadScotchie();   // Scotchie's moods
     loadScenes();     // the loading scenes
@@ -10184,7 +10783,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "8a3bfa44ef43"; // set by publish.sh
+    const APP_VERSION = "ef671ed8ae86"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

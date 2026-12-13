@@ -1560,6 +1560,7 @@
     }
     .recap[hidden] { display: none; }
     .recap[data-theme="count"]     { --bg: #FFD66B; --fg: #2B2233; --acc: #D63A57; }
+    .recap[data-theme="fullday"]   { --bg: #F5C842; --fg: #2B2233; --acc: #8A5A10; }
     .recap[data-theme="top"]       { --bg: #2E8C8C; --fg: #FFFFFF; --acc: #FFD66B; }
     .recap[data-theme="hood"]      { --bg: #2B2233; --fg: #FFFFFF; --acc: #FFD66B; }
     .recap[data-theme="paws"]      { --bg: #FFE3E8; --fg: #2B2233; --acc: #D63A57; }
@@ -1742,6 +1743,43 @@
       text-transform: uppercase; letter-spacing: 0.05em; }
     .dayout-kicker .ic { width: 14px; height: 14px; }
     .dayout-stops { grid-column: 2 / -1; color: var(--muted); font-weight: 700; font-size: 0.8rem; overflow-wrap: anywhere; }
+    /* On the day: "2 of 4 stops 🐾" with a paw dot per stop (filled = stamped) */
+    .day-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-weight: 800; font-size: 0.85rem; }
+    .plan-card .day-progress { grid-column: 2 / -1; }
+    .paw-dots { display: inline-flex; gap: 3px; }
+    .paw-dots svg { width: 18px; height: 18px; fill: #EBD5C6; }
+    .paw-dots svg.on { fill: var(--coral-ink); }
+    .day-progress .fd-mini .ic { width: 12px; height: 12px; }
+    .day-progress .fd-mini { display: inline-flex; align-items: center; gap: 3px; border-radius: 999px; padding: 1px 8px;
+      background: #F5C842; color: #5C3A02; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .went-btn.has-sub { flex-direction: column; gap: 0; line-height: 1.2; padding-top: 6px; padding-bottom: 6px; }
+    .went-btn small { display: block; font-weight: 700; font-size: 0.78rem; opacity: 0.9; overflow-wrap: anywhere; }
+    /* Day pass: what each stop did (stamped with our paws, a button once its time starts, or skipped) */
+    .pass-act { grid-column: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -2px; }
+    .pass-act .went-btn { min-height: 44px; font-size: 0.95rem; padding: 6px 14px; }
+    .pass-stamped { display: inline-flex; align-items: center; gap: 6px; border: none; background: var(--coral-soft); color: var(--coral-ink);
+      border-radius: 999px; padding: 4px 10px; min-height: 36px; font: inherit; font-weight: 800; font-size: 0.8rem; }
+    .pass-stamped .mini-paws svg { width: 14px; height: 14px; }
+    .pass-skip { color: var(--muted); font-weight: 700; font-size: 0.8rem; font-style: italic; }
+    .pass-stop.done .pass-time { color: var(--coral-ink); }
+    #dp-progress-row[hidden] { display: none; }
+    /* "FULL DAY": every stop stamped. A gold badge (celebration card, passport, day pass) */
+    .fd-svg { display: block; width: 100%; height: 100%; }
+    .fd-badge { width: 150px; height: 150px; margin: 6px auto 2px; }
+    .fd-badge.pop { animation: fd-pop 0.6s cubic-bezier(0.3, 1.5, 0.6, 1) 0.15s both; }
+    @keyframes fd-pop { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    .fd-card { --lv: #B07A0C; }
+    .fd-stops { display: flex; justify-content: center; gap: 6px; margin: 8px 0 0; }
+    .fd-stops .plan-art { width: 40px; height: 40px; border-radius: 10px; }
+    .fd-stops .plan-art img { width: 34px; height: 34px; }
+    .fd-stops .plan-art .ic { width: 18px; height: 18px; }
+    .pp-fulldays { margin-top: 14px; background: var(--card); border-radius: 18px; padding: 12px; box-shadow: 0 3px 0 var(--border); }
+    .pp-fulldays h3 { margin: 0 0 8px; font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
+    .pp-fd-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+    .pp-fd { flex: none; width: 84px; border: none; background: none; padding: 0; color: var(--text); text-align: center; font: inherit; }
+    .pp-fd .fd-svg { width: 76px; height: 76px; margin: 0 auto; }
+    .pp-fd small { display: block; color: var(--muted); font-weight: 800; font-size: 0.72rem; }
+    @media (prefers-reduced-motion: reduce) { .fd-badge.pop { animation: none; } }
     .got-top { text-align: center; }
     .got-top .scotchie { width: 110px; margin: 0 auto; }
     .got-top h2 { margin: 4px 0 10px; font-family: var(--heading); font-weight: 700; font-size: 1.5rem; overflow-wrap: anywhere; }
@@ -2626,10 +2664,6 @@
         <span data-icon="arrow"></span>
       </button>
       <div class="card pays-board" id="p-board" hidden></div>
-      <div id="p-days-box" hidden>
-        <h2 class="plan-section">Day outs</h2>
-        <div class="plan-list" id="p-days"></div>
-      </div>
       <div id="p-up-box">
         <h2 class="plan-section">Coming up</h2>
         <div class="plan-list" id="p-up"></div>
@@ -2705,6 +2739,10 @@
             <small>For two</small>
             <b id="dp-names"></b>
           </div>
+          <div class="ticket-row" id="dp-progress-row" hidden>
+            <small>On the day</small>
+            <div class="day-progress" id="dp-progress"></div>
+          </div>
           <div class="ticket-row">
             <small>Itinerary</small>
             <ol class="pass-stops" id="dp-stops"></ol>
@@ -2736,6 +2774,7 @@
       </div>
       <div class="bubble pp-say" id="pp-say" aria-live="polite"></div>
       <div id="pp-next"></div>
+      <div class="pp-fulldays" id="pp-fulldays" hidden></div>
       <button class="btn white pp-add" id="pp-add"><span data-icon="plus"></span> Add a place we've been</button>
       <button class="btn yellow pp-recap" id="pp-recap"><span data-icon="sparkle"></span> <span id="pp-recap-text">Our year in sniffs</span></button>
       <div class="pp-tabs" id="pp-tabs">
@@ -2938,6 +2977,23 @@
       </div>
       <button class="btn coral" id="lu-ok">Yay!</button>
       <button class="link-btn" id="lu-see">See our passport</button>
+    </div>
+  </div>
+
+  <!-- "FULL DAY!": every stop of a day out stamped (after the last stamp, its paws and any level-up) -->
+  <div class="levelup" id="fullday" role="dialog" aria-modal="true" aria-labelledby="fd-title" hidden>
+    <div class="levelup-card fd-card">
+      <p class="lu-kicker">Achievement unlocked!</p>
+      <div class="fd-badge" id="fd-badge"></div>
+      <h2 class="lu-level" id="fd-title">Full day!</h2>
+      <p class="lu-what" id="fd-what"></p>
+      <div class="fd-stops" id="fd-stops"></div>
+      <div class="lu-say">
+        <div class="scotchie" id="fd-cat" data-mood="excited"></div>
+        <div class="bubble" id="fd-line"></div>
+      </div>
+      <button class="btn coral" id="fd-ok">Best day ever!</button>
+      <button class="link-btn" id="fd-see">See our passport</button>
     </div>
   </div>
 
@@ -7726,21 +7782,29 @@
       return card;
     }
     function renderPlans() {
-      const up = plans.filter(p => !isPast(p)).sort((a, b) => planStart(a) - planStart(b));
-      const been = plans.filter(isPast).sort((a, b) => planStart(b) - planStart(a));
-      document.getElementById("p-up").replaceChildren(...up.map(p => planCard(p, false)));
-      document.getElementById("p-been").replaceChildren(...been.map(p => planCard(p, true)));
+      const solo = plans.filter(p => !inDayOut(p));
+      const days = dayOuts.filter(d => d.stops.length);
+      // Single plans and day outs together, by when they start
+      const up = [...solo.filter(p => !isPast(p)).map(p => ({ at: planStart(p), card: () => planCard(p, false) })),
+                  ...days.filter(d => !dayIsPast(d)).map(d => ({ at: dayFirstAt(d), card: () => dayCard(d) }))]
+        .sort((a, b) => a.at - b.at);
+      const been = [...solo.filter(isPast).map(p => ({ at: planStart(p), card: () => planCard(p, true) })),
+                    ...days.filter(dayIsPast).map(d => ({ at: dayFirstAt(d), card: () => dayCard(d) }))]
+        .sort((a, b) => b.at - a.at);
+      document.getElementById("p-up").replaceChildren(...up.map(x => x.card()));
+      document.getElementById("p-been").replaceChildren(...been.map(x => x.card()));
       if (!up.length) {
         document.getElementById("p-up").innerHTML = `<div class="plans-nothing">${scotchieHTML("sleepy", "mini", true)}
           <p>Nothing coming up. I'm getting bored!</p><button class="link-btn" data-surprise>Surprise us!</button></div>`;
       }
-      const days = renderDayCards();
-      document.getElementById("p-up-box").hidden = !plans.length;
+      const any = solo.length + days.length;
+      document.getElementById("p-up-box").hidden = !any;
       document.getElementById("p-been-box").hidden = !been.length;
-      document.getElementById("p-empty").hidden = plans.length > 0 || days > 0;
+      document.getElementById("p-empty").hidden = any > 0;
       document.getElementById("p-passport").hidden = !plans.length;
       document.getElementById("p-passport-text").textContent = passportCountText();
       renderPaysBoard();
+      maybeFullDay();
     }
     const STAR_LINES = ["Oof. Never again!", "Meh. Noted.", "Not bad!", "That was fun!", "Purr-fect night!"];
     ["p-up", "p-been"].forEach(id => {
@@ -7749,6 +7813,12 @@
         if (e.target.closest("[data-surprise]")) { surpriseFromHome(); return; }
         const card = e.target.closest(".plan-card");
         if (!card) return;
+        if (card.dataset.day) {                       // a day out: stamp its stop, or open it
+          const went = e.target.closest("[data-went-stop]");
+          if (went) stampStop(dayOuts.find(d => d.id === card.dataset.day), Number(went.dataset.wentStop));
+          else openDayCard(card.dataset.day);
+          return;
+        }
         if (e.target.closest("[data-went]")) { stampNow(plans.find(x => x.id === card.dataset.id)); return; }
         const star = e.target.closest(".star-btn");
         if (star) {
@@ -7762,7 +7832,8 @@
         openPlan(card.dataset.id);
       });
       list.addEventListener("keydown", e => {
-        if (e.key === "Enter" && e.target.classList.contains("plan-card")) openPlan(e.target.dataset.id);
+        if (e.key !== "Enter" || !e.target.classList.contains("plan-card")) return;
+        if (e.target.dataset.day) openDayCard(e.target.dataset.day); else openPlan(e.target.dataset.id);
       });
     });
     // Coming up: change the day/time ("When?" sheet, which also links to the ticket). Been there: the ticket.
@@ -7775,8 +7846,10 @@
     document.getElementById("f-plans").addEventListener("click", () => go("plans"));
     // The "Our plans" button on Favourites: "2 coming up · 1 been there"
     function plansSummary() {
-      const up = plans.filter(p => !isPast(p)).length, been = plans.length - up;
+      const solo = plans.filter(p => !inDayOut(p));
+      const up = solo.filter(p => !isPast(p)).length;
       const days = dayOuts.filter(d => d.stops.length && !dayIsPast(d)).length;
+      const been = solo.length - up + dayOuts.filter(d => d.stops.length && dayIsPast(d)).length;
       const bits = [up ? up + " coming up" : "", days ? days + (days > 1 ? " day outs" : " day out") : "",
                     been ? been + " been there" : ""].filter(Boolean);
       document.getElementById("f-plans-text").textContent = bits.length ? bits.join(" · ") : "Dates you said yes to";
@@ -8163,6 +8236,13 @@
             <small>${next.v} of ${next.target} visits · ${next.togo} to go!</small>
           </span></button>` : "";
 
+      // Our full days out: a gold badge each, with its date (the newest first)
+      const fulls = dayOuts.filter(isFullDay).sort((a, b) => b.date.localeCompare(a.date));
+      const fdBox = document.getElementById("pp-fulldays");
+      fdBox.hidden = !fulls.length;
+      fdBox.innerHTML = fulls.length ? `<h3>Full days out · ${fulls.length}</h3><div class="pp-fd-row">${fulls.map(d =>
+        `<button class="pp-fd" type="button" data-fd="${esc(d.id)}">${fullDayBadge(d)}<small>${esc(dayDateText(d))}</small></button>`).join("")}</div>` : "";
+
       // The page for the chosen tab
       markOn(document.querySelectorAll("#pp-tabs button"), b => b.dataset.ppTab === ppTab);
       document.querySelectorAll("#pp-tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ppTab === ppTab));
@@ -8209,7 +8289,12 @@
         if (isNewMilestone || levelOf(upgraded.visits.length) >= 3) setTimeout(() => confettiBurst(cat), 250);
       }
       maybeAskPaws();
+      maybeFullDay();
     }
+    document.getElementById("pp-fulldays").addEventListener("click", e => {
+      const b = e.target.closest("[data-fd]");
+      if (b && dayOuts.some(d => d.id === b.dataset.fd)) openPass(b.dataset.fd, false);
+    });
     document.getElementById("pp-page").addEventListener("click", e => {
       const b = e.target.closest("[data-plan]");
       const p = b && plans.find(x => x.id === b.dataset.plan);
@@ -8448,6 +8533,7 @@
       else if (note) toast("Note saved!");
       if (currentScreen === "passport") renderPassport();
       if (currentScreen === "plans") renderPlans();
+      if (currentScreen === "daypass") renderPass();
     }
     ["pw-me", "pw-her"].forEach(id => document.getElementById(id).addEventListener("click", e => {
       const b = e.target.closest("[data-paws]");
@@ -8486,16 +8572,19 @@
     // ---------- LEVEL UP! After a "How was it?" rating, if that plan's stamp went up a level ----------
     const levelUp = document.getElementById("levelup");
     let levelUpTimers = [];
-    function checkLevelUp(plan) {
-      if (!ART.ready) return;
+    let levelUpAfter = null;               // what comes after the level-up card (e.g. Full day!)
+    function checkLevelUp(plan, after = null) {
+      const none = () => { if (after) after(); };
+      if (!ART.ready) { none(); return; }
       setUpLevels();
       const s = stampOf(plan.item, planLook(plan).name);
       const g = s && collectStamps().get(s.id);
-      if (!g) return;
+      if (!g) { none(); return; }
       const lv = levelOf(g.visits.length), had = (celebratedLevels() || {})[s.id] || 0;
-      if (lv <= had) return;
+      if (lv <= had) { none(); return; }
       rememberLevels({ [s.id]: lv });
       showLevelUp(g.stamp, had, lv, g.visits.length);
+      levelUpAfter = after;
     }
     function showLevelUp(stamp, from, lv, visits) {
       closeLevelUp();
@@ -8532,11 +8621,84 @@
       if (levelUp.hidden) return;
       levelUp.hidden = true;
       document.body.classList.remove("no-scroll");
+      const after = levelUpAfter;
+      levelUpAfter = null;
+      if (after) setTimeout(after, 250);
     }
     document.getElementById("lu-ok").addEventListener("click", closeLevelUp);
     document.getElementById("lu-see").addEventListener("click", () => { closeLevelUp(); go("passport"); });
     levelUp.addEventListener("click", e => { if (e.target === levelUp) closeLevelUp(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !levelUp.hidden) closeLevelUp(); });
+
+    // ---------- "FULL DAY!": every stop of a day out stamped ----------
+    // Shown once per day out (fullSeen), after the last stop's stamp, paws and level-up. If that got
+    // interrupted (we left the screen), it shows the next time Our plans, the day pass or the passport opens.
+    const fullDayEl = document.getElementById("fullday");
+    const fdDate = d => planStart({ date: d.date, time: "12:00" }).toLocaleDateString("en-CA", { month: "short", day: "numeric" }).toUpperCase();
+    // The gold "FULL DAY" badge with the date on it (viewBox 0 0 120 120)
+    function fullDayBadge(d) {
+      const arc = "fdarc-" + d.id;
+      return `<svg class="fd-svg" viewBox="0 0 120 120" role="img" aria-label="Full day badge, ${esc(dayDateText(d))}">
+        <defs><path id="${arc}" d="M 24 62 A 36 36 0 0 1 96 62"/></defs>
+        <circle cx="60" cy="60" r="56" fill="#F5C842" stroke="#B07A0C" stroke-width="3"/>
+        <circle cx="60" cy="60" r="47" fill="none" stroke="#B07A0C" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <text font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2.5" fill="#5C3A02">
+          <textPath href="#${arc}" startOffset="50%" text-anchor="middle">FULL DAY</textPath></text>
+        <g transform="translate(46 47) scale(1.15)" fill="#D63A57">${ICONS.paw}</g>
+        <text x="60" y="92" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="11" fill="#5C3A02">${esc(fdDate(d))}</text>
+        <text x="60" y="104" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="8" fill="#8A5A10">${d.stops.length} STOP${d.stops.length > 1 ? "S" : ""}</text>
+      </svg>`;
+    }
+    const FULL_DAY_LINES = [
+      "Every. Single. Stop. You two are unstoppable!",
+      "A full day out! My paws are tired just watching.",
+      "Nothing skipped. I'm framing this one.",
+      "That's what I call a day out. Legends!"
+    ];
+    let fullDayId = null;
+    function showFullDay(d) {
+      if (!d || !isFullDay(d)) return;
+      closeFullDay();
+      d.fullSeen = true;
+      saveDayOuts();
+      fullDayId = d.id;
+      const badge = document.getElementById("fd-badge");
+      badge.innerHTML = fullDayBadge(d);
+      document.getElementById("fd-what").textContent = `${dayDateText(d)} · all ${d.stops.length} stops stamped`;
+      document.getElementById("fd-stops").innerHTML = d.stops.map(s => {
+        const art = stopArtHTML(s);
+        return `<span class="plan-art art" style="background:${art.tint}">${art.html}</span>`;
+      }).join("");
+      document.getElementById("fd-line").textContent = FULL_DAY_LINES[Math.floor(Math.random() * FULL_DAY_LINES.length)];
+      setMood(document.getElementById("fd-cat"), "excited", true);
+      fullDayEl.hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("fd-ok").focus({ preventScroll: true });
+      badge.classList.remove("pop");
+      if (!reduceMotion()) { void badge.offsetWidth; badge.classList.add("pop"); }
+      playSound("ching");
+      setTimeout(() => { if (!fullDayEl.hidden) confettiBurst(badge); }, reduceMotion() ? 0 : 600);
+      if (navigator.vibrate) { try { navigator.vibrate([30, 60, 30]); } catch { /* fine */ } }
+      if (RENDER[currentScreen] && ["plans", "daypass"].includes(currentScreen)) RENDER[currentScreen]();
+    }
+    function closeFullDay() {
+      if (fullDayEl.hidden) return;
+      fullDayEl.hidden = true;
+      fullDayId = null;
+      document.body.classList.remove("no-scroll");
+    }
+    // A full day we haven't celebrated yet (nothing else on screen, no stamp steps still running)
+    function maybeFullDay() {
+      if (stampChain || !fullDayEl.hidden || !levelUp.hidden || !stampedEl.hidden || pw) return;
+      const d = dayOuts.find(x => isFullDay(x) && !x.fullSeen);
+      if (d) setTimeout(() => {
+        if (!stampChain && fullDayEl.hidden && levelUp.hidden && stampedEl.hidden && !pw && !d.fullSeen) showFullDay(d);
+      }, 400);
+    }
+    document.getElementById("fd-ok").addEventListener("click", closeFullDay);
+    document.getElementById("fd-see").addEventListener("click", () => { closeFullDay(); go("passport"); });
+    fullDayEl.addEventListener("click", e => { if (e.target === fullDayEl) closeFullDay(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !fullDayEl.hidden) closeFullDay(); });
 
     // ============================================================
     // DAY OUT: up to 5 stops in one day, with times and travel worked out for us.
@@ -8551,7 +8713,34 @@
     const saveDayOuts = () => writeJSON(KEYS.dayOuts, dayOuts);
     const currentDay = () => dayOuts.find(d => d.id === dayId);
     const canDayOut = item => !!item && item.kind === "out";
-    const dayIsPast = d => d.date < dateValue(new Date());
+    // ON THE DAY: each stop gets its own "We went! Stamp it" once its time starts. A stamped stop is saved
+    // as a Been there plan with fromDay = the day out's id (stop.planId points to it), so the passport,
+    // paws, level-ups, "How was it?" and the year recap all count it like any other visit. Stops we skip
+    // never stamp by themselves. The day out is over (Been there) when every stop is stamped, or once the
+    // day ends (midnight, or the end of the last stop if that's later).
+    const stopPlan = s => (s.planId && plans.find(p => p.id === s.planId)) || null;
+    const stampedCount = d => d.stops.filter(stopPlan).length;
+    const isFullDay = d => d.stops.length > 0 && d.stops.every(stopPlan);
+    function dayEnds(d) {
+      const midnight = new Date(planStart({ date: d.date, time: "00:00" }).getTime() + 86400000);
+      if (!d.stops.length) return midnight;
+      const rows = daySchedule(d), last = dayAt(d, rows[rows.length - 1].end);
+      return last > midnight ? last : midnight;
+    }
+    const dayIsPast = d => isFullDay(d) || new Date() >= dayEnds(d);
+    const dayStarted = d => d.stops.length > 0 && dayAt(d, minOf(d.start)) <= new Date();
+    // A day stop is linked to a day out we still have (one we removed: its stamps are plain Been there visits)
+    const inDayOut = p => !!p.fromDay && dayOuts.some(d => d.id === p.fromDay);
+    // Stops whose time has come and that aren't stamped yet (only while the day isn't over)
+    const stampableRows = d => dayIsPast(d) ? [] :
+      daySchedule(d).filter(r => !stopPlan(r.stop) && dayAt(d, r.start) <= new Date());
+    // "2 of 4 stops 🐾" with a paw dot per stop
+    function progressHTML(d) {
+      const n = stampedCount(d), all = d.stops.length;
+      return `<span class="paw-dots" aria-hidden="true">${d.stops.map(s =>
+          `<svg class="${stopPlan(s) ? "on" : ""}" viewBox="0 0 24 24" focusable="false">${ICONS.paw}</svg>`).join("")}</span>
+        <span>${n} of ${all} stop${all === 1 ? "" : "s"} 🐾</span>${isFullDay(d) ? `<span class="fd-mini">${icon("sparkle")}Full day</span>` : ""}`;
+    }
     const minOf = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
     const hhmmOf = min => { const m = ((min % 1440) + 1440) % 1440; return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); };
     const dayAt = (d, min) => new Date(planStart({ date: d.date, time: "00:00" }).getTime() + min * 60000);
@@ -8681,6 +8870,21 @@
       dayId = id;
       go("dayout");
     }
+    // Stops that leave a day out keep their stamps: their visits become plain Been there plans
+    function unlinkStops(stops) {
+      let changed = false;
+      stops.forEach(s => { const p = stopPlan(s); if (p) { delete p.fromDay; changed = true; } });
+      if (changed) savePlans();
+    }
+    const confirmDropDay = d => confirm(stampedCount(d)
+      ? "Remove this day out? The stops we stamped stay in our passport."
+      : "Cancel this day out? Its stops will be forgotten.");
+    function dropDayOut(d) {
+      unlinkStops(d.stops);
+      dayOuts = dayOuts.filter(x => x.id !== d.id);
+      saveDayOuts();
+      toast(stampedCount(d) ? "Day out removed (stamps kept)" : "Day out cancelled");
+    }
     // Day outs we never added a stop to are forgotten when we leave the screen
     function dropEmptyDays() {
       const before = dayOuts.length;
@@ -8781,6 +8985,7 @@
       if (remove) {
         const [gone] = d.stops.splice(Number(remove.dataset.remove), 1);
         d.stops.forEach(x => delete x.time);
+        unlinkStops([gone]);
         saveDayOuts();
         renderDayOut();
         toast(`${cleanName(gone.item.name)} is off the day out`);
@@ -8822,10 +9027,8 @@
     document.getElementById("do-cancel").addEventListener("click", () => {
       const d = currentDay();
       if (!d) return;
-      if (d.stops.length && !confirm("Cancel this day out? Its stops will be forgotten.")) return;
-      dayOuts = dayOuts.filter(x => x.id !== d.id);
-      saveDayOuts();
-      toast("Day out cancelled");
+      if (d.stops.length && !confirmDropDay(d)) return;
+      dropDayOut(d);
       go("plans", true);
     });
     document.getElementById("h-dayout").addEventListener("click", () => openDay(newDayOut().id));
@@ -8928,10 +9131,13 @@
       closeAddStop();
     });
 
-    // ---------- Day outs in Our plans ----------
+    // ---------- Day outs in Our plans (Coming up until the day is over, then Been there) ----------
+    const dayFirstAt = d => dayAt(d, minOf(d.start));
     function dayCard(d) {
       const past = dayIsPast(d), sum = daySummary(d);
       const chip = past ? null : countdown({ date: d.date, time: hhmmOf(sum.rows[0].start) });
+      // The latest stop whose time has come (an earlier one we skipped can still be stamped on the day pass)
+      const next = stampableRows(d).pop();
       const card = document.createElement("article");
       card.className = "plan-card dayout-card" + (past ? " past" : "");
       card.tabIndex = 0;
@@ -8946,23 +9152,16 @@
           <div class="plan-name">${esc(dayDateText(d))}</div>
           <div class="plan-when">${esc(sum.span)} · ${esc(sum.budget)}</div>
         </div>
-        ${chip ? `<span class="count-chip ${chip.hot ? "hot" : ""}">${esc(chip.text)}</span>` : `<span class="count-chip">done</span>`}
-        <div class="dayout-stops">${esc(d.stops.map(s => cleanName(s.item.name)).join(" → "))}</div>`;
+        ${chip ? `<span class="count-chip ${chip.hot ? "hot" : ""}">${esc(chip.text)}</span>`
+          : `<span class="count-chip ${isFullDay(d) ? "hot" : ""}">${isFullDay(d) ? "full day!" : "done"}</span>`}
+        <div class="dayout-stops">${esc(d.stops.map(s => cleanName(s.item.name)).join(" → "))}</div>
+        ${past || dayStarted(d) ? `<div class="day-progress">${progressHTML(d)}</div>` : ""}
+        ${next ? `<button class="btn coral went-btn has-sub" data-went-stop="${next.i}">We went! Stamp it 🐾
+            <small>Stop ${next.i + 1} · ${esc(cleanName(next.stop.item.name))}</small></button>` : ""}`;
       return card;
     }
-    function renderDayCards() {
-      const list = dayOuts.filter(d => d.stops.length);
-      const up = list.filter(d => !dayIsPast(d)).sort((a, b) => a.date.localeCompare(b.date) || minOf(a.start) - minOf(b.start));
-      const past = list.filter(dayIsPast).sort((a, b) => b.date.localeCompare(a.date));
-      document.getElementById("p-days").replaceChildren(...[...up, ...past].map(dayCard));
-      document.getElementById("p-days-box").hidden = !list.length;
-      return list.length;
-    }
-    const daysList = document.getElementById("p-days");
     // A saved day out opens its day pass; one we're still putting together opens the Day out screen
     const openDayCard = id => { const d = dayOuts.find(x => x.id === id); if (d && d.saved) openPass(id, false); else openDay(id); };
-    daysList.addEventListener("click", e => { const c = e.target.closest("[data-day]"); if (c) openDayCard(c.dataset.day); });
-    daysList.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.day) openDayCard(e.target.dataset.day); });
 
     // ============================================================
     // DAY PASS: the day out's ticket, like a boarding pass (made by "Save & get our day pass")
@@ -9008,13 +9207,30 @@
         <div><small>Boarding</small><b>${esc(clockText(dayAt(d, rows[0].start)))}</b></div>
         <div><small>Stops</small><b>${d.stops.length}</b></div>`;
       document.getElementById("dp-names").textContent = personName("me") + " & " + personName("her");
+      // On the day: each stop's stamp (tap = our paws), its own "We went!" once its time starts, or "skipped"
+      const past = dayIsPast(d), canStamp = new Set(stampableRows(d).map(r => r.i));
       document.getElementById("dp-stops").innerHTML = rows.map(r => {
-        const art = stopArtHTML(r.stop), item = r.stop.item;
+        const art = stopArtHTML(r.stop), item = r.stop.item, visit = stopPlan(r.stop);
+        let act = "";
+        if (visit) {
+          const paws = Math.round(pawScore(visit));
+          act = `<button class="pass-stamped" data-stop-paws="${esc(visit.id)}" aria-label="${esc(item.name)}: stamped${paws ? ", " + paws + " paws" : ""}. Tap for our paws.">🐾 Stamped${paws ? miniPaws(paws) : " · rate it"}</button>`;
+        } else if (canStamp.has(r.i)) {
+          act = `<button class="btn coral went-btn" data-stamp-stop="${r.i}">We went! Stamp it 🐾</button>`;
+        } else if (past) {
+          act = `<span class="pass-skip">skipped</span>`;
+        }
         return (r.travel ? `<li class="pass-travel">${travelHTML(r.travel)}</li>` : "") +
-          `<li class="pass-stop"><span class="pass-time">${esc(clockText(dayAt(d, r.start)))}</span>
+          `<li class="pass-stop ${visit ? "done" : ""}"><span class="pass-time">${esc(clockText(dayAt(d, r.start)))}</span>
             <span class="pass-art art" style="background:${art.tint}">${art.html}</span>
-            <span class="pass-name">${esc(item.name)}<small>${esc([item.type, costText(item)].filter(Boolean).join(" · "))}${r.closed ? " · might be closed then" : ""}</small></span></li>`;
+            <span class="pass-name">${esc(item.name)}<small>${esc([item.type, costText(item)].filter(Boolean).join(" · "))}${r.closed ? " · might be closed then" : ""}</small></span>
+            ${act ? `<span class="pass-act">${act}</span>` : ""}</li>`;
       }).join("");
+      const showProgress = past || dayStarted(d) || stampedCount(d) > 0;
+      document.getElementById("dp-progress-row").hidden = !showProgress;
+      document.getElementById("dp-progress").innerHTML = showProgress ? progressHTML(d) : "";
+      document.getElementById("dp-edit").hidden = past;
+      document.getElementById("dp-cancel").textContent = stampedCount(d) ? "Remove this day out" : "Cancel this day out";
       document.getElementById("dp-budget").textContent = sum.budget;
       document.getElementById("dp-span").textContent = sum.span;
 
@@ -9030,7 +9246,17 @@
         }, still ? 0 : 800);
       }
       passFresh = false;
+      maybeFullDay();
     }
+    document.getElementById("dp-stops").addEventListener("click", e => {
+      const d = currentDay();
+      if (!d) return;
+      const went = e.target.closest("[data-stamp-stop]");
+      if (went) { stampStop(d, Number(went.dataset.stampStop)); return; }
+      const rate = e.target.closest("[data-stop-paws]");
+      const p = rate && plans.find(x => x.id === rate.dataset.stopPaws);
+      if (p) openPaws(p);
+    });
     // Add to calendar: ONE Google Calendar event from the first stop to the end of the last one,
     // with every stop, its time and the travel in the description (one tab, nothing blocked)
     document.getElementById("dp-cal").addEventListener("click", () => {
@@ -9059,10 +9285,8 @@
     document.getElementById("dp-plans").addEventListener("click", () => go("plans"));
     document.getElementById("dp-cancel").addEventListener("click", () => {
       const d = currentDay();
-      if (!d || !confirm("Cancel this day out? Its stops will be forgotten.")) return;
-      dayOuts = dayOuts.filter(x => x.id !== d.id);
-      saveDayOuts();
-      toast("Day out cancelled");
+      if (!d || !confirmDropDay(d)) return;
+      dropDayOut(d);
       go("plans", true);
     });
 
@@ -9331,6 +9555,8 @@
       currentScreen = name;
       closeViewer();
       closeLevelUp();
+      closeFullDay();
+      stampChain = false;
       closeWhen();
       closePaws(false);
       closeSend();
@@ -9586,11 +9812,37 @@
       p.pawsAsked = true;                 // the paws step opens right after (no second ask on the Passport)
       savePlans();
       wantDone(p.item);
+      celebrateStamp(p);
+    }
+    // The stamp thumps on → How many paws? → a level-up if the stamp went up a level → then (optional)
+    let stampChain = false;               // the steps above are still running (the Full day card waits)
+    function celebrateStamp(p, then = null) {
       const s = ART.ready ? stampOf(p.item, planLook(p).name) : null;
       const g = s && collectStamps().get(s.id);
       if (s) ppTab = s.section;           // the Passport opens on the page with this stamp
+      stampChain = true;
       if (RENDER[currentScreen]) RENDER[currentScreen]();
-      showStamped(p, g ? g.stamp : s, g ? levelOf(g.visits.length) : 1, () => openPaws(p, () => checkLevelUp(p)));
+      showStamped(p, g ? g.stamp : s, g ? levelOf(g.visits.length) : 1,
+        () => openPaws(p, () => checkLevelUp(p, () => { stampChain = false; if (then) then(); })));
+    }
+
+    // A DAY OUT STOP: "We went! Stamp it" once its time starts (day pass and its card in Coming up).
+    // It becomes a Been there visit linked to the day out; the last one makes it a Full day.
+    function stampStop(d, i) {
+      if (!d) return;
+      const r = stampableRows(d).find(x => x.i === i);
+      if (!r) return;
+      const at = dayAt(d, r.start);
+      const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item: { ...r.stop.item },
+                  art: r.stop.art || pickArt(r.stop.item), date: dateValue(at), time: hhmmOf(at.getHours() * 60 + at.getMinutes()),
+                  made: Date.now(), stars: 0, went: true, pawsAsked: true, fromDay: d.id };
+      plans = [p, ...plans];
+      savePlans();
+      r.stop.planId = p.id;
+      d.saved = true;                     // it's happening: the card opens the day pass from now on
+      saveDayOuts();
+      wantDone(p.item);
+      celebrateStamp(p, isFullDay(d) ? () => showFullDay(d) : null);
     }
     function showStamped(p, stamp, lv, next) {
       const svg = document.getElementById("sn-svg");
@@ -9681,6 +9933,7 @@
         year, visits,
         places: new Set(outs.map(p => p.item.key)).size,
         nightsIn: visits.length - outs.length,
+        fullDays: dayOuts.filter(x => isFullDay(x) && x.date.startsWith(year + "-")).length,
         top: top ? { stamp: stamps.get(top.last.id), n: top.n } : null,
         hood: hood ? { name: hood.key, n: hood.n } : null,
         best, fancy,
@@ -9706,6 +9959,11 @@
           ? `<p class="rc-kicker">This year we went to</p><div class="rc-big">${d.places}</div><p class="rc-line">${d.places === 1 ? "place" : "places"} together</p>` +
             (d.nightsIn ? `<p class="rc-small">…plus ${plural(d.nightsIn, "cozy night")} in</p>` : "")
           : `<p class="rc-kicker">This year we had</p><div class="rc-big">${d.nightsIn}</div><p class="rc-line">cozy ${d.nightsIn === 1 ? "night" : "nights"} in</p>` });
+      if (d.fullDays) slides.push({ mood: "excited", theme: "fullday",
+        say: d.fullDays > 1 ? "Every stop, every time. Unstoppable!" : "Not a single stop skipped. Respect.",
+        html: `<p class="rc-kicker">Full days out</p><div class="rc-big">${d.fullDays}</div>
+          <p class="rc-line">You did ${d.fullDays === 1 ? "1 full day" : d.fullDays + " full days"} out together</p>
+          <p class="rc-small">Every stop stamped 🐾</p>` });
       if (d.top) slides.push({ mood: "sniffing", theme: "top",
         say: d.top.stamp.country ? `Like a little trip to ${d.top.stamp.country}!` : "You two know what you like.",
         html: `<p class="rc-kicker">Our top pick</p><div class="rc-stamp">${stampSVG(d.top.stamp, levelOf(d.top.n))}</div>
@@ -9817,6 +10075,7 @@
       // Our numbers, one row each (the picture grows taller if there are many)
       const rows = [];
       if (d.places || d.nightsIn) rows.push(["Places we went", [d.places ? plural(d.places, "place") : "", d.nightsIn ? plural(d.nightsIn, "night") + " in" : ""].filter(Boolean).join(" + ")]);
+      if (d.fullDays) rows.push(["Full days out", plural(d.fullDays, "full day") + " together"]);
       if (d.top) rows.push(["Top pick", d.top.stamp.label]);
       if (d.hood) rows.push(["Favourite neighbourhood", d.hood.name]);
       if (d.best) rows.push(["Highest-rated", d.best.item.name + "  " + "🐾".repeat(Math.round(pawScore(d.best)))]);
@@ -9925,7 +10184,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "d61f2f3fff86"; // set by publish.sh
+    const APP_VERSION = "8a3bfa44ef43"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

@@ -19,7 +19,7 @@
   <!-- Fonts from Google Fonts: Fredoka (headings) and Nunito (body text) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&family=Playfair+Display:wght@700&family=Space+Mono:wght@400;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
 
   <script>
     // THEME ENGINE: Classic / Dark mode / Buddy's colours, saved on this phone ("activityFinder.theme").
@@ -1114,7 +1114,7 @@
     /* ============================================================
        "IT'S A PLAN!" TICKET
        ============================================================ */
-    .ticket-screen { max-width: 480px; margin: 0 auto; }
+    .ticket-screen { max-width: 480px; margin: 0 auto; --page: var(--cream); }   /* --page: the screen's colour, for the notches */
     .ticket-screen .topbar { margin-bottom: 14px; }
     .ticket {
       position: relative;
@@ -1146,7 +1146,7 @@
     .ticket-tear::before, .ticket-tear::after {
       content: ""; position: absolute; top: -15px;
       width: 28px; height: 28px; border-radius: 50%;
-      background: var(--cream); border: 2px solid var(--border);
+      background: var(--page, var(--cream)); border: 2px solid var(--border);
     }
     .ticket-tear::before { left: -36px; }
     .ticket-tear::after  { right: -36px; }
@@ -1198,6 +1198,206 @@
       color: var(--coral-ink); font-family: var(--heading); font-weight: 600; font-size: 0.98rem;
       transform: rotate(-3deg); overflow-wrap: anywhere; max-width: 100%;
     }
+
+    /* ============================================================
+       TICKET STYLES: one look per kind of place, on the "It's a plan!" ticket
+       (also what opens from Our plans). The Day pass keeps its own look.
+       Each style sets its own colours, so it looks the same in Classic, Dark mode and Buddy's colours.
+       table = restaurants, world cuisines, healthy · coaster = bars · secret = hidden bars · cafe = cafés
+       event = activities, free stuff · receipt = fast food, cheap eats · sweet = desserts · fridge = stay in
+       ============================================================ */
+    #tk-ticket[data-style] { color-scheme: light; color: var(--text); box-shadow: 0 4px 0 var(--tk-shadow, var(--border)); --tk-name: var(--heading); --tk-star: #B07F12; }
+    #tk-ticket .tk-peep, #tk-ticket .tk-stub, #tk-ticket .tk-punch, #tk-ticket .tk-foot, #tk-ticket .tk-password { display: none; }
+    #tk-ticket .ticket-name { font-family: var(--tk-name); }
+    #tk-ticket .stars { color: var(--tk-star); }
+    #tk-ticket .ticket-head { position: relative; }
+    #tk-ticket .ticket-when input { font-family: var(--body); padding: 10px 8px; }   /* the date and time stay easy to read in every style */
+
+    /* TABLE FOR TWO: warm white menu card, coral band, fork & knife */
+    #tk-ticket[data-style="table"] {
+      --card: #FFFBF5; --cream: #FFF1E4; --text: #2B2233; --muted: #7A5E68; --border: #F0D5C2; --tk-shadow: #E9C3AC;
+      --coral: #D63A57; --coral-ink: #C2304C; --on-coral: #FFFFFF; --tk-name: "Playfair Display", Georgia, serif;
+    }
+    #tk-ticket[data-style="table"] .ticket-head { padding: 13px 16px; font-size: 0.8rem; letter-spacing: 2.5px; box-shadow: 0 3px 0 #FFFBF5, 0 4.5px 0 #D63A57; }
+    #tk-ticket[data-style="table"] .ticket-head .ic { width: 18px; height: 18px; }
+    #tk-ticket[data-style="table"] .ticket-main { padding-top: 20px; }
+    #tk-ticket[data-style="table"] .ticket-row b { font-family: "Playfair Display", Georgia, serif; font-weight: 700; }
+
+    /* DRINK TOKEN: teal, a round coaster, bubbles, CHEERS! stamp */
+    #tk-ticket[data-style="coaster"] {
+      --card: #E4F4F1; --cream: #F5FBFA; --text: #12393A; --muted: #3A6766; --border: #9FD3CC; --tk-shadow: #7DBDB5;
+      --coral: #2E8C8C; --coral-ink: #1C6A6A; --on-coral: #FFFFFF; --tk-star: #7A5C08;
+      background-image:
+        radial-gradient(circle at 92% 30%, transparent 10px, rgba(46, 140, 140, 0.16) 10.5px 12.5px, transparent 13px),
+        radial-gradient(circle at 84% 42%, transparent 5px, rgba(46, 140, 140, 0.16) 5.5px 7px, transparent 7.5px),
+        radial-gradient(circle at 95% 55%, transparent 7px, rgba(46, 140, 140, 0.14) 7.5px 9px, transparent 9.5px),
+        radial-gradient(circle at 88% 88%, transparent 14px, rgba(46, 140, 140, 0.12) 14.5px 16.5px, transparent 17px),
+        radial-gradient(circle at 6% 94%, transparent 8px, rgba(46, 140, 140, 0.14) 8.5px 10px, transparent 10.5px);
+    }
+    #tk-ticket[data-style="coaster"] .ticket-head {
+      letter-spacing: 2.5px;
+      background-color: #2E8C8C;
+      background-image:
+        radial-gradient(circle at 62% 70%, transparent 3px, rgba(255, 255, 255, 0.45) 3.5px 4.5px, transparent 5px),
+        radial-gradient(circle at 70% 30%, transparent 5px, rgba(255, 255, 255, 0.35) 5.5px 6.5px, transparent 7px),
+        radial-gradient(circle at 54% 35%, transparent 2px, rgba(255, 255, 255, 0.45) 2.5px 3.5px, transparent 4px);
+    }
+    #tk-ticket[data-style="coaster"] .ticket-art {
+      border-radius: 50%; margin: 4px;
+      box-shadow: 0 0 0 4px #E4F4F1, 0 0 0 7px #2E8C8C;
+      outline: 2px dashed rgba(255, 255, 255, 0.9); outline-offset: -8px;
+    }
+    #tk-ticket[data-style="coaster"] .stamp { border-radius: 999px; padding: 6px 14px 6px 10px; }
+
+    /* THE SECRET DOOR: black & gold, eyes peeking through the peephole, a password */
+    #tk-ticket[data-style="secret"] {
+      color-scheme: dark;
+      --card: #141114; --cream: #231D23; --text: #F4E9CC; --muted: #CDB27A; --border: #5A4824; --tk-shadow: #000000;
+      --coral: #C9A24A; --coral-ink: #E2BE68; --on-coral: #E2BE68; --tk-star: #E2BE68; --tk-name: "Playfair Display", Georgia, serif;
+      border-color: #C9A24A;
+      box-shadow: inset 0 0 0 6px #141114, inset 0 0 0 7.5px rgba(201, 162, 74, 0.45), 0 4px 0 #000000;
+    }
+    #tk-ticket[data-style="secret"] .ticket-head { background: #0A080A; border-bottom: 1.5px solid #C9A24A; letter-spacing: 3px; }
+    #tk-ticket[data-style="secret"] .tk-peep {
+      display: flex; justify-content: center; align-items: center; gap: 18px;
+      width: 136px; height: 42px; margin: 16px auto 0;
+      background: #050405; border: 2.5px solid #C9A24A; border-radius: 22px;
+      box-shadow: inset 0 3px 8px #000000;
+    }
+    #tk-ticket[data-style="secret"] .tk-peep i {
+      width: 24px; height: 13px; border-radius: 50%;
+      background: radial-gradient(circle, #141114 0 3.5px, #F4E9CC 4px);
+      animation: peep-blink 5s infinite;
+    }
+    @keyframes peep-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.1); } }
+    #tk-ticket[data-style="secret"] .ticket-row b { font-family: "Playfair Display", Georgia, serif; font-weight: 700; }
+    #tk-ticket[data-style="secret"] .tk-password { display: block; }
+    #tk-ticket[data-style="secret"] .tk-password b { font-style: italic; color: #E2BE68; }
+    #tk-ticket[data-style="secret"] .ticket-tear { border-top-color: #8A6E30; }
+    #tk-ticket[data-style="secret"] .ticket-tear::before, #tk-ticket[data-style="secret"] .ticket-tear::after { border-color: #C9A24A; }
+    #tk-ticket[data-style="secret"] .stamp { background: rgba(20, 17, 20, 0.9); }
+
+    /* CAFÉ CARD: kraft paper, a loyalty card with punch circles (empty for now) */
+    #tk-ticket[data-style="cafe"] {
+      --card: #D9BD92; --cream: #EAD7B6; --text: #33220F; --muted: #573B1F; --border: #A9845A; --tk-shadow: #94704A;
+      --coral: #6B4A2B; --coral-ink: #6B3A1E; --on-coral: #FFF3E0; --tk-star: #5E3F08;
+      background-image: radial-gradient(rgba(90, 60, 30, 0.13) 1px, transparent 1.3px), radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1.3px);
+      background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px;
+    }
+    #tk-ticket[data-style="cafe"] .ticket-head { font-family: "Space Mono", ui-monospace, monospace; font-weight: 700; letter-spacing: 3px; }
+    #tk-ticket[data-style="cafe"] .stamp { background: rgba(255, 248, 235, 0.85); }
+    #tk-ticket[data-style="cafe"] .tk-punch {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+      margin: 0 16px; padding: 14px 0 18px; border-top: 2px dashed #A9845A;
+    }
+    #tk-ticket[data-style="cafe"] .tk-punch i {
+      width: 100%; max-width: 32px; aspect-ratio: 1; justify-self: center;
+      border: 2px dashed #6B4A2B; border-radius: 50%; background: rgba(255, 248, 235, 0.35);
+    }
+
+    /* EVENT STUB: yellow, with an ADMIT TWO tear-off stub on the side */
+    #tk-ticket[data-style="event"] {
+      --card: #FFD66B; --cream: #FFEAAE; --text: #2B2233; --muted: #574126; --border: #D9A92E; --tk-shadow: #C4921C;
+      --coral: #2B2233; --coral-ink: #B3243F; --on-coral: #FFD66B; --tk-star: #6E4600;
+      border-color: #D9A92E; padding-right: 56px;
+    }
+    #tk-ticket[data-style="event"] .ticket-head { letter-spacing: 3px; }
+    #tk-ticket[data-style="event"] .ticket-name { text-transform: uppercase; letter-spacing: 0.5px; }
+    #tk-ticket[data-style="event"] .ticket-art { width: 80px; height: 80px; }
+    #tk-ticket[data-style="event"] .ticket-art img { width: 72px; height: 72px; }
+    #tk-ticket[data-style="event"] .ticket-when { grid-template-columns: 1fr; }   /* the stub takes room: date above time */
+    #tk-ticket[data-style="event"] .ticket-tear { margin-right: 14px; }
+    #tk-ticket[data-style="event"] .ticket-tear::after { display: none; }
+    #tk-ticket[data-style="event"] .stamp { border-color: #B3243F; }
+    #tk-ticket[data-style="event"] .tk-stub {
+      display: flex; justify-content: center; align-items: center; gap: 14px;
+      position: absolute; top: 0; right: 0; bottom: 0; width: 56px;
+      writing-mode: vertical-rl;
+      background: #F5C33B; border-left: 2.5px dashed #2B2233; color: #2B2233;
+    }
+    #tk-ticket[data-style="event"] .tk-stub b { font-family: var(--heading); font-size: 1.15rem; letter-spacing: 4px; }
+    #tk-ticket[data-style="event"] .tk-stub small { font-weight: 800; font-size: 0.72rem; letter-spacing: 2px; }
+    #tk-ticket[data-style="event"] .tk-stub::before, #tk-ticket[data-style="event"] .tk-stub::after {
+      content: ""; position: absolute; left: -15px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--page, var(--cream)); border: 2px solid #D9A92E;
+    }
+    #tk-ticket[data-style="event"] .tk-stub::before { top: -15px; }
+    #tk-ticket[data-style="event"] .tk-stub::after { bottom: -15px; }
+
+    /* RECEIPT: till paper, typewriter font, zigzag bottom */
+    #tk-ticket[data-style="receipt"] {
+      --card: #FFFFFF; --cream: #F2F2EE; --text: #1E1E1E; --muted: #555555; --border: #CFCFCF;
+      --coral: #1E1E1E; --coral-ink: #C2304C; --on-coral: #1E1E1E; --tk-star: #1E1E1E; --tk-name: "Space Mono", ui-monospace, monospace;
+      font-family: "Space Mono", ui-monospace, monospace;
+      border: 1.5px solid #D6D6D6; border-bottom: 0; border-radius: 6px 6px 0 0; box-shadow: none; padding-bottom: 8px;
+      -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+      mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+    }
+    #tk-ticket[data-style="receipt"] .ticket-head { background: #FFFFFF; border-bottom: 2px dashed #1E1E1E; margin: 0 12px; padding: 14px 4px 10px; font-weight: 700; letter-spacing: 2px; }
+    #tk-ticket[data-style="receipt"] .ticket-name { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
+    #tk-ticket[data-style="receipt"] :is(.ticket-type, .ticket-stats, .ticket-row small, .ticket-row p) { font-weight: 400; }
+    #tk-ticket[data-style="receipt"] .ticket-row b { font-family: inherit; font-size: 1rem; font-weight: 700; }
+    #tk-ticket[data-style="receipt"] .ticket-tear { margin: 0 12px; border-top: 2px dashed #1E1E1E; }
+    #tk-ticket[data-style="receipt"] .ticket-tear::before, #tk-ticket[data-style="receipt"] .ticket-tear::after { display: none; }
+    #tk-ticket[data-style="receipt"] .stamp { border-color: #C2304C; font-family: "Space Mono", ui-monospace, monospace; letter-spacing: 1px; }
+    #tk-ticket[data-style="receipt"] .tk-foot { display: block; text-align: center; color: #555555; font-size: 0.72rem; letter-spacing: 1px; padding: 0 12px 16px; }
+
+    /* SWEET TICKET: a pink box with sprinkles, white labels on it */
+    #tk-ticket[data-style="sweet"] {
+      --card: #FFFFFF; --cream: #FFF0F4; --text: #3A1F2B; --muted: #8A4A63; --border: #F2A7BD; --tk-shadow: #E58AA8;
+      --coral: #E8578A; --coral-ink: #BF336A; --on-coral: #FFFFFF;
+      border-color: #F2A7BD; padding-bottom: 10px;
+      background-color: #FFC9D8;
+      background-image:
+        radial-gradient(circle at 10px 12px, #FFFFFF 0 2.6px, transparent 3.1px),
+        radial-gradient(circle at 34px 6px, #5CC4B8 0 2.6px, transparent 3.1px),
+        radial-gradient(circle at 50px 30px, #F2B21B 0 2.6px, transparent 3.1px),
+        radial-gradient(circle at 22px 40px, #8E7CF0 0 2.6px, transparent 3.1px),
+        radial-gradient(circle at 46px 50px, #E8578A 0 2.6px, transparent 3.1px);
+      background-size: 60px 56px;
+    }
+    #tk-ticket[data-style="sweet"] .ticket-head { letter-spacing: 2.5px; }
+    #tk-ticket[data-style="sweet"] :is(.ticket-main, .ticket-rows) {
+      background: #FFFFFF; margin: 10px 10px 0; border: 2px solid #F2A7BD; border-radius: 16px;
+    }
+    #tk-ticket[data-style="sweet"] .ticket-tear { display: none; }
+
+    /* NOTE ON THE FRIDGE: lined paper, a strip of tape, handwriting */
+    #tk-ticket[data-style="fridge"] {
+      --card: #FFFDF4; --cream: #FFF8DE; --text: #24345E; --muted: #4F5E84; --border: #E3DCC4; --tk-shadow: #D6CCAA;
+      --coral: #D63A57; --coral-ink: #C2304C; --on-coral: #24345E; --tk-star: #8A5F00; --tk-name: "Caveat", cursive;
+      overflow: visible; border-radius: 6px; rotate: -1deg; margin-top: 22px;
+      background-image:
+        linear-gradient(90deg, transparent 34px, rgba(214, 58, 87, 0.35) 34px 35.5px, transparent 35.5px),
+        repeating-linear-gradient(transparent 0 29px, #CFE0F2 29px 30px);
+    }
+    #tk-ticket[data-style="fridge"]::before {
+      content: ""; position: absolute; z-index: 2; top: -14px; left: 50%;
+      width: 112px; height: 28px; margin-left: -56px; rotate: 3deg;
+      background: rgba(255, 226, 150, 0.8); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+    #tk-ticket[data-style="fridge"] .ticket-head {
+      background: transparent; color: #24345E; padding: 20px 16px 0 44px;
+      font-family: "Caveat", cursive; font-weight: 700; font-size: 1.45rem; letter-spacing: 0;
+    }
+    #tk-ticket[data-style="fridge"] :is(.ticket-main, .ticket-rows) { padding-left: 44px; }
+    #tk-ticket[data-style="fridge"] .ticket-name { font-size: 2rem; line-height: 1; }
+    #tk-ticket[data-style="fridge"] .ticket-row small { font-family: "Caveat", cursive; font-size: 1.15rem; font-weight: 700; text-transform: none; letter-spacing: 0; margin-bottom: 0; }
+    #tk-ticket[data-style="fridge"] .ticket-row b { font-family: "Caveat", cursive; font-size: 1.6rem; font-weight: 700; }
+    #tk-ticket[data-style="fridge"] .ticket-row p { font-family: "Caveat", cursive; font-size: 1.35rem; }
+    #tk-ticket[data-style="fridge"] .ticket-tear { display: none; }
+    #tk-ticket[data-style="fridge"] .ticket-rows { padding-top: 4px; }
+
+    /* Small phones: a smaller drawing so the name has room */
+    @media (max-width: 360px) {
+      #tk-ticket .ticket-art { width: 74px; height: 74px; }
+      #tk-ticket .ticket-art img { width: 66px; height: 66px; }
+      #tk-ticket[data-style="fridge"] :is(.ticket-main, .ticket-rows) { padding-left: 40px; }
+    }
+    @media (max-width: 400px) {
+      #tk-ticket:is([data-style="sweet"], [data-style="fridge"]) .ticket-when { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { #tk-ticket .tk-peep i { animation: none; } }
 
     /* ============================================================
        WHO PAYS? (full-screen sheet, opened from the ticket)
@@ -2620,9 +2820,12 @@
 
       <div class="ticket" id="tk-ticket">
         <div class="ticket-head">
-          <span><span data-icon="ticket"></span> ADMIT TWO</span>
+          <span><span id="tk-label-ic"></span> <span id="tk-label">ADMIT TWO</span></span>
           <span id="tk-number">SNIFF &amp; GO</span>
         </div>
+        <!-- Extras that only some ticket styles show (see TICKET STYLES in the CSS) -->
+        <div class="tk-peep" aria-hidden="true"><i></i><i></i></div>
+        <div class="tk-stub" aria-hidden="true"><b>ADMIT TWO</b><small id="tk-stub-no"></small></div>
         <div class="ticket-main">
           <div class="ticket-art art" id="tk-art"></div>
           <div class="ticket-info">
@@ -2634,7 +2837,7 @@
         </div>
         <div class="ticket-tear"></div>
         <div class="ticket-rows">
-          <div class="stamp" id="tk-stamp" role="img" aria-label="Approved by Scotchie"><span id="tk-paw"></span>APPROVED</div>
+          <div class="stamp" id="tk-stamp" role="img" aria-label="Approved by Scotchie"><span id="tk-paw"></span><span id="tk-stamp-text">APPROVED</span></div>
           <div class="ticket-row">
             <small>For two</small>
             <b id="tk-names"></b>
@@ -2651,11 +2854,17 @@
             <small>Where</small>
             <p id="tk-where"></p>
           </div>
+          <div class="ticket-row tk-password">
+            <small>Password</small>
+            <b id="tk-password"></b>
+          </div>
           <div class="ticket-row pays-row">
             <button class="pill" id="tk-pays"><img src="images/scotchie/coin-paw.svg" alt="" draggable="false"> Who pays?</button>
             <span class="pays-stamp" id="tk-pays-stamp" hidden></span>
           </div>
         </div>
+        <div class="tk-punch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="tk-foot" aria-hidden="true">*** THANK YOU · COME AGAIN ***</div>
       </div>
 
       <div class="btn-stack">
@@ -7736,6 +7945,31 @@
     const tkTicket = document.getElementById("tk-ticket");
     const tkStamp = document.getElementById("tk-stamp");
     document.getElementById("tk-paw").innerHTML = CONFETTI_SHAPES[0];
+    // One ticket style per kind of place (the looks are in TICKET STYLES in the CSS).
+    // label = the words in the top band, ic = its icon, stamp = the stamp's word.
+    const TICKET_STYLES = {
+      table:   { label: "TABLE FOR TWO", ic: "utensils", stamp: "APPROVED" },
+      coaster: { label: "DRINK TOKEN",   ic: "glass",    stamp: "CHEERS!" },
+      secret:  { label: "THE SECRET DOOR", ic: "key",    stamp: "APPROVED" },
+      cafe:    { label: "CAFÉ CARD",     ic: "coffee",   stamp: "APPROVED" },
+      event:   { label: "EVENT STUB",    ic: "ticket",   stamp: "APPROVED" },
+      receipt: { label: "RECEIPT",       ic: "",         stamp: "APPROVED" },
+      sweet:   { label: "SWEET TICKET",  ic: "cake",     stamp: "APPROVED" },
+      fridge:  { label: "Note on the fridge", ic: "",    stamp: "APPROVED" }
+    };
+    function ticketStyleOf(item) {
+      if (item.kind === "in") return "fridge";
+      if (isSpeakeasy(item)) return "secret";
+      const tags = item.tags || [];
+      if (item.cat === "drinks") return "coaster";
+      if (item.cat === "cafes") return tags.includes("sweets") ? "sweet" : "cafe";
+      if (item.cat === "restaurants" || item.cat === "cheapeats") {
+        if (isFastFood(item) || tags.includes("fastfood") || item.cat === "cheapeats") return "receipt";
+        if (tags.includes("sweets")) return "sweet";
+        return "table";                       // restaurants, world cuisines, healthy
+      }
+      return "event";                         // activities and free stuff
+    }
     function renderTicket() {
       const p = ticketPlan();
       const item = p.item, out = item.kind === "out";
@@ -7743,7 +7977,15 @@
       const art = document.getElementById("tk-art");
       art.style.background = tintAt(look.tint);
       art.innerHTML = artHTML(look.name, iconFor(item));
-      document.getElementById("tk-number").textContent = "NO. " + String(hashOf(p.id) % 1000).padStart(3, "0");
+      const styleId = ticketStyleOf(item), style = TICKET_STYLES[styleId];
+      const no = String(hashOf(p.id) % 1000).padStart(3, "0");
+      tkTicket.dataset.style = styleId;
+      document.getElementById("tk-label").textContent = style.label;
+      document.getElementById("tk-label-ic").innerHTML = style.ic ? icon(style.ic) : "";
+      document.getElementById("tk-stamp-text").textContent = style.stamp;
+      document.getElementById("tk-password").textContent = CAT_NAME + " sent us";
+      document.getElementById("tk-stub-no").textContent = "NO. " + no;
+      document.getElementById("tk-number").textContent = (styleId === "receipt" ? "ORDER #" : "NO. ") + no;
       document.getElementById("tk-name").textContent = item.name;
       document.getElementById("tk-type").textContent = out ? [item.type, item.area].filter(Boolean).join(" · ") : typeText(item);
       document.getElementById("tk-stats").innerHTML = [
@@ -10783,7 +11025,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "ef671ed8ae86"; // set by publish.sh
+    const APP_VERSION = "c00411452f41"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

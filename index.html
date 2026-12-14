@@ -1286,14 +1286,8 @@
     }
     #tk-ticket[data-style="cafe"] .ticket-head { font-family: "Space Mono", ui-monospace, monospace; font-weight: 700; letter-spacing: 3px; }
     #tk-ticket[data-style="cafe"] .stamp { background: rgba(255, 248, 235, 0.85); }
-    #tk-ticket[data-style="cafe"] .tk-punch {
-      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
-      margin: 0 16px; padding: 14px 0 18px; border-top: 2px dashed #A9845A;
-    }
-    #tk-ticket[data-style="cafe"] .tk-punch i {
-      width: 100%; max-width: 32px; aspect-ratio: 1; justify-self: center;
-      border: 2px dashed #6B4A2B; border-radius: 50%; background: rgba(255, 248, 235, 0.35);
-    }
+    #tk-ticket[data-style="cafe"] .tk-punch { display: block; margin: 0 16px; padding: 10px 0 18px; border-top: 2px dashed #A9845A; }
+    #tk-ticket .tk-punch-note { margin: 0 0 8px; font-family: "Space Mono", ui-monospace, monospace; font-weight: 700; font-size: 0.75rem; letter-spacing: 1px; color: #573B1F; text-transform: uppercase; }
 
     /* EVENT STUB: yellow, with an ADMIT TWO tear-off stub on the side */
     #tk-ticket[data-style="event"] {
@@ -2017,6 +2011,29 @@
     .pass-skip { color: var(--muted); font-weight: 700; font-size: 0.8rem; font-style: italic; }
     .pass-stop.done .pass-time { color: var(--coral-ink); }
     #dp-progress-row[hidden] { display: none; }
+    /* CAFÉ PUNCH CARD: 6 circles, a paw in each stamped café visit (ticket, Details, "Café regulars!").
+       Kraft-paper colours of its own, so it reads the same in every theme. */
+    .punch-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .punch-row i {
+      display: grid; place-items: center; width: 100%; max-width: 38px; aspect-ratio: 1; justify-self: center;
+      border: 2px dashed #6B4A2B; border-radius: 50%; background: rgba(255, 248, 235, 0.45); color: #6B4A2B;
+    }
+    .punch-row i.on { border-style: solid; background: #FFF3E0; }
+    .punch-row i svg { width: 62%; height: 62%; }
+    .punch-row i.new svg { animation: punch-in 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) 0.4s both; }
+    @keyframes punch-in { from { transform: scale(2.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .d-punch {
+      margin: -6px 0 16px; padding: 10px 14px 12px; border-radius: 16px;
+      background: #E6CFA6; border: 2px solid #C9A877; color: #33220F;
+    }
+    .d-punch b { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; }
+    .d-punch small { display: block; margin: 0 0 8px; font-weight: 700; font-size: 0.8rem; color: #573B1F; }
+    .d-punch .punch-row { max-width: 300px; }
+    .cr-card { --lv: #8A5A2B; }
+    html[data-theme="dark"] .cr-card { --lv: #E8B98A; }
+    .cr-punch { max-width: 260px; margin: 8px auto 0; padding: 10px; border-radius: 14px; background: #D9BD92; }
+    .pp-badge small b { color: var(--coral-ink); }
+    @media (prefers-reduced-motion: reduce) { .punch-row i.new svg { animation: none; } }
     /* "FULL DAY": every stop stamped. A gold badge (celebration card, passport, day pass) */
     .fd-svg { display: block; width: 100%; height: 100%; }
     .fd-badge { width: 150px; height: 150px; margin: 6px auto 2px; }
@@ -2772,6 +2789,7 @@
         <p class="sub" id="d-sub"></p>
         <div class="mini-chips" id="d-badges" hidden></div>
         <div class="d-metro" id="d-metro" hidden></div>
+        <div class="d-punch" id="d-punch" hidden></div>
 
         <div class="stat-boxes" id="d-stats"></div>
 
@@ -2918,7 +2936,7 @@
           </div>
           <div class="tk-seal" id="tk-seal" aria-hidden="true"></div>
         </div>
-        <div class="tk-punch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="tk-punch" id="tk-punch" role="img"><p class="tk-punch-note" id="tk-punch-note"></p><div class="punch-row" id="tk-punch-row"></div></div>
         <div class="tk-foot" aria-hidden="true">*** THANK YOU · COME AGAIN ***</div>
       </div>
 
@@ -3110,6 +3128,7 @@
       <div class="bubble pp-say" id="pp-say" aria-live="polite"></div>
       <div id="pp-next"></div>
       <div class="pp-fulldays" id="pp-fulldays" hidden></div>
+      <div class="pp-fulldays" id="pp-badges" hidden></div>
       <button class="btn white pp-add" id="pp-add"><span data-icon="plus"></span> Add a place we've been</button>
       <button class="btn yellow pp-recap" id="pp-recap"><span data-icon="sparkle"></span> <span id="pp-recap-text">Our year in sniffs</span></button>
       <div class="pp-tabs" id="pp-tabs">
@@ -3375,6 +3394,23 @@
       </div>
       <button class="btn coral" id="lu-ok">Yay!</button>
       <button class="link-btn" id="lu-see">See our passport</button>
+    </div>
+  </div>
+
+  <!-- "CAFÉ REGULARS!": every 6th stamped café visit fills a punch card (after the stamp, its paws and any level-up) -->
+  <div class="levelup" id="cafereg" role="dialog" aria-modal="true" aria-labelledby="cr-title" hidden>
+    <div class="levelup-card cr-card">
+      <p class="lu-kicker">Punch card full!</p>
+      <div class="fd-badge" id="cr-badge"></div>
+      <h2 class="lu-level" id="cr-title">Café regulars! ☕</h2>
+      <p class="lu-what" id="cr-what"></p>
+      <div class="punch-row cr-punch" id="cr-punch"></div>
+      <div class="lu-say">
+        <div class="scotchie" id="cr-cat" data-mood="happy"></div>
+        <div class="bubble" id="cr-line"></div>
+      </div>
+      <button class="btn coral" id="cr-ok">One more coffee!</button>
+      <button class="link-btn" id="cr-see">See our passport</button>
     </div>
   </div>
 
@@ -7174,6 +7210,15 @@
       const metroBox = document.getElementById("d-metro");
       metroBox.innerHTML = metroChipHTML(item);
       metroBox.hidden = !metroBox.innerHTML;
+      // Café places: how far along our café punch card is
+      const punch = document.getElementById("d-punch");
+      punch.hidden = !isCafePlace(item);
+      if (!punch.hidden) {
+        const total = cafeVisits().length, n = total % PUNCH_CARD, togo = PUNCH_CARD - n;
+        punch.innerHTML = `<b>☕ ${n} of ${PUNCH_CARD} paws${n === 0 && total ? " · new card!" : ""}</b>
+          <small>Our café card: each café visit we stamp fills one. ${togo} more and we're café regulars${total >= PUNCH_CARD ? " again" : ""}!</small>
+          <div class="punch-row" role="img" aria-label="${n} of ${PUNCH_CARD} paws">${punchRowHTML(n)}</div>`;
+      }
 
       // Stat boxes: only the ones we actually know
       const stats = [];
@@ -8046,6 +8091,15 @@
       const no = String(hashOf(p.id) % 1000).padStart(3, "0");
       tkTicket.dataset.style = styleId;
       tkTicket.dataset.price = priceTierOf(item);
+      if (styleId === "cafe") {
+        // A stamped visit shows its own card (with its paw); a coming-up one shows the card we're on now
+        const vs = cafeVisits(), i = vs.indexOf(p);
+        const n = i >= 0 ? i % PUNCH_CARD + 1 : vs.length % PUNCH_CARD;
+        const card = Math.floor((i >= 0 ? i : vs.length) / PUNCH_CARD) + 1;
+        document.getElementById("tk-punch-note").textContent = `Café card${card > 1 ? " #" + card : ""} · ${n} of ${PUNCH_CARD} paws`;
+        document.getElementById("tk-punch-row").innerHTML = punchRowHTML(n);
+        document.getElementById("tk-punch").setAttribute("aria-label", `Café punch card${card > 1 ? " number " + card : ""}: ${n} of ${PUNCH_CARD} paws`);
+      }
       document.getElementById("tk-label").textContent = style.label;
       document.getElementById("tk-label-ic").innerHTML = style.ic ? icon(style.ic) : "";
       document.getElementById("tk-stamp-text").textContent = style.stamp;
@@ -8767,6 +8821,33 @@
       return got;
     }
     const stampedIds = () => new Set(collectStamps().keys());
+
+    // ---------- CAFÉ PUNCH CARD: each stamped café visit (the places with the Café card ticket) fills a circle ----------
+    // 6 circles a card; visit 7 starts a new card. Each full card = "Café regulars!" once, and the badge counts up (x2, x3).
+    const PUNCH_CARD = 6;
+    const isCafePlace = item => !!item && item.kind === "out" && ticketStyleOf(item) === "cafe";
+    // Our stamped café visits, oldest first (the same visits the passport shows)
+    const cafeVisits = () => plans.filter(p => isPast(p) && isCafePlace(p.item) && stampOf(p.item, planLook(p).name))
+      .sort((a, b) => planStart(a) - planStart(b));
+    const cafeRegulars = () => Math.floor(cafeVisits().length / PUNCH_CARD);   // how many full cards
+    // The 6 circles, n of them with a paw (popLast: the newest paw pops in)
+    const punchRowHTML = (n, popLast = false) => Array.from({ length: PUNCH_CARD }, (_, i) =>
+      `<i class="${i < n ? "on" : ""}${popLast && i === n - 1 ? " new" : ""}">${i < n ? CONFETTI_SHAPES[0] : ""}</i>`).join("");
+    // The "Café regular" badge (viewBox 0 0 120 120): kraft paper, a cup with a paw, "x2" once earned again
+    function cafeBadge(times, idPart = "pp") {
+      const arc = "crarc-" + idPart;
+      return `<svg class="fd-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <defs><path id="${arc}" d="M 22 62 A 38 38 0 0 1 98 62"/></defs>
+        <circle cx="60" cy="60" r="56" fill="#D9BD92" stroke="#6B4A2B" stroke-width="3"/>
+        <circle cx="60" cy="60" r="47" fill="none" stroke="#6B4A2B" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <text font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="11" letter-spacing="1.6" fill="#3A2716">
+          <textPath href="#${arc}" startOffset="50%" text-anchor="middle">CAFÉ REGULAR</textPath></text>
+        <g transform="translate(40 46) scale(1.7)" fill="none" stroke="#3A2716" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS.coffee}</g>
+        <g transform="translate(51.5 61) scale(0.5)" fill="#D63A57">${ICONS.paw}</g>
+        ${times > 1 ? `<circle cx="97" cy="95" r="16" fill="#D63A57" stroke="#FFFFFF" stroke-width="2.5"/>
+          <text x="97" y="100" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="700" font-size="14" fill="#FFFFFF">x${times}</text>` : ""}
+      </svg>`;
+    }
     function passportCounts(got = collectStamps()) {
       const countries = new Set([...got.values()].map(g => g.stamp.country).filter(Boolean));
       return { stamps: got.size, countries: countries.size };
@@ -9005,6 +9086,12 @@
       fdBox.hidden = !fulls.length;
       fdBox.innerHTML = fulls.length ? `<h3>Full days out · ${fulls.length}</h3><div class="pp-fd-row">${fulls.map(d =>
         `<button class="pp-fd" type="button" data-fd="${esc(d.id)}">${fullDayBadge(d)}<small>${esc(dayDateText(d))}</small></button>`).join("")}</div>` : "";
+
+      // Badges: Café regular (x2, x3… each full café punch card)
+      const regs = cafeRegulars(), badgeBox = document.getElementById("pp-badges");
+      badgeBox.hidden = !regs;
+      badgeBox.innerHTML = regs ? `<h3>Badges</h3><div class="pp-fd-row"><div class="pp-fd pp-badge" role="img"
+          aria-label="Café regular badge${regs > 1 ? ", earned " + regs + " times" : ""}">${cafeBadge(regs)}<small>Café regular${regs > 1 ? ` <b>x${regs}</b>` : ""}</small></div></div>` : "";
 
       // The page for the chosen tab
       markOn(document.querySelectorAll("#pp-tabs button"), b => b.dataset.ppTab === ppTab);
@@ -9397,6 +9484,7 @@
     // Shown once per day out (fullSeen), after the last stop's stamp, paws and level-up. If that got
     // interrupted (we left the screen), it shows the next time Our plans, the day pass or the passport opens.
     const fullDayEl = document.getElementById("fullday");
+    const cafeRegEl = document.getElementById("cafereg");
     const fdDate = d => planStart({ date: d.date, time: "12:00" }).toLocaleDateString("en-CA", { month: "short", day: "numeric" }).toUpperCase();
     // The gold "FULL DAY" badge with the date on it (viewBox 0 0 120 120)
     function fullDayBadge(d) {
@@ -9451,17 +9539,67 @@
       document.body.classList.remove("no-scroll");
     }
     // A full day we haven't celebrated yet (nothing else on screen, no stamp steps still running)
+    // (then a Café regulars card, if one is waiting)
     function maybeFullDay() {
-      if (stampChain || !fullDayEl.hidden || !levelUp.hidden || !stampedEl.hidden || pw) return;
+      if (stampChain || !fullDayEl.hidden || !levelUp.hidden || !stampedEl.hidden || pw || !cafeRegEl.hidden) return;
       const d = dayOuts.find(x => isFullDay(x) && !x.fullSeen);
       if (d) setTimeout(() => {
-        if (!stampChain && fullDayEl.hidden && levelUp.hidden && stampedEl.hidden && !pw && !d.fullSeen) showFullDay(d);
+        if (!stampChain && fullDayEl.hidden && levelUp.hidden && stampedEl.hidden && !pw && cafeRegEl.hidden && !d.fullSeen) showFullDay(d);
       }, 400);
+      else maybeCafeRegular();
     }
-    document.getElementById("fd-ok").addEventListener("click", closeFullDay);
+    const fullDayDone = () => { closeFullDay(); maybeCafeRegular(); };
+    document.getElementById("fd-ok").addEventListener("click", fullDayDone);
     document.getElementById("fd-see").addEventListener("click", () => { closeFullDay(); go("passport"); });
-    fullDayEl.addEventListener("click", e => { if (e.target === fullDayEl) closeFullDay(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && !fullDayEl.hidden) closeFullDay(); });
+    fullDayEl.addEventListener("click", e => { if (e.target === fullDayEl) fullDayDone(); });
+
+    // ---------- "CAFÉ REGULARS! ☕": a full café punch card (every 6 stamped café visits) ----------
+    // Shown once per full card (the passport remembers how many: cafeSeen), after the stamp, paws, level-up
+    // and any Full day. If that got interrupted, it shows the next time Our plans, the day pass or the passport opens.
+    const CAFE_LINES = [
+      "Six cafés, six paws. The baristas know our order now!",
+      "A full card! I'll have a puppuccino, thanks.",
+      "Café regulars! We're basically part of the furniture.",
+      "Six coffees later… I'm so proud. And a little jittery."
+    ];
+    const allClear = () => !stampChain && fullDayEl.hidden && levelUp.hidden && stampedEl.hidden && !pw && cafeRegEl.hidden;
+    function maybeCafeRegular() {
+      if (!ART.ready || !allClear()) return;
+      const earned = cafeRegulars(), saved = readJSON(KEYS.passport) || {}, seen = saved.cafeSeen || 0;
+      if (earned < seen) writeJSON(KEYS.passport, { ...saved, cafeSeen: earned });   // a visit was removed: earn it again later
+      if (earned <= seen) return;
+      setTimeout(() => { if (allClear() && cafeRegulars() > ((readJSON(KEYS.passport) || {}).cafeSeen || 0)) showCafeRegular(cafeRegulars()); }, 400);
+    }
+    function showCafeRegular(times) {
+      closeCafeRegular();
+      writeJSON(KEYS.passport, { ...(readJSON(KEYS.passport) || {}), cafeSeen: times });
+      const badge = document.getElementById("cr-badge");
+      badge.innerHTML = cafeBadge(times, "cr");
+      document.getElementById("cr-what").textContent = `${times * PUNCH_CARD} café visits stamped` + (times > 1 ? ` · café regulars x${times}` : "");
+      document.getElementById("cr-punch").innerHTML = punchRowHTML(PUNCH_CARD, true);
+      document.getElementById("cr-line").textContent = CAFE_LINES[Math.floor(Math.random() * CAFE_LINES.length)];
+      setMood(document.getElementById("cr-cat"), "happy", true);
+      cafeRegEl.hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("cr-ok").focus({ preventScroll: true });
+      badge.classList.remove("pop");
+      if (!reduceMotion()) { void badge.offsetWidth; badge.classList.add("pop"); }
+      playSound("ching");
+      setTimeout(() => { if (!cafeRegEl.hidden) confettiBurst(badge); }, reduceMotion() ? 0 : 600);
+      if (navigator.vibrate) { try { navigator.vibrate([30, 60, 30]); } catch { /* fine */ } }
+      if (currentScreen === "passport") renderPassport();    // the badge shows up right away
+    }
+    function closeCafeRegular() {
+      if (cafeRegEl.hidden) return;
+      cafeRegEl.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+    const cafeDone = () => { closeCafeRegular(); maybeFullDay(); };
+    document.getElementById("cr-ok").addEventListener("click", cafeDone);
+    document.getElementById("cr-see").addEventListener("click", () => { closeCafeRegular(); go("passport"); });
+    cafeRegEl.addEventListener("click", e => { if (e.target === cafeRegEl) cafeDone(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !cafeRegEl.hidden) cafeDone(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !fullDayEl.hidden) fullDayDone(); });
 
     // ============================================================
     // DAY OUT: up to 5 stops in one day, with times and travel worked out for us.
@@ -10442,6 +10580,7 @@
       closeViewer();
       closeLevelUp();
       closeFullDay();
+      closeCafeRegular();
       stampChain = false;
       closeWhen();
       closePaws(false);
@@ -10729,7 +10868,7 @@
       stampChain = true;
       if (RENDER[currentScreen]) RENDER[currentScreen]();
       showStamped(p, g ? g.stamp : s, g ? levelOf(g.visits.length) : 1,
-        () => openPaws(p, () => checkLevelUp(p, () => { stampChain = false; if (then) then(); })));
+        () => openPaws(p, () => checkLevelUp(p, () => { stampChain = false; if (then) then(); else maybeFullDay(); })));
     }
 
     // A DAY OUT STOP: "We went! Stamp it" once its time starts (day pass and its card in Coming up).
@@ -11091,7 +11230,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "1ba3880a00fe"; // set by publish.sh
+    const APP_VERSION = "da53a6cceead"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {

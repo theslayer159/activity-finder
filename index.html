@@ -1309,6 +1309,8 @@
     #tk-ticket[data-style="event"] .ticket-tear { margin-right: 14px; }
     #tk-ticket[data-style="event"] .ticket-tear::after { display: none; }
     #tk-ticket[data-style="event"] .stamp { border-color: #B3243F; }
+    /* Event stub and Fridge note have less room: the stamp sits higher, over the tear line, clear of the names */
+    #tk-ticket:is([data-style="event"], [data-style="fridge"]) .stamp { top: -14px; right: 8px; }
     #tk-ticket[data-style="event"] .tk-stub {
       display: flex; justify-content: center; align-items: center; gap: 14px;
       position: absolute; top: 0; right: 0; bottom: 0; width: 56px;
@@ -1333,7 +1335,7 @@
       -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
       mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
     }
-    #tk-ticket[data-style="receipt"] .ticket-head { background: #FFFFFF; border-bottom: 2px dashed #1E1E1E; margin: 0 12px; padding: 14px 4px 10px; font-weight: 700; letter-spacing: 2px; }
+    #tk-ticket[data-style="receipt"] .ticket-head { background: transparent; border-bottom: 2px dashed #1E1E1E; margin: 0 12px; padding: 14px 4px 10px; font-weight: 700; letter-spacing: 2px; }
     #tk-ticket[data-style="receipt"] .ticket-name { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
     #tk-ticket[data-style="receipt"] :is(.ticket-type, .ticket-stats, .ticket-row small, .ticket-row p) { font-weight: 400; }
     #tk-ticket[data-style="receipt"] .ticket-row b { font-family: inherit; font-size: 1rem; font-weight: 700; }
@@ -1387,6 +1389,58 @@
     #tk-ticket[data-style="fridge"] .ticket-row p { font-family: "Caveat", cursive; font-size: 1.35rem; }
     #tk-ticket[data-style="fridge"] .ticket-tear { display: none; }
     #tk-ticket[data-style="fridge"] .ticket-rows { padding-top: 4px; }
+
+    /* ---------- PRICE FINISHES, on top of any ticket style (data-price: 1 = $ … 4 = $$$$; unknown = $$) ---------- */
+    #tk-ticket .tk-seal { display: none; }
+    /* $: simpler. A plain thin edge, a flat ticket, a grey paw */
+    #tk-ticket[data-price="1"] { border-width: 1.5px; box-shadow: none; }
+    #tk-ticket[data-price="1"] .stamp { box-shadow: none; }
+    #tk-ticket[data-price="1"] #tk-paw { color: #8A8A8A; }
+    /* $$$ and $$$$: the place name in Playfair Display, and the stamp's paw becomes a gold medal */
+    #tk-ticket:is([data-price="3"], [data-price="4"]) .ticket-name {
+      font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.32rem; line-height: 1.15; text-transform: none; letter-spacing: 0;
+    }
+    #tk-ticket:is([data-price="3"], [data-price="4"]) #tk-paw {
+      display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; flex: none;
+      background: radial-gradient(circle at 35% 30%, #FFF4C2, #E9C25A 45%, #B8862B 80%);
+      box-shadow: 0 0 0 1.5px #8C6418, inset 0 0 0 2.5px rgba(255, 244, 194, 0.7);
+      color: #7A5512;
+    }
+    #tk-ticket:is([data-price="3"], [data-price="4"]) #tk-paw svg { width: 15px; height: 15px; }
+    /* $$$: a gold foil frame just inside the edge */
+    #tk-ticket[data-price="3"] { border-color: #C9A24A; }
+    #tk-ticket[data-price="3"]::after {
+      content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      border-radius: inherit; padding: 3px;
+      background: linear-gradient(135deg, #A87A22, #F7E08A 22%, #B8862B 45%, #F2D06B 68%, #9E7220);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    /* $$$$ "Black tie": darker colours, a double gold border, a slow shimmer, a red wax seal */
+    #tk-ticket[data-price="4"] {
+      border: 5px double #D4AF37;
+      box-shadow: inset 0 0 0 999px rgba(28, 12, 24, 0.16), 0 4px 0 #6E5418;
+    }
+    #tk-ticket[data-price="4"]:not([data-style="receipt"], [data-style="fridge"]) .ticket-head { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.28); }   /* only the coloured bands */
+    #tk-ticket[data-price="4"]::after {
+      content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+      background: linear-gradient(105deg, transparent 42%, rgba(255, 248, 220, 0.38) 50%, transparent 58%) no-repeat;
+      background-size: 250% 100%; background-position: 100% 0;
+      animation: tk-shimmer 7s ease-in-out 1.5s infinite;
+    }
+    @keyframes tk-shimmer { 0% { background-position: 100% 0; } 28%, 100% { background-position: 0% 0; } }
+    #tk-ticket[data-price="4"] .pays-row { padding-right: 64px; }
+    #tk-ticket[data-style="receipt"]:is([data-price="1"], [data-price="4"]) { border-bottom-width: 0; }   /* the zigzag stays the bottom edge */
+    #tk-ticket[data-price="4"] .tk-seal {
+      display: grid; place-items: center;
+      position: absolute; right: 14px; bottom: 14px; width: 56px; height: 56px;
+      border-radius: 47% 53% 50% 46% / 52% 46% 54% 48%;
+      background: radial-gradient(circle at 36% 30%, #E4566A, #B3202F 55%, #7E1020);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 5px rgba(126, 16, 32, 0.55), inset 0 0 0 7px rgba(228, 86, 106, 0.35);
+      color: #6E0D1B; rotate: -10deg; pointer-events: none;
+    }
+    #tk-ticket[data-price="4"] .tk-seal svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(255, 170, 180, 0.45)); }
+    @media (prefers-reduced-motion: reduce) { #tk-ticket[data-price="4"]::after { animation: none; opacity: 0; } }
 
     /* Small phones: a smaller drawing so the name has room */
     @media (max-width: 360px) {
@@ -2862,6 +2916,7 @@
             <button class="pill" id="tk-pays"><img src="images/scotchie/coin-paw.svg" alt="" draggable="false"> Who pays?</button>
             <span class="pays-stamp" id="tk-pays-stamp" hidden></span>
           </div>
+          <div class="tk-seal" id="tk-seal" aria-hidden="true"></div>
         </div>
         <div class="tk-punch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="tk-foot" aria-hidden="true">*** THANK YOU · COME AGAIN ***</div>
@@ -7945,6 +8000,16 @@
     const tkTicket = document.getElementById("tk-ticket");
     const tkStamp = document.getElementById("tk-stamp");
     document.getElementById("tk-paw").innerHTML = CONFETTI_SHAPES[0];
+    document.getElementById("tk-seal").innerHTML = CONFETTI_SHAPES[0];
+    // The price finish on top of the ticket style: 1 = $ (simpler), 2 = $$ (as is), 3 = $$$ (gold foil),
+    // 4 = $$$$ ("Black tie"). Google's price level first (free counts as $), else the cost for two
+    // (a price range, or a stay-in idea's cost). Unknown (or only a guess) = $$.
+    function priceTierOf(item) {
+      if (item.kind === "out" && item.price != null) return Math.min(4, Math.max(1, item.price));
+      const c = costOf(item);
+      if (c == null) return 2;
+      return c < 45 ? 1 : c < 90 ? 2 : c < 160 ? 3 : 4;
+    }
     // One ticket style per kind of place (the looks are in TICKET STYLES in the CSS).
     // label = the words in the top band, ic = its icon, stamp = the stamp's word.
     const TICKET_STYLES = {
@@ -7980,6 +8045,7 @@
       const styleId = ticketStyleOf(item), style = TICKET_STYLES[styleId];
       const no = String(hashOf(p.id) % 1000).padStart(3, "0");
       tkTicket.dataset.style = styleId;
+      tkTicket.dataset.price = priceTierOf(item);
       document.getElementById("tk-label").textContent = style.label;
       document.getElementById("tk-label-ic").innerHTML = style.ic ? icon(style.ic) : "";
       document.getElementById("tk-stamp-text").textContent = style.stamp;
@@ -11025,7 +11091,7 @@
     // publish.sh puts the version in APP_VERSION and in version.json. When the app is opened or
     // comes back to the screen (and every 10 minutes), we ask the website for version.json.
     // A different version = a new publish: reload once to get it. "dev" (this computer) never checks.
-    const APP_VERSION = "c00411452f41"; // set by publish.sh
+    const APP_VERSION = "1ba3880a00fe"; // set by publish.sh
     const RELOADED_FOR = "activityFinder.reloadedFor";
     let checkingVersion = false;
     async function checkForNewVersion() {
